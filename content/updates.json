@@ -1,112 +1,16 @@
 {
   "items": [
     {
-      "id": "2026-12-12-40hq",
-      "date": "2026-12-12",
+      "id": "2026-12-16-45hq",
+      "date": "2026-12-16",
       "tag": "loading",
-      "title_en": "40HQ sealed: 1,850 cartons of storage boxes",
-      "title_zh": "40HQ 封柜：1,850 箱收纳产品",
+      "image": "/assets/uploads/微信图片_20261216194357_124_10.jpg",
+      "title_en": "45HQ sealed: 1,230 cartons of storage boxes",
+      "title_zh": "45HQ 封柜：1,230lighting ",
       "body_en": "Cartons counted twice, seal number photographed and sent to the client at 17:10 the same day.",
       "body_zh": "箱子点了两遍，封条号拍照，当天 17:10 发给客户。",
-      "image": "assets/img/update-1.svg",
       "caption_en": "40HQ container sealed at 16:40 — 1,850 cartons of foldable storage boxes, seal no. HH-20261212.",
       "caption_zh": "40HQ 于 16:40 封柜——1,850 箱可折叠收纳箱，封条号 HH-20261212。"
-    },
-    {
-      "id": "2026-12-10-aql",
-      "date": "2026-12-10",
-      "tag": "inspection",
-      "title_en": "AQL 2.5 check on 3,000 bamboo boards — 0 major defects",
-      "title_zh": "3,000 片竹砧板 AQL 2.5 抽检，无严重缺陷",
-      "body_en": "Thickness, oil finish and laser logo alignment verified; two minor scratches re-worked before packing.",
-      "body_zh": "核对厚度、木蜡油涂层与激光 logo 对位，两处轻微划痕在包装前返修。",
-      "image": "assets/img/update-2.svg",
-      "caption_en": "AQL 2.5 inspection on bamboo cutting boards — 200 pieces sampled out of 3,000.",
-      "caption_zh": "竹砧板 AQL 2.5 抽检——3,000 片中抽检 200 片。"
-    },
-    {
-      "id": "2026-12-08-mould",
-      "date": "2026-12-08",
-      "tag": "production",
-      "title_en": "Mould trial for a new silicone bag — sent for approval",
-      "title_zh": "新款硅胶保鲜袋试模完成，寄样待确认",
-      "body_en": "Wall thickness 0.55 mm verified on 10 points; sealed sample couriered to the client on Dec 9.",
-      "body_zh": "10 个点位测得壁厚 0.55 mm，12 月 9 日已快递封样给客户。",
-      "image": "assets/img/update-3.svg",
-      "caption_en": "New mould trial for silicone food bags — wall thickness measured at 0.55 mm across 10 points.",
-      "caption_zh": "硅胶保鲜袋新模具试模——10 个点位测量壁厚 0.55 mm。"
-    },
-    {
-      "id": "2026-12-05-drop-test",
-      "date": "2026-12-05",
-      "tag": "inspection",
-      "title_en": "Carton drop test passed before loading",
-      "title_zh": "装柜前完成纸箱跌落测试",
-      "body_en": "1.2 m drop on six sides; cartons intact, barcode scan rate 100% afterwards.",
-      "body_zh": "六面 1.2 米跌落，纸箱完好，之后条码扫描识别率 100%。",
-      "image": "assets/img/update-4.svg",
-      "caption_en": "Carton drop test: 1.2 m, six sides, barcode scanned after each drop.",
-      "caption_zh": "纸箱跌落测试：1.2 米、六面，每次跌落后扫码验证。"
-    },
-    {
-      "id": "2026-12-02-chile",
-      "date": "2026-12-02",
-      "tag": "loading",
-      "title_en": "20GP mixed container for Chile",
-      "title_zh": "发往智利的 20GP 拼柜",
-      "body_en": "Two factories consolidated into one container; loading photos shared the same afternoon.",
-      "body_zh": "两家工厂的货拼一个柜，当天下午把装柜照片发给客户。",
-      "image": "assets/img/update-5.svg",
-      "caption_en": "20GP mixed container for Chile — towels and bamboo shelves consolidated from two factories.",
-      "caption_zh": "发往智利的 20GP 拼柜——浴巾与竹制置物架由两家工厂集中装柜。"
-    },
-    {
-      "id": "2026-11-28-msc",
-      "date": "2026-11-28",
-      "tag": "shipment",
-      "title_en": "MSC vessel booked, ETA Rotterdam in 32 days",
-      "title_zh": "已订 MSC 船期，32 天抵鹿特丹",
-      "body_en": "FOB Ningbo; telex release arranged and draft B/L corrected before sailing.",
-      "body_zh": "宁波 FOB 出运，已安排电放，开船前修正提单草稿。",
-      "image": "assets/img/update-6.svg",
-      "caption_en": "MSC booking confirmed — ETA Rotterdam in 32 days, FOB Ningbo.",
-      "caption_zh": "MSC 订舱确认——宁波 FOB，预计 32 天到鹿特丹。"
-    },
-    {
-      "id": "2026-11-25-sgs",
-      "date": "2026-11-25",
-      "tag": "inspection",
-      "title_en": "SGS third-party inspection passed",
-      "title_zh": "SGS 第三方验货通过",
-      "body_en": "Ceramic dinnerware batch: full visual check on glaze, zero chipping found.",
-      "body_zh": "陶瓷餐具批次：釉面全部目检，未发现磕碰缺口。",
-      "image": "assets/img/update-7.svg",
-      "caption_en": "SGS third-party inspection on ceramic dinnerware — 100% visual check on glaze.",
-      "caption_zh": "陶瓷餐具 SGS 第三方验货——釉面 100% 目检。"
-    },
-    {
-      "id": "2026-11-20-label",
-      "date": "2026-11-20",
-      "tag": "production",
-      "title_en": "Private-label packaging plates approved",
-      "title_zh": "贴牌包装印版确认完成",
-      "body_en": "Logo colour, barcode and FBA label position signed off; mass printing started Nov 21.",
-      "body_zh": "logo 颜色、条码与 FBA 标签位置确认签字，11 月 21 日开始批量印刷。",
-      "image": "assets/img/update-8.svg",
-      "caption_en": "Private-label packaging: client logo, barcode and FBA labels proofed before mass printing.",
-      "caption_zh": "贴牌包装：客户 logo、条码与 FBA 标签在大批量印刷前逐项打样确认。"
-    },
-    {
-      "id": "2026-11-16-loading",
-      "date": "2026-11-16",
-      "tag": "loading",
-      "title_en": "Loading photos sent within 2 hours",
-      "title_zh": "装柜照片 2 小时内发出",
-      "body_en": "40HQ of kitchen racks, gross weight 21.3 t — inside the 26 t limit for inland trucking.",
-      "body_zh": "40HQ 全部为厨房置物架，毛重 21.3 吨，低于内陆拖车 26 吨限重。",
-      "image": "assets/img/update-9.svg",
-      "caption_en": "40HQ of kitchen racks — gross weight 21.3 t, within the 26 t road limit.",
-      "caption_zh": "40HQ 装载厨房置物架——毛重 21.3 吨，未超 26 吨公路限重。"
     }
   ]
 }

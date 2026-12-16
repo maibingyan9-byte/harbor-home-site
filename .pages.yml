@@ -1,0 +1,190 @@
+# Pages CMS 后台配置（https://app.pagescms.org）
+# 左侧媒体库上传的图片会存到 assets/uploads/
+
+media: assets/uploads
+
+content:
+  - name: updates
+    label: 日常动态
+    type: file
+    path: content/updates.json
+    fields:
+      - name: items
+        label: 动态列表（新的写在最上面）
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: 标识（英文短名，不能重复）
+            type: string
+            required: true
+          - name: date
+            label: 日期
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+          - name: tag
+            label: 分类
+            type: select
+            required: true
+            options:
+              values:
+                - label: 验货 Inspection
+                  value: inspection
+                - label: 装柜 Container loading
+                  value: loading
+                - label: 生产 Production
+                  value: production
+                - label: 出货 Shipment
+                  value: shipment
+          - name: image
+            label: 图片（建议 1600×1200 左右）
+            type: image
+            required: true
+          - name: title_en
+            label: 标题 · 英文
+            type: string
+            required: true
+          - name: title_zh
+            label: 标题 · 中文
+            type: string
+            required: true
+          - name: body_en
+            label: 描述 · 英文
+            type: text
+          - name: body_zh
+            label: 描述 · 中文
+            type: text
+          - name: caption_en
+            label: 点击放大后的说明 · 英文
+            type: text
+          - name: caption_zh
+            label: 点击放大后的说明 · 中文
+            type: text
+
+  - name: lighting
+    label: 灯膜型材
+    type: file
+    path: content/lighting.json
+    fields:
+      - name: items
+        label: 型材清单
+        type: object
+        list: true
+        fields:
+          - name: model
+            label: 型号（如 AFCX-017）
+            type: string
+            required: true
+          - name: size
+            label: 尺寸（如 62x53mm）
+            type: string
+            required: true
+          - name: spec
+            label: 规格（默认 1m、2m、3m）
+            type: string
+          - name: packing
+            label: 装箱数（只填数字）
+            type: string
+          - name: series
+            label: 分类
+            type: select
+            options:
+              values:
+                - label: 灯膜主轨 AFCX
+                  value: afcx
+                - label: 配套型材 AFAN
+                  value: afan
+
+  - name: products
+    label: 产品图册
+    type: file
+    path: content/products.json
+    fields:
+      - name: items
+        label: 产品列表（拖动可调整顺序）
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: 标识（英文短名，不能重复）
+            type: string
+            required: true
+          - name: image
+            label: 产品图（建议 1200×1200 正方形）
+            type: image
+            required: true
+          - name: name_en
+            label: 产品名 · 英文
+            type: string
+            required: true
+          - name: name_zh
+            label: 产品名 · 中文
+            type: string
+            required: true
+          - name: cat_en
+            label: 品类 · 英文（显示在图片左上角）
+            type: string
+          - name: cat_zh
+            label: 品类 · 中文
+            type: string
+          - name: tags
+            label: 筛选标签（可多个）
+            type: string
+            list: true
+            options:
+              values:
+                - label: 厨房 kitchen
+                  value: kitchen
+                - label: 收纳 storage
+                  value: storage
+                - label: 浴室 bath
+                  value: bath
+                - label: 装饰 decor
+                  value: decor
+                - label: 可贴牌 oem
+                  value: oem
+          - name: material_en
+            label: 材质 · 英文
+            type: string
+          - name: material_zh
+            label: 材质 · 中文
+            type: string
+          - name: size_en
+            label: 尺寸 · 英文
+            type: string
+          - name: size_zh
+            label: 尺寸 · 中文
+            type: string
+          - name: packing_en
+            label: 箱规 · 英文
+            type: string
+          - name: packing_zh
+            label: 箱规 · 中文
+            type: string
+          - name: moq
+            label: 起订量（只填数字）
+            type: string
+            required: true
+          - name: unit
+            label: 计价单位
+            type: select
+            options:
+              values:
+                - label: 套 set
+                  value: set
+                - label: 件 pc
+                  value: pc
+          - name: price_min
+            label: 参考价下限（美元数字，如 2.40）
+            type: string
+          - name: price_max
+            label: 参考价上限（美元数字，如 3.20）
+            type: string
+          - name: price_note_en
+            label: 价格备注 · 英文（可选）
+            type: string
+          - name: price_note_zh
+            label: 价格备注 · 中文（可选）
+            type: string

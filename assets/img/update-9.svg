@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900 700" role="img" aria-label="FACTORY PHOTO  /  09">
+  <defs><linearGradient id="bg49" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f1ec"/><stop offset="1" stop-color="#e8edf1"/></linearGradient></defs>
+  <rect width="900" height="700" fill="url(#bg49)"/>
+  <pattern id="p49" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#9fb0bd" stroke-opacity="0.16"/></pattern><rect width="900" height="700" fill="url(#p49)"/>
+  <circle cx="261" cy="454" r="165" fill="#c98b4b" fill-opacity="0.12"/><circle cx="573" cy="438" r="162" fill="#c98b4b" fill-opacity="0.13"/><circle cx="802" cy="582" r="190" fill="#c98b4b" fill-opacity="0.09"/><rect x="83" y="131" width="183" height="303" rx="15" fill="#8ea6b8" fill-opacity="0.28"/><rect x="116" y="101" width="51" height="36" rx="4" fill="#8ea6b8" fill-opacity="0.22"/><rect x="359" y="205" width="182" height="229" rx="15" fill="#8ea6b8" fill-opacity="0.28"/><rect x="648" y="90" width="155" height="344" rx="12" fill="#8ea6b8" fill-opacity="0.28"/><rect x="676" y="56" width="43" height="41" rx="4" fill="#8ea6b8" fill-opacity="0.22"/><path d="M0 434H900" stroke="#c98b4b" stroke-opacity="0.55" stroke-width="3"/>
+  <text x="40" y="651" fill="#7c8b98" font-family="Helvetica, Arial, sans-serif" font-size="24" letter-spacing="2">FACTORY PHOTO  /  09</text>
+</svg>

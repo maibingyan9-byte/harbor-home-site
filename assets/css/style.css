@@ -1388,3 +1388,82 @@ svg { display: block; }
 @media (min-width: 720px) {
   .sig-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
 }
+
+/* ---------- category detail / model cards ---------- */
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.breadcrumb a { color: var(--accent-dark); font-weight: 600; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.model-grid { display: grid; gap: 18px; }
+.model-card {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.model-card__media {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--sand);
+}
+.model-card__media img { width: 100%; height: 100%; object-fit: cover; }
+.model-card__body { padding: 18px; }
+.model-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.model-card__model {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--accent-dark);
+}
+.model-card__price {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: right;
+  color: var(--navy);
+}
+.model-card h3 { margin-bottom: 14px; font-size: 17px; }
+.spec-list { margin: 0 0 16px; }
+.spec-list > div {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.spec-list dt { color: var(--muted); }
+.spec-list dd { margin: 0; color: var(--ink); font-weight: 500; }
+
+.catalog-empty {
+  grid-column: 1 / -1;
+  padding: 40px 24px;
+  border: 1px dashed #c8d2c9;
+  border-radius: var(--radius);
+  background: var(--sand);
+  text-align: center;
+}
+.catalog-empty .eyebrow { justify-content: center; }
+.catalog-empty h3 { margin-bottom: 10px; font-size: 21px; }
+.catalog-empty p:not(.eyebrow) { max-width: 620px; margin: 0 auto 20px; }
+
+@media (min-width: 720px) {
+  .model-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+}
+@media (min-width: 1024px) {
+  .model-grid { grid-template-columns: repeat(3, 1fr); }
+}

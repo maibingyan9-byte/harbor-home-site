@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900 700" role="img" aria-label="FACTORY PHOTO  /  06">
-  <defs><linearGradient id="bg46" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14344f"/><stop offset="1" stop-color="#0b2033"/></linearGradient></defs>
-  <rect width="900" height="700" fill="url(#bg46)"/>
-  
-  <circle cx="373" cy="40" r="141" fill="#c98b4b" fill-opacity="0.13"/><circle cx="305" cy="662" r="177" fill="#c98b4b" fill-opacity="0.10"/><circle cx="516" cy="343" r="230" fill="#c98b4b" fill-opacity="0.14"/><rect x="87" y="92" width="174" height="342" rx="14" fill="#9fc4e0" fill-opacity="0.16"/><rect x="118" y="58" width="49" height="41" rx="4" fill="#9fc4e0" fill-opacity="0.13"/><rect x="386" y="146" width="128" height="288" rx="10" fill="#9fc4e0" fill-opacity="0.16"/><rect x="651" y="177" width="149" height="257" rx="12" fill="#9fc4e0" fill-opacity="0.16"/><rect x="678" y="151" width="42" height="31" rx="4" fill="#9fc4e0" fill-opacity="0.13"/><path d="M0 434H900" stroke="#c98b4b" stroke-opacity="0.55" stroke-width="3"/>
-  <text x="40" y="651" fill="#dbe6ef" font-family="Helvetica, Arial, sans-serif" font-size="24" letter-spacing="2">FACTORY PHOTO  /  06</text>
-</svg>

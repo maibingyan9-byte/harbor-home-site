@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640" viewBox="0 0 900 640" role="img" aria-label="CATEGORY  /  bathroom">
-  <defs><linearGradient id="bg13" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f1ec"/><stop offset="1" stop-color="#e8edf1"/></linearGradient></defs>
-  <rect width="900" height="640" fill="url(#bg13)"/>
-  <pattern id="p13" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#9fb0bd" stroke-opacity="0.16"/></pattern><rect width="900" height="640" fill="url(#p13)"/>
-  <circle cx="712" cy="353" r="162" fill="#c98b4b" fill-opacity="0.07"/><circle cx="57" cy="297" r="172" fill="#c98b4b" fill-opacity="0.08"/><circle cx="72" cy="471" r="195" fill="#c98b4b" fill-opacity="0.09"/><rect x="103" y="113" width="141" height="283" rx="11" fill="#8ea6b8" fill-opacity="0.28"/><rect x="373" y="105" width="153" height="292" rx="12" fill="#8ea6b8" fill-opacity="0.28"/><rect x="401" y="76" width="43" height="35" rx="4" fill="#8ea6b8" fill-opacity="0.22"/><rect x="654" y="186" width="145" height="211" rx="12" fill="#8ea6b8" fill-opacity="0.28"/><path d="M0 397H900" stroke="#c98b4b" stroke-opacity="0.55" stroke-width="3"/>
-  <text x="40" y="595" fill="#7c8b98" font-family="Helvetica, Arial, sans-serif" font-size="22" letter-spacing="2">CATEGORY  /  bathroom</text>
-</svg>

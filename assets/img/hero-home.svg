@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000" role="img" aria-label="PHOTO PLACEHOLDER  /  warehouse & loading">
-  <defs><linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14344f"/><stop offset="1" stop-color="#0b2033"/></linearGradient></defs>
-  <rect width="1200" height="1000" fill="url(#bg3)"/>
-  
-  <circle cx="1050" cy="247" r="282" fill="#c98b4b" fill-opacity="0.10"/><circle cx="485" cy="197" r="266" fill="#c98b4b" fill-opacity="0.14"/><circle cx="825" cy="598" r="205" fill="#c98b4b" fill-opacity="0.08"/><rect x="130" y="138" width="204" height="482" rx="16" fill="#9fc4e0" fill-opacity="0.16"/><rect x="167" y="90" width="57" height="58" rx="4" fill="#9fc4e0" fill-opacity="0.13"/><rect x="481" y="250" width="239" height="370" rx="19" fill="#9fc4e0" fill-opacity="0.16"/><rect x="524" y="213" width="67" height="44" rx="4" fill="#9fc4e0" fill-opacity="0.13"/><rect x="858" y="334" width="221" height="286" rx="18" fill="#9fc4e0" fill-opacity="0.16"/><rect x="897" y="306" width="62" height="34" rx="4" fill="#9fc4e0" fill-opacity="0.13"/><path d="M0 620H1200" stroke="#c98b4b" stroke-opacity="0.55" stroke-width="3"/>
-  <text x="54" y="930" fill="#dbe6ef" font-family="Helvetica, Arial, sans-serif" font-size="35" letter-spacing="2">PHOTO PLACEHOLDER  /  warehouse & loading</text>
-</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000" role="img" aria-label="Pendant lights over a dark green backdrop">
+  <defs>
+    <linearGradient id="hl-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b4234"/>
+      <stop offset="1" stop-color="#0b211a"/>
+    </linearGradient>
+    <radialGradient id="hl-glow" cx="50%" cy="26%" r="58%">
+      <stop offset="0" stop-color="#f2cd93" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#f2cd93" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hl-cone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6dcae" stop-opacity=".30"/>
+      <stop offset="1" stop-color="#f6dcae" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hl-cone-2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6dcae" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#f6dcae" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hl-shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8f6229"/>
+      <stop offset=".45" stop-color="#d6a468"/>
+      <stop offset="1" stop-color="#7d5321"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="1000" fill="url(#hl-bg)"/>
+  <circle cx="600" cy="300" r="430" fill="url(#hl-glow)"/>
+
+  <!-- faint ceiling grid -->
+  <g stroke="#f6dcae" stroke-opacity=".07" stroke-width="1">
+    <path d="M0 120h1200M0 200h1200M0 280h1200"/>
+    <path d="M180 0v400M420 0v400M660 0v400M900 0v400M1140 0v400"/>
+  </g>
+
+  <!-- left pendant -->
+  <g>
+    <path d="M300 0v258" stroke="#c08a4e" stroke-opacity=".55" stroke-width="2"/>
+    <path d="M300 318 L188 1000 L412 1000 Z" fill="url(#hl-cone)"/>
+    <path d="M244 258h112l-16 60h-80z" fill="url(#hl-shade)"/>
+    <ellipse cx="300" cy="318" rx="40" ry="7" fill="#f7e3bd"/>
+  </g>
+
+  <!-- centre pendant -->
+  <g>
+    <path d="M600 0v196" stroke="#c08a4e" stroke-opacity=".55" stroke-width="2"/>
+    <path d="M600 258 L470 1000 L730 1000 Z" fill="url(#hl-cone)"/>
+    <path d="M534 196h132l-18 62h-96z" fill="url(#hl-shade)"/>
+    <ellipse cx="600" cy="258" rx="48" ry="8" fill="#f9e8c8"/>
+  </g>
+
+  <!-- right pendant -->
+  <g>
+    <path d="M900 0v300" stroke="#c08a4e" stroke-opacity=".55" stroke-width="2"/>
+    <path d="M900 356 L800 1000 L1000 1000 Z" fill="url(#hl-cone-2)"/>
+    <path d="M848 300h104l-14 56h-76z" fill="url(#hl-shade)"/>
+    <ellipse cx="900" cy="356" rx="37" ry="6" fill="#f0d7a8"/>
+  </g>
+
+  <!-- floor reflection -->
+  <path d="M0 880h1200v120H0z" fill="#f8f5f0" fill-opacity=".04"/>
+  <g stroke="#f6dcae" stroke-opacity=".22" stroke-width="1.5" stroke-linecap="round">
+    <path d="M188 1000v-34M244 1000v-22M356 1000v-22M412 1000v-34"/>
+    <path d="M470 1000v-40M535 1000v-26M665 1000v-26M730 1000v-40"/>
+  </g>
+</svg>

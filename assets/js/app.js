@@ -1,14 +1,15 @@
 /* =========================================================
-   HARBOR HOME — site behaviour
-   Renders catalog / updates from content/*.json (edited in
-   Pages CMS), plus language switch, nav, filters, lightbox.
+   OVENTIS LIGHTING — site behaviour
+   Renders the category index and daily updates from
+   content/*.json (edited in Pages CMS), plus language
+   switch, nav, filters and lightbox.
    ========================================================= */
 (function () {
   'use strict';
 
   var doc = document;
   var root = doc.documentElement;
-  var STORAGE_KEY = 'hh-lang';
+  var STORAGE_KEY = 'ov-lang';
   var lang = 'en';
 
   try {
@@ -204,50 +205,19 @@
   }
 
   /* ---------------- content rendering ---------------- */
-  function specRow(labelEn, labelZh, valueEn, valueZh) {
-    if (!valueEn && !valueZh) return '';
-    return (
-      '<span><b data-en="' + esc(labelEn) + '" data-zh="' + esc(labelZh) + '">' + esc(labelEn) + '</b>' +
-      '<em data-en="' + esc(valueEn) + '" data-zh="' + esc(valueZh || valueEn) + '">' + esc(valueEn) + '</em></span>'
-    );
-  }
-
-  function unitLabel(unit) {
-    return unit === 'pc' ? { en: 'pc', zh: '件' } : { en: 'set', zh: '套' };
-  }
-
-  function priceLine(item) {
-    if (item.price_min == null || item.price_max == null) return '';
-    var u = unitLabel(item.unit);
-    return (
-      '<p class="pcard__price">US$ ' + esc(item.price_min) + '–' + esc(item.price_max) +
-      '<small data-en="per ' + esc(u.en) + '" data-zh="每' + esc(u.zh) + '">per ' + esc(u.en) + '</small></p>'
-    );
-  }
-
-  function productCard(item) {
+  function categoryRow(item) {
     var tags = Array.isArray(item.tags) ? item.tags.join(' ') : item.tags || '';
     var href = 'cooperation.html?product=' + encodeURIComponent(item.name_en || '') + '#inquiry';
 
     return (
-      '<article class="pcard reveal" data-tags="' + esc(tags) + '">' +
-        '<div class="pcard__media">' +
-          '<img src="' + esc(item.image) + '" alt="' + esc(item.name_en) + '" loading="lazy">' +
-          '<span class="pcard__cat" data-en="' + esc(item.cat_en) + '" data-zh="' + esc(item.cat_zh) + '">' + esc(item.cat_en) + '</span>' +
-        '</div>' +
-        '<div class="pcard__body">' +
-          '<h3 data-en="' + esc(item.name_en) + '" data-zh="' + esc(item.name_zh) + '">' + esc(item.name_en) + '</h3>' +
-          priceLine(item) +
-          '<div class="pcard__specs">' +
-            specRow('Material', '材质', item.material_en, item.material_zh) +
-            specRow('Size', '尺寸', item.size_en, item.size_zh) +
-            specRow('Packing', '箱规', item.packing_en, item.packing_zh) +
-          '</div>' +
-          '<div class="pcard__foot">' +
-            '<span class="pcard__moq"><span data-en="MOQ" data-zh="起订">MOQ</span> <b>' + esc(item.moq) + '</b></span>' +
-            '<a class="pcard__inquire" href="' + href + '" data-en="Inquire" data-zh="询价">Inquire</a>' +
-          '</div>' +
-        '</div>' +
+      '<article class="prod-row reveal" data-tags="' + esc(tags) + '">' +
+        '<span class="prod-row__num">' + esc(item.no) + '</span>' +
+        '<span class="prod-row__name">' +
+          '<b data-en="' + esc(item.name_en) + '" data-zh="' + esc(item.name_zh) + '">' + esc(item.name_en) + '</b>' +
+          '<small data-en="' + esc(item.group_en) + '" data-zh="' + esc(item.group_zh) + '">' + esc(item.group_en) + '</small>' +
+        '</span>' +
+        '<span class="prod-row__use" data-en="' + esc(item.use_en) + '" data-zh="' + esc(item.use_zh) + '">' + esc(item.use_en) + '</span>' +
+        '<a class="prod-row__go" href="' + href + '" data-en="Ask price →" data-zh="询价 →">Ask price →</a>' +
       '</article>'
     );
   }
@@ -271,53 +241,6 @@
           '<p data-en="' + esc(item.body_en) + '" data-zh="' + esc(item.body_zh) + '">' + esc(item.body_en) + '</p>' +
         '</div>' +
       '</article>'
-    );
-  }
-
-  function priceRow(item) {
-    var tags = Array.isArray(item.tags) ? item.tags.join(' ') : item.tags || '';
-    var u = unitLabel(item.unit);
-    var href = 'cooperation.html?product=' + encodeURIComponent(item.name_en || '') + '#inquiry';
-    var specEn = [item.material_en, item.size_en].filter(Boolean).join(' · ');
-    var specZh = [item.material_zh, item.size_zh].filter(Boolean).join(' · ');
-    var hasPrice = item.price_min != null && item.price_max != null;
-
-    return (
-      '<article class="prow reveal" data-tags="' + esc(tags) + '">' +
-        '<div class="prow__main">' +
-          '<h3 data-en="' + esc(item.name_en) + '" data-zh="' + esc(item.name_zh) + '">' + esc(item.name_en) + '</h3>' +
-          '<p class="prow__spec" data-en="' + esc(specEn) + '" data-zh="' + esc(specZh) + '">' + esc(specEn) + '</p>' +
-        '</div>' +
-        '<div class="prow__price">' +
-          (hasPrice
-            ? '<strong>US$ ' + esc(item.price_min) + '–' + esc(item.price_max) + '</strong>' +
-              '<span data-en="per ' + esc(u.en) + ' · FOB Ningbo" data-zh="每' + esc(u.zh) + ' · FOB 宁波">per ' + esc(u.en) + ' · FOB Ningbo</span>'
-            : '<strong data-en="On request" data-zh="询价">On request</strong>' +
-              '<span data-en="depends on spec" data-zh="视规格而定">depends on spec</span>') +
-        '</div>' +
-        '<div class="prow__meta">' +
-          '<span><b data-en="MOQ" data-zh="起订">MOQ</b> ' + esc(item.moq) + '</span>' +
-          (item.price_note_en
-            ? '<span class="prow__note" data-en="' + esc(item.price_note_en) + '" data-zh="' + esc(item.price_note_zh || item.price_note_en) + '">' + esc(item.price_note_en) + '</span>'
-            : '') +
-          '<a class="prow__cta" href="' + href + '" data-en="Ask price →" data-zh="询价 →">Ask price →</a>' +
-        '</div>' +
-      '</article>'
-    );
-  }
-
-  function trackRow(item) {
-    var seriesEn = item.series === 'afcx' ? 'Light film main track' : 'Matching profile';
-    var seriesZh = item.series === 'afcx' ? '灯膜主轨' : '配套型材';
-
-    return (
-      '<tr data-tags="' + esc(item.series) + '">' +
-        '<td><b>' + esc(item.model) + '</b>' +
-          '<small data-en="' + esc(seriesEn) + '" data-zh="' + esc(seriesZh) + '">' + esc(seriesEn) + '</small></td>' +
-        '<td>' + esc(item.size) + '</td>' +
-        '<td>' + esc(item.spec) + '</td>' +
-        '<td>' + esc(item.packing) + ' <span class="unit" data-en="pcs/ctn" data-zh="条/件">pcs/ctn</span></td>' +
-      '</tr>'
     );
   }
 
@@ -359,11 +282,9 @@
       });
   }
 
-  renderList({ gridId: 'productGrid', url: 'content/products.json', template: productCard });
+  renderList({ gridId: 'productGrid', url: 'content/products.json', template: categoryRow });
   renderList({ gridId: 'updateGrid', url: 'content/updates.json', template: updateCard });
   renderList({ gridId: 'latestGrid', url: 'content/updates.json', template: updateCard, limit: 3 });
-  renderList({ gridId: 'priceGrid', url: 'content/products.json', template: priceRow });
-  renderList({ gridId: 'trackBody', url: 'content/lighting.json', template: trackRow });
 
   applyLang(lang);
 
@@ -449,7 +370,7 @@
     var productParam = new URLSearchParams(window.location.search).get('product');
     if (productParam) {
       var waText =
-        "Hello Harbor Home, I'd like a quotation for: " +
+        "Hello Oventis Lighting, I'd like a quotation for: " +
         productParam +
         '. Could you send the price, MOQ and lead time?';
       doc.querySelectorAll('[data-wa-link]').forEach(function (el) {

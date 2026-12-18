@@ -1461,6 +1461,10 @@ svg { display: block; }
 .catalog-empty h3 { margin-bottom: 10px; font-size: 21px; }
 .catalog-empty p:not(.eyebrow) { max-width: 620px; margin: 0 auto 20px; }
 
+.socket-hero { background: linear-gradient(135deg, var(--sand), var(--soft)); }
+.socket-card__desc { margin: -6px 0 14px; font-size: 13px; color: var(--body); }
+.socket-card .spec-list { margin-bottom: 0; }
+
 @media (min-width: 720px) {
   .model-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
 }

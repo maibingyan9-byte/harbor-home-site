@@ -95,10 +95,8 @@ content:
                   value: decor
                 - label: 商业 commercial
                   value: commercial
-                - label: 景观 landscape
-                  value: landscape
-                - label: 工程 engineering
-                  value: engineering
+                - label: 配件 accessories
+                  value: accessories
           - name: group_en
             label: 分组 · 英文（显示在名称下方）
             type: string

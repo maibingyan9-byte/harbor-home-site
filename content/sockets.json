@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "updated": "2026-12-18",
+    "note": "Display-only socket catalogue. No price field is used. Item fields: model, name_en, name_zh, image, description_en, description_zh, material_en, material_zh, color_en, color_zh, rating, standard_en, standard_zh."
+  },
+  "items": []
+}

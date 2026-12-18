@@ -1,67 +1,45 @@
 {
   "meta": {
-    "updated": "2026-12-17",
-    "note": "Category index. Spec sheets for individual models are sent on request."
+    "updated": "2026-12-18",
+    "note": "Eleven lighting categories. Open a category for selected models and specifications."
   },
   "items": [
     {
-      "id": "crystal-chandelier",
-      "no": "01",
-      "tags": ["indoor", "decor"],
-      "group_en": "Indoor · Decorative",
-      "group_zh": "室内 · 装饰",
-      "name_en": "Crystal Chandelier",
-      "name_zh": "水晶吊灯",
-      "use_en": "Hotel lobby, villa, duplex",
-      "use_zh": "酒店大堂、别墅、复式"
-    },
-    {
       "id": "pendant-light",
-      "no": "02",
+      "no": "01",
       "tags": ["indoor", "decor"],
       "group_en": "Indoor · Decorative",
       "group_zh": "室内 · 装饰",
       "name_en": "Pendant Light",
       "name_zh": "餐吊灯",
-      "use_en": "Dining table, bar counter",
+      "use_en": "Dining table, bar counter, bedside",
       "use_zh": "餐桌、吧台、床头"
     },
     {
-      "id": "ceiling-fan-light",
-      "no": "03",
-      "tags": ["indoor", "decor"],
-      "group_en": "Indoor · Decorative",
-      "group_zh": "室内 · 装饰",
-      "name_en": "Ceiling Fan with Light",
-      "name_zh": "风扇灯",
-      "use_en": "Living room, dining room, bedroom",
-      "use_zh": "客厅、餐厅、卧室"
-    },
-    {
       "id": "ceiling-light",
-      "no": "04",
-      "tags": ["indoor", "commercial"],
-      "group_en": "Indoor · Commercial",
-      "group_zh": "室内 · 商业",
+      "no": "02",
+      "tags": ["indoor", "decor"],
+      "group_en": "Indoor · General lighting",
+      "group_zh": "室内 · 基础照明",
       "name_en": "Ceiling Light",
       "name_zh": "吸顶灯",
-      "use_en": "Bedroom, corridor, balcony",
-      "use_zh": "卧室、走廊、阳台"
+      "use_en": "Bedroom, living room, corridor",
+      "use_zh": "卧室、客厅、走廊"
     },
     {
-      "id": "led-panel-light",
-      "no": "05",
+      "id": "office-light",
+      "no": "03",
       "tags": ["indoor", "commercial"],
       "group_en": "Indoor · Commercial",
       "group_zh": "室内 · 商业",
-      "name_en": "LED Panel Light",
-      "name_zh": "平板灯",
-      "use_en": "Office, shopping mall, classroom",
-      "use_zh": "办公室、商场、教室"
+      "name_en": "Office Lighting",
+      "name_zh": "办公灯",
+      "use_en": "Office, meeting room, study",
+      "use_zh": "办公室、会议室、书房"
     },
     {
       "id": "downlight",
-      "no": "06",
+      "no": "04",
       "tags": ["indoor", "commercial"],
       "group_en": "Indoor · Commercial",
       "group_zh": "室内 · 商业",
@@ -71,19 +49,19 @@
       "use_zh": "吊顶基础照明"
     },
     {
-      "id": "spotlight",
-      "no": "07",
+      "id": "batten-light",
+      "no": "05",
       "tags": ["indoor", "commercial"],
-      "group_en": "Indoor · Commercial",
-      "group_zh": "室内 · 商业",
-      "name_en": "Spotlight",
-      "name_zh": "射灯",
-      "use_en": "Display, accent lighting",
-      "use_zh": "展陈、重点照明"
+      "group_en": "Indoor · Linear lighting",
+      "group_zh": "室内 · 线条照明",
+      "name_en": "LED Batten Light",
+      "name_zh": "支架灯",
+      "use_en": "Workshop, corridor, ceiling linear lighting",
+      "use_zh": "车间、走廊、天花线条照明"
     },
     {
       "id": "track-light",
-      "no": "08",
+      "no": "06",
       "tags": ["indoor", "commercial"],
       "group_en": "Indoor · Commercial",
       "group_zh": "室内 · 商业",
@@ -93,63 +71,52 @@
       "use_zh": "店铺、展厅、画廊"
     },
     {
-      "id": "grille-light",
-      "no": "09",
-      "tags": ["indoor", "commercial"],
-      "group_en": "Indoor · Commercial",
-      "group_zh": "室内 · 商业",
-      "name_en": "Grille Light / Louvered Light",
-      "name_zh": "斗胆灯 / 格栅灯",
-      "use_en": "Commercial ceilings, hotel corridors",
-      "use_zh": "商业空间、酒店天花"
+      "id": "grille-flood-light",
+      "no": "07",
+      "tags": ["indoor", "outdoor", "commercial"],
+      "group_en": "Indoor & Outdoor · Commercial",
+      "group_zh": "室内与室外 · 商业",
+      "name_en": "Grille Light / Flood Light",
+      "name_zh": "格栅灯 / 泛光灯",
+      "use_en": "Office ceilings, facades and area lighting",
+      "use_zh": "办公天花、建筑立面与区域照明"
     },
     {
       "id": "wall-lamp",
-      "no": "10",
+      "no": "08",
       "tags": ["indoor", "decor"],
       "group_en": "Indoor · Decorative",
       "group_zh": "室内 · 装饰",
       "name_en": "Wall Lamp / Sconce",
       "name_zh": "壁灯",
-      "use_en": "Bedside, corridor, exterior wall",
-      "use_zh": "床头、过道、外墙"
+      "use_en": "Bedside, corridor, feature wall",
+      "use_zh": "床头、过道、背景墙"
     },
     {
-      "id": "table-lamp",
-      "no": "11",
-      "tags": ["indoor", "decor"],
-      "group_en": "Indoor · Decorative",
-      "group_zh": "室内 · 装饰",
-      "name_en": "Table Lamp",
-      "name_zh": "台灯",
-      "use_en": "Hotel room, desk, bedside",
-      "use_zh": "客房、书桌、床头"
-    },
-    {
-      "id": "floor-lamp",
-      "no": "12",
-      "tags": ["indoor", "decor"],
-      "group_en": "Indoor · Decorative",
-      "group_zh": "室内 · 装饰",
-      "name_en": "Floor Lamp",
-      "name_zh": "落地灯",
-      "use_en": "Living room, show flat, reading corner",
-      "use_zh": "客厅、样板间、阅读角"
+      "id": "track-aluminum",
+      "no": "09",
+      "tags": ["accessories", "commercial"],
+      "group_en": "Accessories · Track system",
+      "group_zh": "配件 · 轨道系统",
+      "name_en": "Track Aluminium Profile",
+      "name_zh": "轨道铝材",
+      "use_en": "Track rails and aluminium profiles for lighting installations",
+      "use_zh": "灯具安装用轨道与铝型材"
     },
     {
       "id": "led-strip-light",
-      "no": "13",
-      "tags": ["indoor", "commercial"],
-      "group_en": "Indoor · Commercial",
-      "group_zh": "室内 · 商业",
+      "no": "10",
+      "tags": ["indoor", "decor", "commercial"],
+      "group_en": "Indoor · Linear lighting",
+      "group_zh": "室内 · 线条照明",
       "name_en": "LED Strip Light",
       "name_zh": "灯带",
-      "use_en": "Cove lighting, outline lighting",
-      "use_zh": "暗藏灯槽、轮廓勾边"
+      "use_en": "Cove lighting, cabinets and outlines",
+      "use_zh": "暗藏灯槽、柜体与轮廓照明"
     },
     {
       "id": "mirror-light",
-      "no": "14",
+      "no": "11",
       "tags": ["indoor", "decor"],
       "group_en": "Indoor · Decorative",
       "group_zh": "室内 · 装饰",
@@ -157,182 +124,6 @@
       "name_zh": "镜前灯",
       "use_en": "Bathroom mirror, dressing table",
       "use_zh": "浴室镜、化妆台"
-    },
-    {
-      "id": "step-light",
-      "no": "15",
-      "tags": ["indoor", "commercial"],
-      "group_en": "Indoor · Commercial",
-      "group_zh": "室内 · 商业",
-      "name_en": "Step Light / Foot Light",
-      "name_zh": "地脚灯",
-      "use_en": "Stairs, corridor, hotel walkway",
-      "use_zh": "楼梯、走廊、酒店过道"
-    },
-    {
-      "id": "street-light",
-      "no": "16",
-      "tags": ["outdoor", "engineering"],
-      "group_en": "Outdoor · Engineering",
-      "group_zh": "室外 · 工程",
-      "name_en": "Street Light",
-      "name_zh": "路灯",
-      "use_en": "Roads, industrial parks",
-      "use_zh": "道路、园区、厂区"
-    },
-    {
-      "id": "garden-light",
-      "no": "17",
-      "tags": ["outdoor", "landscape"],
-      "group_en": "Outdoor · Landscape",
-      "group_zh": "室外 · 景观",
-      "name_en": "Garden Light",
-      "name_zh": "庭院灯",
-      "use_en": "Courtyard, community path",
-      "use_zh": "庭院、小区步道"
-    },
-    {
-      "id": "lawn-light",
-      "no": "18",
-      "tags": ["outdoor", "landscape"],
-      "group_en": "Outdoor · Landscape",
-      "group_zh": "室外 · 景观",
-      "name_en": "Lawn Light / Grass Light",
-      "name_zh": "草坪灯",
-      "use_en": "Green belt, flower bed",
-      "use_zh": "绿化带、花坛"
-    },
-    {
-      "id": "pillar-light",
-      "no": "19",
-      "tags": ["outdoor", "landscape"],
-      "group_en": "Outdoor · Landscape",
-      "group_zh": "室外 · 景观",
-      "name_en": "Pillar Light / Post Light",
-      "name_zh": "柱头灯",
-      "use_en": "Boundary wall, gate pillar",
-      "use_zh": "围墙、门柱"
-    },
-    {
-      "id": "flood-light",
-      "no": "20",
-      "tags": ["outdoor", "engineering"],
-      "group_en": "Outdoor · Engineering",
-      "group_zh": "室外 · 工程",
-      "name_en": "Flood Light",
-      "name_zh": "投光灯 / 泛光灯",
-      "use_en": "Facade, billboard, stadium",
-      "use_zh": "建筑立面、广告牌、球场"
-    },
-    {
-      "id": "wall-washer",
-      "no": "21",
-      "tags": ["outdoor", "engineering"],
-      "group_en": "Outdoor · Engineering",
-      "group_zh": "室外 · 工程",
-      "name_en": "Wall Washer",
-      "name_zh": "洗墙灯",
-      "use_en": "Building facade, bridge lighting",
-      "use_zh": "楼体亮化、桥梁亮化"
-    },
-    {
-      "id": "linear-light",
-      "no": "22",
-      "tags": ["outdoor", "engineering"],
-      "group_en": "Outdoor · Engineering",
-      "group_zh": "室外 · 工程",
-      "name_en": "Linear Light",
-      "name_zh": "线条灯",
-      "use_en": "Bridge outline, curtain wall",
-      "use_zh": "桥梁轮廓、幕墙"
-    },
-    {
-      "id": "inground-light",
-      "no": "23",
-      "tags": ["outdoor", "landscape"],
-      "group_en": "Outdoor · Landscape",
-      "group_zh": "室外 · 景观",
-      "name_en": "Inground Light / Buried Light",
-      "name_zh": "地埋灯",
-      "use_en": "Plaza, tree pit, paving",
-      "use_zh": "广场、树池、铺装"
-    },
-    {
-      "id": "underwater-light",
-      "no": "24",
-      "tags": ["outdoor", "landscape"],
-      "group_en": "Outdoor · Landscape",
-      "group_zh": "室外 · 景观",
-      "name_en": "Underwater Light",
-      "name_zh": "水底灯",
-      "use_en": "Fountain, pool, water feature",
-      "use_zh": "喷泉、泳池、水景"
-    },
-    {
-      "id": "tile-light",
-      "no": "25",
-      "tags": ["outdoor", "landscape"],
-      "group_en": "Outdoor · Landscape",
-      "group_zh": "室外 · 景观",
-      "name_en": "Tile Light",
-      "name_zh": "瓦楞灯",
-      "use_en": "Traditional roof, tile surface",
-      "use_zh": "古建、瓦面亮化"
-    },
-    {
-      "id": "high-mast-light",
-      "no": "26",
-      "tags": ["outdoor", "engineering"],
-      "group_en": "Outdoor · Engineering",
-      "group_zh": "室外 · 工程",
-      "name_en": "High Mast Light",
-      "name_zh": "高杆灯",
-      "use_en": "Stadium, port, large plaza",
-      "use_zh": "球场、港口、大型广场"
-    },
-    {
-      "id": "tunnel-light",
-      "no": "27",
-      "tags": ["outdoor", "engineering"],
-      "group_en": "Outdoor · Engineering",
-      "group_zh": "室外 · 工程",
-      "name_en": "Tunnel Light",
-      "name_zh": "隧道灯",
-      "use_en": "Tunnel, underpass",
-      "use_zh": "隧道、涵洞"
-    },
-    {
-      "id": "solar-street-light",
-      "no": "28",
-      "tags": ["outdoor", "engineering"],
-      "group_en": "Outdoor · Engineering",
-      "group_zh": "室外 · 工程",
-      "name_en": "Solar Street Light",
-      "name_zh": "太阳能路灯",
-      "use_en": "Roads without grid power",
-      "use_zh": "无电网道路、乡镇"
-    },
-    {
-      "id": "solar-garden-light",
-      "no": "29",
-      "tags": ["outdoor", "landscape"],
-      "group_en": "Outdoor · Landscape",
-      "group_zh": "室外 · 景观",
-      "name_en": "Solar Garden Light",
-      "name_zh": "太阳能庭院灯",
-      "use_en": "Park, village path, garden",
-      "use_zh": "园区、乡村步道、庭院"
-    },
-    {
-      "id": "tri-proof-light",
-      "no": "30",
-      "tags": ["outdoor", "engineering"],
-      "group_en": "Outdoor · Engineering",
-      "group_zh": "室外 · 工程",
-      "name_en": "Tri-proof Light",
-      "name_zh": "三防灯",
-      "use_en": "Workshop, warehouse, cold store",
-      "use_zh": "车间、仓库、冷库"
     }
   ]
 }

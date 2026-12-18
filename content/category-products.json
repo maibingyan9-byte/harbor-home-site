@@ -1,19 +1,92 @@
 {
   "meta": {
     "updated": "2026-12-18",
-    "note": "Add 4–6 products inside each category. Product fields: model, name_en, name_zh, image, material_en, material_zh, color_en, color_zh, wattage, moq, price."
+    "note": "Specifications and price ranges transcribed from the supplied lighting catalogue. Prices are in CNY."
   },
   "categories": {
-    "pendant-light": { "products": [] },
-    "ceiling-light": { "products": [] },
-    "office-light": { "products": [] },
-    "downlight": { "products": [] },
-    "batten-light": { "products": [] },
-    "track-light": { "products": [] },
-    "grille-flood-light": { "products": [] },
-    "wall-lamp": { "products": [] },
-    "track-aluminum": { "products": [] },
-    "led-strip-light": { "products": [] },
-    "mirror-light": { "products": [] }
+    "pendant-light": {
+      "products": [
+        { "model": "AFCD-01", "image": "assets/uploads/lighting/afcd-01.jpg", "size": "600 mm", "material_en": "Aluminium + acrylic", "material_zh": "铝材 + 亚克力", "color_en": "French gold", "color_zh": "法式金", "wattage": "80W × 2", "moq_en": "30 sets", "moq_zh": "30 套", "price_en": "¥115–125 / set", "price_zh": "¥115–125 / 套" },
+        { "model": "AFCD-02", "image": "assets/uploads/lighting/afcd-02.jpg", "size": "400 mm", "material_en": "Aluminium + acrylic", "material_zh": "铝材 + 亚克力", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "68W × 2", "moq_en": "30 sets", "moq_zh": "30 套", "price_en": "¥100–110 / set", "price_zh": "¥100–110 / 套" },
+        { "model": "AFCD-03", "image": "assets/uploads/lighting/afcd-03.jpg", "size": "400 mm", "material_en": "Aluminium + acrylic", "material_zh": "铝材 + 亚克力", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "42W × 2", "moq_en": "30 sets", "moq_zh": "30 套", "price_en": "¥70–75 / set", "price_zh": "¥70–75 / 套" },
+        { "model": "AFCD-04", "image": "assets/uploads/lighting/afcd-04.jpg", "size": "400 mm", "material_en": "Aluminium + acrylic", "material_zh": "铝材 + 亚克力", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "42W × 2", "moq_en": "30 sets", "moq_zh": "30 套", "price_en": "¥60–65 / set", "price_zh": "¥60–65 / 套" }
+      ]
+    },
+    "ceiling-light": {
+      "products": [
+        { "model": "AFXD-01", "image": "assets/uploads/lighting/afxd-01.jpg", "size_en": "4 heads", "size_zh": "4 头", "material_en": "Iron + acrylic", "material_zh": "铁艺 + 亚克力", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "40W × 2", "moq_en": "30 sets", "moq_zh": "30 套", "price_en": "¥70–75 / set", "price_zh": "¥70–75 / 套" },
+        { "model": "AFXD-02", "image": "assets/uploads/lighting/afxd-02.jpg", "size_en": "5 heads", "size_zh": "5 头", "material_en": "Iron + acrylic", "material_zh": "铁艺 + 亚克力", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "48W × 2", "moq_en": "30 sets", "moq_zh": "30 套", "price_en": "¥150–155 / set", "price_zh": "¥150–155 / 套" },
+        { "model": "AFXD-03", "image": "assets/uploads/lighting/afxd-03.jpg", "size": "400 mm", "material_en": "Acrylic", "material_zh": "亚克力", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "36W × 2", "moq_en": "30 sets", "moq_zh": "30 套", "price_en": "¥42–45 / set", "price_zh": "¥42–45 / 套" },
+        { "model": "AFXD-04", "image": "assets/uploads/lighting/afxd-04.jpg", "size": "450 mm", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "30W", "moq_en": "30 sets", "moq_zh": "30 套", "price_en": "¥70–75 / set", "price_zh": "¥70–75 / 套" }
+      ]
+    },
+    "office-light": {
+      "products": [
+        { "model": "AFBG-01", "image": "assets/uploads/lighting/afbg-01.jpg", "size": "1185 × 50 × 75 mm", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "60W", "moq_en": "30 sets", "moq_zh": "30 套", "price_en": "¥60–65 / set", "price_zh": "¥60–65 / 套" },
+        { "model": "AFBG-02", "image": "assets/uploads/lighting/afbg-02.jpg", "size": "800 × 50 mm", "material_en": "Iron", "material_zh": "铁艺", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "80W", "moq_en": "50 sets", "moq_zh": "50 套", "price_en": "¥115–120 / set", "price_zh": "¥115–120 / 套" },
+        { "model": "AFBG-03", "image": "assets/uploads/lighting/afbg-03.jpg", "size": "230 × 45 mm", "material_en": "Iron", "material_zh": "铁艺", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "40W", "moq_en": "50 sets", "moq_zh": "50 套", "price_en": "¥35–38 / set", "price_zh": "¥35–38 / 套" },
+        { "model": "AFBG-04", "image": "assets/uploads/lighting/afbg-04.jpg", "size": "Φ280 × H52 mm", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "120W", "moq_en": "30 sets", "moq_zh": "30 套", "price_en": "¥30–32 / set", "price_zh": "¥30–32 / 套" }
+      ]
+    },
+    "downlight": {
+      "products": [
+        { "model": "AFTD-01", "image": "assets/uploads/lighting/aftd-01.jpg", "size": "Φ90 × H25 mm", "material_en": "PP", "material_zh": "PP 塑料", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "5W", "moq_en": "100 pcs", "moq_zh": "100 件", "price_en": "¥4–5 / pc", "price_zh": "¥4–5 / 件" },
+        { "model": "AFTD-02", "image": "assets/uploads/lighting/aftd-02.jpg", "size": "90 × 90 × H26 mm", "material_en": "PP", "material_zh": "PP 塑料", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "5W", "moq_en": "100 pcs", "moq_zh": "100 件", "price_en": "¥4.2–5.2 / pc", "price_zh": "¥4.2–5.2 / 件" },
+        { "model": "AFTD-03", "image": "assets/uploads/lighting/aftd-03.jpg", "size": "Φ116 mm", "material_en": "PP", "material_zh": "PP 塑料", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "9W", "moq_en": "100 pcs", "moq_zh": "100 件", "price_en": "¥5–6 / pc", "price_zh": "¥5–6 / 件" },
+        { "model": "AFTD-04", "image": "assets/uploads/lighting/aftd-04.jpg", "size": "171 × 171 mm", "material_en": "PP", "material_zh": "PP 塑料", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "18W", "moq_en": "100 pcs", "moq_zh": "100 件", "price_en": "¥7.8–8.8 / pc", "price_zh": "¥7.8–8.8 / 件" }
+      ]
+    },
+    "lighting-bracket": {
+      "products": [
+        { "model": "AFZJ-01", "name_en": "GU10 Bracket", "name_zh": "GU10 支架", "image": "assets/uploads/lighting/afzj-01.jpg", "size": "GU10", "material_en": "ABS", "material_zh": "ABS 塑料", "color_en": "Black / White", "color_zh": "黑色 / 白色", "moq_en": "500 pcs", "moq_zh": "500 件", "price_en": "¥4–5.5 / pc", "price_zh": "¥4–5.5 / 件" },
+        { "model": "AFZJ-02", "name_en": "Single Round Bracket", "name_zh": "单头圆支架", "image": "assets/uploads/lighting/afzj-02.jpg", "size_en": "1 head · round", "size_zh": "1 头 · 圆形", "material_en": "ABS", "material_zh": "ABS 塑料", "color_en": "Black / White", "color_zh": "黑色 / 白色", "moq_en": "1000 pcs", "moq_zh": "1000 件", "price_en": "¥3–4 / pc", "price_zh": "¥3–4 / 件" },
+        { "model": "AFZJ-03", "name_en": "Single Square Bracket", "name_zh": "单头方支架", "image": "assets/uploads/lighting/afzj-03.jpg", "size_en": "1 head · square", "size_zh": "1 头 · 方形", "material_en": "ABS", "material_zh": "ABS 塑料", "color_en": "Black / White", "color_zh": "黑色 / 白色", "moq_en": "1000 pcs", "moq_zh": "1000 件", "price_en": "¥3–4 / pc", "price_zh": "¥3–4 / 件" },
+        { "model": "AFZJ-04", "name_en": "Double Square Bracket", "name_zh": "双头方支架", "image": "assets/uploads/lighting/afzj-04.jpg", "size_en": "2 heads · square", "size_zh": "2 头 · 方形", "material_en": "ABS", "material_zh": "ABS 塑料", "color_en": "Black / White", "color_zh": "黑色 / 白色", "moq_en": "1000 pcs", "moq_zh": "1000 件", "price_en": "¥5–6 / pc", "price_zh": "¥5–6 / 件" }
+      ]
+    },
+    "track-light": {
+      "products": [
+        { "model": "AFSD-01", "image": "assets/uploads/lighting/afsd-01.jpg", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "20W", "moq_en": "100 pcs", "moq_zh": "100 件", "price_en": "¥17–20 / pc", "price_zh": "¥17–20 / 件" },
+        { "model": "AFSD-02", "image": "assets/uploads/lighting/afsd-02.jpg", "size": "55 × 135 mm", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "20W", "moq_en": "100 pcs", "moq_zh": "100 件", "price_en": "¥16–18 / pc", "price_zh": "¥16–18 / 件" },
+        { "model": "AFSD-03", "image": "assets/uploads/lighting/afsd-03.jpg", "size": "60 × 148 mm", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "20W", "moq_en": "100 pcs", "moq_zh": "100 件", "price_en": "¥10–12 / pc", "price_zh": "¥10–12 / 件" },
+        { "model": "AFSD-04", "image": "assets/uploads/lighting/afsd-04.jpg", "size": "60 × 100 mm", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "7W", "moq_en": "100 pcs", "moq_zh": "100 件", "price_en": "¥13–15 / pc", "price_zh": "¥13–15 / 件" }
+      ]
+    },
+    "grille-flood-light": {
+      "products": [
+        { "model": "AFFD-01", "image": "assets/uploads/lighting/affd-01.jpg", "size": "300 × 22 × 44 mm", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "12W", "moq_en": "100 pcs", "moq_zh": "100 件", "price_en": "¥8.5–9 / pc", "price_zh": "¥8.5–9 / 件" },
+        { "model": "AFFD-02", "image": "assets/uploads/lighting/affd-02.jpg", "size": "600 mm", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "12W", "moq_en": "100 pcs", "moq_zh": "100 件", "price_en": "¥20–22 / pc", "price_zh": "¥20–22 / 件" }
+      ]
+    },
+    "wall-lamp": {
+      "products": [
+        { "model": "ADBD-01", "image": "assets/uploads/lighting/adbd-01.jpg", "size_en": "Medium", "size_zh": "中号", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "French gold", "color_zh": "法式金", "wattage": "4W × 2", "moq_en": "50 sets", "moq_zh": "50 套", "price_en": "¥48–52 / set", "price_zh": "¥48–52 / 套" },
+        { "model": "ADBD-02", "image": "assets/uploads/lighting/adbd-02.jpg", "size": "1000 mm", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "20W × 2", "moq_en": "50 sets", "moq_zh": "50 套", "price_en": "¥38–42 / set", "price_zh": "¥38–42 / 套" },
+        { "model": "ADBD-03", "image": "assets/uploads/lighting/adbd-03.jpg", "size_en": "2 + 2 heads", "size_zh": "2 + 2 头", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "12W", "moq_en": "50 sets", "moq_zh": "50 套", "price_en": "¥18–20 / set", "price_zh": "¥18–20 / 套" },
+        { "model": "ADBD-04", "image": "assets/uploads/lighting/adbd-04.jpg", "size_en": "1 + 1 head", "size_zh": "1 + 1 头", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "12W", "moq_en": "50 sets", "moq_zh": "50 套", "price_en": "¥25–27 / set", "price_zh": "¥25–27 / 套" }
+      ]
+    },
+    "track-aluminum": {
+      "products": [
+        { "model": "AFLC-01", "image": "assets/uploads/lighting/aflc-01.jpg", "size": "2 m", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "moq_en": "500 pcs", "moq_zh": "500 件", "price_en": "¥20–22 / pc", "price_zh": "¥20–22 / 件" },
+        { "model": "AFLC-02", "image": "assets/uploads/lighting/aflc-02.jpg", "size": "2 m", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "moq_en": "500 pcs", "moq_zh": "500 件", "price_en": "¥17–19 / pc", "price_zh": "¥17–19 / 件" },
+        { "model": "AFLC-03", "image": "assets/uploads/lighting/aflc-03.jpg", "size": "2 m", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "moq_en": "500 pcs", "moq_zh": "500 件", "price_en": "¥18–20 / pc", "price_zh": "¥18–20 / 件" },
+        { "model": "AFLC-04", "image": "assets/uploads/lighting/aflc-04.jpg", "size": "2 m", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "moq_en": "500 pcs", "moq_zh": "500 件", "price_en": "¥52–54 / pc", "price_zh": "¥52–54 / 件" }
+      ]
+    },
+    "led-strip-light": {
+      "products": [
+        { "model": "AFDD-01", "image": "assets/uploads/lighting/afdd-01.jpg", "size": "10 mm", "material_en": "Silver film", "material_zh": "银膜", "color_en": "4000K", "color_zh": "4000K", "voltage": "24V", "led": "2835 · IP20", "moq_en": "1000 m", "moq_zh": "1000 米", "price_en": "¥4.5–5 / m", "price_zh": "¥4.5–5 / 米" },
+        { "model": "AFDD-02", "image": "assets/uploads/lighting/afdd-02.jpg", "size": "10 mm", "material_en": "Two lines", "material_zh": "双排", "color_en": "4000K", "color_zh": "4000K", "voltage": "24V", "led": "2835 · IP20", "moq_en": "1000 m", "moq_zh": "1000 米", "price_en": "¥3.5–4 / m", "price_zh": "¥3.5–4 / 米" }
+      ]
+    },
+    "mirror-light": {
+      "products": [
+        { "model": "AFJQ-01", "image": "assets/uploads/lighting/afjq-01.jpg", "size": "600 mm", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Antique brass", "color_zh": "古铜色", "wattage": "12W", "moq_en": "100 sets", "moq_zh": "100 套", "price_en": "¥48–55 / set", "price_zh": "¥48–55 / 套" },
+        { "model": "AFJQ-02", "image": "assets/uploads/lighting/afjq-02.jpg", "size": "600 mm", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "12W", "moq_en": "100 sets", "moq_zh": "100 套", "price_en": "¥46–53 / set", "price_zh": "¥46–53 / 套" },
+        { "model": "AFJQ-03", "image": "assets/uploads/lighting/afjq-03.jpg", "size": "600 mm", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Antique brass", "color_zh": "古铜色", "wattage": "12W", "moq_en": "100 sets", "moq_zh": "100 套", "price_en": "¥48–55 / set", "price_zh": "¥48–55 / 套" },
+        { "model": "AFJQ-04", "image": "assets/uploads/lighting/afjq-04.jpg", "size": "600 mm", "material_en": "Aluminium", "material_zh": "铝材", "color_en": "Black / White", "color_zh": "黑色 / 白色", "wattage": "12W", "moq_en": "100 sets", "moq_zh": "100 套", "price_en": "¥46–53 / set", "price_zh": "¥46–53 / 套" }
+      ]
+    }
   }
 }

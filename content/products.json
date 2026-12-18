@@ -32,7 +32,7 @@
       "tags": ["indoor", "commercial"],
       "group_en": "Indoor · Commercial",
       "group_zh": "室内 · 商业",
-      "name_en": "Office Lighting",
+      "name_en": "Office Panel Light",
       "name_zh": "办公灯",
       "use_en": "Office, meeting room, study",
       "use_zh": "办公室、会议室、书房"
@@ -49,15 +49,15 @@
       "use_zh": "吊顶基础照明"
     },
     {
-      "id": "batten-light",
+      "id": "lighting-bracket",
       "no": "05",
-      "tags": ["indoor", "commercial"],
-      "group_en": "Indoor · Linear lighting",
-      "group_zh": "室内 · 线条照明",
-      "name_en": "LED Batten Light",
-      "name_zh": "支架灯",
-      "use_en": "Workshop, corridor, ceiling linear lighting",
-      "use_zh": "车间、走廊、天花线条照明"
+      "tags": ["accessories", "commercial"],
+      "group_en": "Accessories · Mounting",
+      "group_zh": "配件 · 安装",
+      "name_en": "Lighting Bracket",
+      "name_zh": "支架",
+      "use_en": "GU10 and spotlight mounting brackets",
+      "use_zh": "GU10 与射灯安装支架"
     },
     {
       "id": "track-light",

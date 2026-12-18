@@ -1,7 +1,46 @@
 {
   "meta": {
     "updated": "2026-12-18",
-    "note": "Display-only socket catalogue. No price field is used. Item fields: model, name_en, name_zh, image, description_en, description_zh, material_en, material_zh, color_en, color_zh, rating, standard_en, standard_zh."
+    "note": "All eleven catalogue pages are displayed in their original layout. No prices are shown."
   },
-  "items": []
+  "sections": [
+    {
+      "id": "d25",
+      "title_en": "D25 Series",
+      "title_zh": "D25 系列",
+      "slogan_en": "A curved frame and classic finishes bring a clean, coordinated look to every switch and socket.",
+      "slogan_zh": "弧形边框搭配经典配色，让开关与插座呈现简洁统一的空间质感。",
+      "pages": [
+        { "image": "assets/uploads/sockets/d25-01.jpg", "caption_en": "D25 Series · Design overview", "caption_zh": "D25 系列 · 设计概览" },
+        { "image": "assets/uploads/sockets/d25-02.jpg", "caption_en": "D25 Series · White finish", "caption_zh": "D25 系列 · 白色款" },
+        { "image": "assets/uploads/sockets/d25-03.jpg", "caption_en": "D25 Series · Grey finish", "caption_zh": "D25 系列 · 灰色款" },
+        { "image": "assets/uploads/sockets/d25-04.jpg", "caption_en": "D25 Series · Champagne finish", "caption_zh": "D25 系列 · 香槟金款" },
+        { "image": "assets/uploads/sockets/d25-05.jpg", "caption_en": "D25 Series · Black finish", "caption_zh": "D25 系列 · 黑色款" }
+      ]
+    },
+    {
+      "id": "wy1-d5",
+      "title_en": "WY1-D5 Series",
+      "title_zh": "WY1-D5 系列",
+      "slogan_en": "Bold geometry and contrasting finishes create a distinctive feature on the wall.",
+      "slogan_zh": "利落几何与对比配色，让墙面开关插座成为独特的装饰细节。",
+      "pages": [
+        { "image": "assets/uploads/sockets/wy1-d5-01.jpg", "caption_en": "WY1-D5 Series · Design overview", "caption_zh": "WY1-D5 系列 · 设计概览" }
+      ]
+    },
+    {
+      "id": "m5",
+      "title_en": "M5 Series",
+      "title_zh": "M5 系列",
+      "slogan_en": "A modular range of switches, sockets and frames for flexible combinations throughout the project.",
+      "slogan_zh": "开关、插座与组合边框灵活搭配，满足不同空间的多样化安装需求。",
+      "pages": [
+        { "image": "assets/uploads/sockets/m5-01.jpg", "caption_en": "M5 Series · White finish", "caption_zh": "M5 系列 · 白色款" },
+        { "image": "assets/uploads/sockets/m5-02.jpg", "caption_en": "M5 Series · Black finish", "caption_zh": "M5 系列 · 黑色款" },
+        { "image": "assets/uploads/sockets/m5-03.jpg", "caption_en": "M5 Series · Grey finish", "caption_zh": "M5 系列 · 灰色款" },
+        { "image": "assets/uploads/sockets/m5-04.jpg", "caption_en": "M5 Series · Champagne finish", "caption_zh": "M5 系列 · 香槟金款" },
+        { "image": "assets/uploads/sockets/m5-05.jpg", "caption_en": "M5 Series · Light grey finish", "caption_zh": "M5 系列 · 浅灰款" }
+      ]
+    }
+  ]
 }

@@ -1462,8 +1462,30 @@ svg { display: block; }
 .catalog-empty p:not(.eyebrow) { max-width: 620px; margin: 0 auto 20px; }
 
 .socket-hero { background: linear-gradient(135deg, var(--sand), var(--soft)); }
-.socket-card__desc { margin: -6px 0 14px; font-size: 13px; color: var(--body); }
-.socket-card .spec-list { margin-bottom: 0; }
+.socket-series { margin-bottom: 56px; }
+.socket-series:last-child { margin-bottom: 0; }
+.socket-series__head { max-width: 720px; margin-bottom: 22px; }
+.socket-series__head h2 { margin-bottom: 10px; font-size: clamp(24px, 4vw, 34px); }
+.socket-series__slogan { color: var(--body); font-size: 15px; line-height: 1.75; }
+.socket-series__pages { display: grid; gap: 20px; }
+.socket-page {
+  overflow: hidden;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.socket-page__zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--sand);
+  cursor: zoom-in;
+}
+.socket-page__zoom img { width: 100%; height: auto; }
+.socket-page figcaption { padding: 10px 4px 2px; font-size: 12.5px; color: var(--muted); }
 
 @media (min-width: 720px) {
   .model-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }

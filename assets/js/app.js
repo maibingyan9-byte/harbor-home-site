@@ -274,8 +274,8 @@
     var nameEn = item.name_en || category.name_en;
     var nameZh = item.name_zh || category.name_zh;
     var image = item.image || 'assets/img/hero-lighting.svg';
-    var priceEn = item.price || 'Price on request';
-    var priceZh = item.price || '联系我们询价';
+    var priceEn = item.price_en || item.price || 'Price on request';
+    var priceZh = item.price_zh || item.price || '联系我们询价';
     var waText = 'Hello Oventis Lighting, I am interested in ' + category.name_en +
       (model ? ', model ' + model : '') + '. Please send your best price, MOQ and lead time.';
     var waHref = 'https://wa.me/8615837848108?text=' + encodeURIComponent(waText);
@@ -290,10 +290,13 @@
           '</div>' +
           '<h3 data-en="' + esc(nameEn) + '" data-zh="' + esc(nameZh) + '">' + esc(nameEn) + '</h3>' +
           '<dl class="spec-list">' +
+            specRow('Size', '尺寸', item.size_en || item.size, item.size_zh || item.size) +
             specRow('Material', '材质', item.material_en, item.material_zh) +
             specRow('Colour', '颜色', item.color_en, item.color_zh) +
             specRow('Wattage', '瓦数', item.wattage, item.wattage) +
-            specRow('MOQ', '起订量', item.moq, item.moq) +
+            specRow('Voltage', '电压', item.voltage, item.voltage) +
+            specRow('LED / IP', '灯珠 / 防护', item.led, item.led) +
+            specRow('MOQ', '起订量', item.moq_en || item.moq, item.moq_zh || item.moq) +
           '</dl>' +
           '<a class="btn btn--primary btn--block" href="' + waHref + '" target="_blank" rel="noopener" data-en="Ask about this model" data-zh="咨询这个型号">Ask about this model</a>' +
         '</div>' +
@@ -360,34 +363,34 @@
       });
   }
 
-  function socketCard(item) {
-    var nameEn = item.name_en || item.model || 'Socket';
-    var nameZh = item.name_zh || item.model || '插座';
-    var image = item.image || 'assets/img/hero-lighting.svg';
+  function socketSection(section) {
+    var pages = (section.pages || []).map(function (page) {
+      return (
+        '<figure class="socket-page">' +
+          '<button class="socket-page__zoom" type="button" data-lightbox="' + esc(page.image) + '"' +
+            ' data-caption-en="' + esc(page.caption_en) + '" data-caption-zh="' + esc(page.caption_zh) + '">' +
+            '<img src="' + esc(page.image) + '" alt="' + esc(page.caption_en) + '" loading="lazy">' +
+          '</button>' +
+          '<figcaption data-en="' + esc(page.caption_en) + '" data-zh="' + esc(page.caption_zh) + '">' + esc(page.caption_en) + '</figcaption>' +
+        '</figure>'
+      );
+    }).join('');
 
     return (
-      '<article class="model-card socket-card reveal">' +
-        '<div class="model-card__media"><img src="' + esc(image) + '" alt="' + esc(nameEn + ' ' + (item.model || '')) + '" loading="lazy"></div>' +
-        '<div class="model-card__body">' +
-          '<div class="model-card__top"><span class="model-card__model">' + esc(item.model || '') + '</span></div>' +
-          '<h3 data-en="' + esc(nameEn) + '" data-zh="' + esc(nameZh) + '">' + esc(nameEn) + '</h3>' +
-          (item.description_en || item.description_zh
-            ? '<p class="socket-card__desc" data-en="' + esc(item.description_en || item.description_zh) + '" data-zh="' + esc(item.description_zh || item.description_en) + '">' + esc(item.description_en || item.description_zh) + '</p>'
-            : '') +
-          '<dl class="spec-list">' +
-            specRow('Material', '材质', item.material_en, item.material_zh) +
-            specRow('Colour', '颜色', item.color_en, item.color_zh) +
-            specRow('Rating', '额定规格', item.rating, item.rating) +
-            specRow('Standard', '制式', item.standard_en, item.standard_zh) +
-          '</dl>' +
+      '<section class="socket-series reveal" id="' + esc(section.id) + '">' +
+        '<div class="socket-series__head">' +
+          '<p class="eyebrow" data-en="Socket series" data-zh="插座系列">Socket series</p>' +
+          '<h2 data-en="' + esc(section.title_en) + '" data-zh="' + esc(section.title_zh) + '">' + esc(section.title_en) + '</h2>' +
+          '<p class="socket-series__slogan" data-en="' + esc(section.slogan_en) + '" data-zh="' + esc(section.slogan_zh) + '">' + esc(section.slogan_en) + '</p>' +
         '</div>' +
-      '</article>'
+        '<div class="socket-series__pages">' + pages + '</div>' +
+      '</section>'
     );
   }
 
   function renderSocketPage() {
-    var grid = doc.getElementById('socketGrid');
-    if (!grid) return;
+    var container = doc.getElementById('socketSections');
+    if (!container) return;
 
     fetch('content/sockets.json')
       .then(function (response) {
@@ -395,24 +398,23 @@
         return response.json();
       })
       .then(function (data) {
-        var items = (data && data.items) || [];
-        if (items.length) {
-          grid.innerHTML = items.map(socketCard).join('');
+        var sections = (data && data.sections) || [];
+        if (sections.length) {
+          container.innerHTML = sections.map(socketSection).join('');
         } else {
-          grid.innerHTML =
+          container.innerHTML =
             '<div class="catalog-empty reveal">' +
               '<p class="eyebrow" data-en="Catalogue in preparation" data-zh="图册整理中">Catalogue in preparation</p>' +
               '<h3 data-en="Socket models will be displayed here" data-zh="插座产品即将在这里展示">Socket models will be displayed here</h3>' +
-              '<p data-en="Product photos, model numbers, materials, colours and electrical specifications will be added from the catalogue. No price ranges will be shown." data-zh="我们将根据图册添加产品照片、型号、材质、颜色与电气规格。本专题不显示价格区间。">Product photos, model numbers, materials, colours and electrical specifications will be added from the catalogue. No price ranges will be shown.</p>' +
             '</div>';
         }
         applyLang(lang);
-        refreshReveal(Array.prototype.slice.call(grid.querySelectorAll('.reveal')));
+        refreshReveal(Array.prototype.slice.call(container.querySelectorAll('.reveal')));
         var note = doc.querySelector('[data-render-error]');
         if (note) note.hidden = true;
       })
       .catch(function () {
-        grid.innerHTML = '';
+        container.innerHTML = '';
         var note = doc.querySelector('[data-render-error]');
         if (note) note.hidden = false;
       });

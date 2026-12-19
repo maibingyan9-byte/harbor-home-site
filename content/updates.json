@@ -5,12 +5,12 @@
       "date": "2026-12-16",
       "tag": "loading",
       "image": "assets/uploads/update-2026-12-16.jpg",
-      "title_en": "45HQ sealed: mixed lighting order on its way",
-      "title_zh": "45HQ 封柜：混装灯具订单出运",
-      "body_en": "Cartons counted twice at loading, seal number photographed and sent to the client at 17:10 the same day.",
-      "body_zh": "装柜时箱数点了两遍，封条号拍照，当天 17:10 发给客户。",
-      "caption_en": "Container sealed in the afternoon — carton count and seal number recorded before the doors closed.",
-      "caption_zh": "下午封柜——关门之前完成箱数清点与封条号记录。"
+      "title_en": "Mixed lighting batch loaded and sealed",
+      "title_zh": "混装灯具批次装柜完成",
+      "body_en": "Cartons counted twice before the doors closed. Client marks and container numbers are concealed in every photo we publish.",
+      "body_zh": "关门之前箱数点了两遍。我们发布的照片里，客户唛头与柜号一律遮挡。",
+      "caption_en": "Loading finished — cartons counted and the container closed the same afternoon.",
+      "caption_zh": "装柜完成——当天下午清点箱数并封柜。"
     },
     {
       "id": "2026-12-12-inspection",
@@ -19,34 +19,34 @@
       "image": "assets/img/update-2.svg",
       "title_en": "Outdoor fixtures: IP65 and photometric check",
       "title_zh": "户外灯具：IP65 防水与光电检测",
-      "body_en": "Sample units from each batch go through a water spray test and an integrating-sphere reading before packing.",
-      "body_zh": "每批抽检样品在包装前做喷淋防水测试与积分球光电测试。",
+      "body_en": "Samples from each batch go through a water spray test and an integrating-sphere reading before packing — sealing and lumen output are where outdoor fixtures usually fail.",
+      "body_zh": "每批抽检样品在包装前做喷淋防水测试与积分球光电测试。户外灯出问题，通常就出在密封和光通量上。",
       "caption_en": "Water spray test on a wall washer batch, followed by lumen and CCT measurement.",
       "caption_zh": "洗墙灯批次的喷淋测试，随后测量光通量与色温。"
     },
     {
-      "id": "2026-12-09-production",
+      "id": "2026-12-09-factory",
       "date": "2026-12-09",
-      "tag": "production",
+      "tag": "factory",
       "image": "assets/img/update-1.svg",
-      "title_en": "Spotlight line: 4-hour ageing test on every unit",
-      "title_zh": "射灯产线：每支做 4 小时老化",
-      "body_en": "Drivers and LED boards are paired and aged before assembly, so failures show up here and not at your warehouse.",
-      "body_zh": "电源与灯板配对后先老化再组装，问题留在车间，不会带到您的仓库。",
-      "caption_en": "Ageing racks in the workshop — units run four hours before the next station.",
+      "title_en": "Factory audit: ageing racks and driver pairing",
+      "title_zh": "验厂记录：老化架与电源配对",
+      "body_en": "We audit partner factories on the points that decide quality — driver pairing, ageing time and the test bench, not the showroom.",
+      "body_zh": "我们验合作工厂，看的是决定质量的地方：电源配对、老化时长与测试台，而不是展厅。",
+      "caption_en": "Ageing racks on the floor — units run four hours before the next station.",
       "caption_zh": "车间老化架——每支灯在下一道工序前连续点亮 4 小时。"
     },
     {
-      "id": "2026-12-03-shipment",
+      "id": "2026-12-03-factory",
       "date": "2026-12-03",
-      "tag": "shipment",
+      "tag": "factory",
       "image": "assets/img/update-3.svg",
-      "title_en": "Wall washers and flood lights for a Middle East project",
-      "title_zh": "发往中东：洗墙灯与投光灯项目单",
-      "body_en": "Custom 220V drivers and a sand-proof finish, packed in export cartons with foam inserts and palletised.",
-      "body_zh": "定制 220V 电源与防沙处理，出口纸箱配珍珠棉，整托出货。",
-      "caption_en": "Palletised cartons waiting for pickup at the workshop door.",
-      "caption_zh": "打托完成的纸箱在车间门口等待提货。"
+      "title_en": "Wall washers and flood lights: coating and sealing check",
+      "title_zh": "洗墙灯与投光灯：涂层与密封检查",
+      "body_en": "Before quoting a project batch, we check plating adhesion and gasket fit on site — two details that decide how the fixture looks after a year outdoors.",
+      "body_zh": "工程批报价前，我们先到现场看电镀附着力与密封圈配合——这两处决定灯具在户外一年后的样子。",
+      "caption_en": "Coating and gasket inspection during a factory visit in Guzhen.",
+      "caption_zh": "古镇验厂时的涂层与密封圈检查。"
     }
   ]
 }

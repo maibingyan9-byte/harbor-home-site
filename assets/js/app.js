@@ -20,16 +20,14 @@
   }
 
   var TAG_CLASS = {
+    factory: 'tag--factory',
     inspection: 'tag--inspection',
-    loading: 'tag--loading',
-    production: 'tag--production',
-    shipment: 'tag--shipment'
+    loading: 'tag--loading'
   };
   var TAG_LABEL = {
+    factory: { en: 'Factory audit', zh: '验厂' },
     inspection: { en: 'Inspection', zh: '验货' },
-    loading: { en: 'Container loading', zh: '装柜' },
-    production: { en: 'Production', zh: '生产' },
-    shipment: { en: 'Shipment', zh: '出货' }
+    loading: { en: 'Container loading', zh: '装柜' }
   };
 
   function esc(value) {
@@ -242,7 +240,6 @@
         '<div class="ucard__body">' +
           '<div class="ucard__meta">' +
             '<span class="tag ' + tag + '" data-en="' + esc(label.en) + '" data-zh="' + esc(label.zh) + '">' + esc(label.en) + '</span>' +
-            '<span class="date" data-date="' + esc(item.date) + '">' + esc(formatDate(item.date)) + '</span>' +
           '</div>' +
           '<h3 data-en="' + esc(item.title_en) + '" data-zh="' + esc(item.title_zh) + '">' + esc(item.title_en) + '</h3>' +
           '<p data-en="' + esc(item.body_en) + '" data-zh="' + esc(item.body_zh) + '">' + esc(item.body_en) + '</p>' +

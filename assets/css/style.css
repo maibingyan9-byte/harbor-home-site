@@ -527,6 +527,7 @@ svg { display: block; }
 }
 .tag--inspection { background: #e7f0f8; color: #1d5c86; }
 .tag--loading { background: var(--accent-soft); color: var(--accent-dark); }
+.tag--factory { background: #e9f3ee; color: #2a6b4f; }
 .tag--production { background: #e9f3ee; color: #2a6b4f; }
 .tag--shipment { background: #edeaf5; color: #4f4386; }
 
@@ -851,6 +852,44 @@ svg { display: block; }
 .terms tr:last-child th,
 .terms tr:last-child td { border-bottom: 0; }
 .terms td { color: var(--ink); }
+
+/* ---------- comparison table ---------- */
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  background: #fff;
+  min-width: 620px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.compare th,
+.compare td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.compare thead th {
+  background: var(--navy);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.compare tbody th {
+  width: 24%;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--sand);
+  white-space: nowrap;
+}
+.compare tbody td:nth-child(2) { color: var(--muted); width: 38%; }
+.compare tbody td:nth-child(3) { color: var(--ink); font-weight: 500; }
+.compare tr:last-child th,
+.compare tr:last-child td { border-bottom: 0; }
+@media (max-width: 640px) {
+  .compare { min-width: 540px; font-size: 12.5px; }
+  .compare th,
+  .compare td { padding: 10px 12px; }
+  .compare tbody th { white-space: normal; }
+}
 
 /* ---------- faq ---------- */
 .faq { display: grid; gap: 10px; }

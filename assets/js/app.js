@@ -1,15 +1,15 @@
 /* =========================================================
-   OVENTIS LIGHTING — site behaviour
+   AOFANDISI LIGHTING — site behaviour
    Renders the category index and daily updates from
-   content/*.json (edited in Pages CMS), plus language
-   switch, nav, filters and lightbox.
+   content/*.json, plus language switch (EN / AR), nav,
+   filters and lightbox.
    ========================================================= */
 (function () {
   'use strict';
 
   var doc = document;
   var root = doc.documentElement;
-  var STORAGE_KEY = 'ov-lang';
+  var STORAGE_KEY = 'af-lang';
   var lang = 'en';
   var activeCategory = null;
 
@@ -18,6 +18,14 @@
   } catch (e) {
     lang = 'en';
   }
+  if (lang !== 'ar') lang = 'en';
+
+  var AR = window.SITE_AR || {};
+
+  function t(text) {
+    var key = String(text == null ? '' : text).trim();
+    return AR[key] || text;
+  }
 
   var TAG_CLASS = {
     factory: 'tag--factory',
@@ -25,9 +33,9 @@
     loading: 'tag--loading'
   };
   var TAG_LABEL = {
-    factory: { en: 'Factory audit', zh: '验厂' },
-    inspection: { en: 'Inspection', zh: '验货' },
-    loading: { en: 'Container loading', zh: '装柜' }
+    factory: 'Factory audit',
+    inspection: 'Inspection',
+    loading: 'Container loading'
   };
 
   function esc(value) {
@@ -41,7 +49,7 @@
 
   function formatDate(iso) {
     if (!iso) return '';
-    if (lang === 'zh') return iso;
+    if (lang === 'ar') return iso;
     var d = new Date(iso + 'T00:00:00');
     if (isNaN(d.getTime())) return iso;
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -49,20 +57,22 @@
 
   /* ---------------- language ---------------- */
   function applyLang(next) {
-    lang = next === 'zh' ? 'zh' : 'en';
-    root.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+    lang = next === 'ar' ? 'ar' : 'en';
+    var isAr = lang === 'ar';
+    root.setAttribute('lang', isAr ? 'ar' : 'en');
+    root.setAttribute('dir', isAr ? 'rtl' : 'ltr');
 
-    doc.querySelectorAll('[data-en][data-zh]').forEach(function (el) {
-      var text = lang === 'zh' ? el.getAttribute('data-zh') : el.getAttribute('data-en');
-      if (text) el.textContent = text;
+    doc.querySelectorAll('[data-en]').forEach(function (el) {
+      var text = el.getAttribute('data-en');
+      el.textContent = isAr ? t(text) : text;
     });
 
     doc.querySelectorAll('[data-date]').forEach(function (el) {
       el.textContent = formatDate(el.getAttribute('data-date'));
     });
 
-    doc.querySelectorAll('[data-aria-en][data-aria-zh]').forEach(function (el) {
-      el.setAttribute('aria-label', lang === 'zh' ? el.getAttribute('data-aria-zh') : el.getAttribute('data-aria-en'));
+    doc.querySelectorAll('[data-aria-en]').forEach(function (el) {
+      el.setAttribute('aria-label', isAr ? t(el.getAttribute('data-aria-en')) : el.getAttribute('data-aria-en'));
     });
 
     doc.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
@@ -72,9 +82,7 @@
     });
 
     if (activeCategory) {
-      doc.title = lang === 'zh'
-        ? activeCategory.name_zh + ' — 奥梵蒂斯灯饰'
-        : activeCategory.name_en + ' — Oventis Lighting';
+      doc.title = (isAr ? t(activeCategory.name_en) : activeCategory.name_en) + ' — Aofandisi Lighting';
     }
 
     try {
@@ -218,62 +226,57 @@
       '<article class="prod-row reveal" data-tags="' + esc(tags) + '">' +
         '<span class="prod-row__num">' + esc(item.no) + '</span>' +
         '<span class="prod-row__name">' +
-          '<b data-en="' + esc(item.name_en) + '" data-zh="' + esc(item.name_zh) + '">' + esc(item.name_en) + '</b>' +
-          '<small data-en="' + esc(item.group_en) + '" data-zh="' + esc(item.group_zh) + '">' + esc(item.group_en) + '</small>' +
+          '<b data-en="' + esc(item.name_en) + '">' + esc(item.name_en) + '</b>' +
+          '<small data-en="' + esc(item.group_en) + '">' + esc(item.group_en) + '</small>' +
         '</span>' +
-        '<span class="prod-row__use" data-en="' + esc(item.use_en) + '" data-zh="' + esc(item.use_zh) + '">' + esc(item.use_en) + '</span>' +
-        '<a class="prod-row__go" href="' + href + '" data-en="View products →" data-zh="查看产品 →">View products →</a>' +
+        '<span class="prod-row__use" data-en="' + esc(item.use_en) + '">' + esc(item.use_en) + '</span>' +
+        '<a class="prod-row__go" href="' + href + '" data-en="View products →">View products →</a>' +
       '</article>'
     );
   }
 
   function updateCard(item) {
     var tag = TAG_CLASS[item.tag] || '';
-    var label = TAG_LABEL[item.tag] || { en: item.tag || '', zh: item.tag || '' };
+    var label = TAG_LABEL[item.tag] || item.tag || '';
 
     return (
       '<article class="ucard reveal" data-tags="' + esc(item.tag) + '">' +
         '<button class="ucard__media media-btn" type="button" data-lightbox="' + esc(item.image) + '"' +
-          ' data-caption-en="' + esc(item.caption_en) + '" data-caption-zh="' + esc(item.caption_zh) + '">' +
+          ' data-caption-en="' + esc(item.caption_en) + '">' +
           '<img src="' + esc(item.image) + '" alt="' + esc(item.caption_en) + '" loading="lazy">' +
         '</button>' +
         '<div class="ucard__body">' +
           '<div class="ucard__meta">' +
-            '<span class="tag ' + tag + '" data-en="' + esc(label.en) + '" data-zh="' + esc(label.zh) + '">' + esc(label.en) + '</span>' +
+            '<span class="tag ' + tag + '" data-en="' + esc(label) + '">' + esc(label) + '</span>' +
           '</div>' +
-          '<h3 data-en="' + esc(item.title_en) + '" data-zh="' + esc(item.title_zh) + '">' + esc(item.title_en) + '</h3>' +
-          '<p data-en="' + esc(item.body_en) + '" data-zh="' + esc(item.body_zh) + '">' + esc(item.body_en) + '</p>' +
+          '<h3 data-en="' + esc(item.title_en) + '">' + esc(item.title_en) + '</h3>' +
+          '<p data-en="' + esc(item.body_en) + '">' + esc(item.body_en) + '</p>' +
         '</div>' +
       '</article>'
     );
   }
 
-  function setCategoryText(selector, en, zh) {
+  function setCategoryText(selector, en) {
     doc.querySelectorAll(selector).forEach(function (el) {
       el.setAttribute('data-en', en || '');
-      el.setAttribute('data-zh', zh || '');
-      el.textContent = lang === 'zh' ? (zh || en) : (en || zh);
+      el.textContent = lang === 'ar' ? t(en) : (en || '');
     });
   }
 
-  function specRow(labelEn, labelZh, valueEn, valueZh) {
-    if (!valueEn && !valueZh) return '';
-    valueEn = valueEn || valueZh;
-    valueZh = valueZh || valueEn;
+  function specRow(labelEn, value) {
+    if (!value) return '';
     return (
-      '<div><dt data-en="' + esc(labelEn) + '" data-zh="' + esc(labelZh) + '">' + esc(labelEn) + '</dt>' +
-      '<dd data-en="' + esc(valueEn) + '" data-zh="' + esc(valueZh) + '">' + esc(valueEn) + '</dd></div>'
+      '<div><dt data-en="' + esc(labelEn) + '">' + esc(labelEn) + '</dt>' +
+      '<dd data-en="' + esc(value) + '">' + esc(value) + '</dd></div>'
     );
   }
 
   function categoryProductCard(item, category) {
     var model = item.model || '';
     var nameEn = item.name_en || category.name_en;
-    var nameZh = item.name_zh || category.name_zh;
     var image = item.image || 'assets/img/hero-lighting.svg';
     var priceEn = item.price_en || item.price || 'Price on request';
-    var priceZh = item.price_zh || item.price || '联系我们询价';
-    var waText = 'Hello Oventis Lighting, I am interested in ' + category.name_en +
+    var waText = 'Hello Aofandisi Lighting, I am interested in ' + category.name_en +
       (model ? ', model ' + model : '') + '. Please send your best price, MOQ and lead time.';
     var waHref = 'https://wa.me/8615837848108?text=' + encodeURIComponent(waText);
 
@@ -283,19 +286,19 @@
         '<div class="model-card__body">' +
           '<div class="model-card__top">' +
             '<span class="model-card__model">' + esc(model) + '</span>' +
-            '<span class="model-card__price" data-en="' + esc(priceEn) + '" data-zh="' + esc(priceZh) + '">' + esc(priceEn) + '</span>' +
+            '<span class="model-card__price" data-en="' + esc(priceEn) + '">' + esc(priceEn) + '</span>' +
           '</div>' +
-          '<h3 data-en="' + esc(nameEn) + '" data-zh="' + esc(nameZh) + '">' + esc(nameEn) + '</h3>' +
+          '<h3 data-en="' + esc(nameEn) + '">' + esc(nameEn) + '</h3>' +
           '<dl class="spec-list">' +
-            specRow('Size', '尺寸', item.size_en || item.size, item.size_zh || item.size) +
-            specRow('Material', '材质', item.material_en, item.material_zh) +
-            specRow('Colour', '颜色', item.color_en, item.color_zh) +
-            specRow('Wattage', '瓦数', item.wattage, item.wattage) +
-            specRow('Voltage', '电压', item.voltage, item.voltage) +
-            specRow('LED / IP', '灯珠 / 防护', item.led, item.led) +
-            specRow('MOQ', '起订量', item.moq_en || item.moq, item.moq_zh || item.moq) +
+            specRow('Size', item.size_en || item.size) +
+            specRow('Material', item.material_en) +
+            specRow('Colour', item.color_en) +
+            specRow('Wattage', item.wattage) +
+            specRow('Voltage', item.voltage) +
+            specRow('LED / IP', item.led) +
+            specRow('MOQ', item.moq_en || item.moq) +
           '</dl>' +
-          '<a class="btn btn--primary btn--block" href="' + waHref + '" target="_blank" rel="noopener" data-en="Ask about this model" data-zh="咨询这个型号">Ask about this model</a>' +
+          '<a class="btn btn--primary btn--block" href="' + waHref + '" target="_blank" rel="noopener" data-en="Ask about this model">Ask about this model</a>' +
         '</div>' +
       '</article>'
     );
@@ -327,9 +330,9 @@
         if (!category) throw new Error('unknown category');
 
         activeCategory = category;
-        setCategoryText('[data-category-name]', category.name_en, category.name_zh);
-        setCategoryText('[data-category-group]', category.group_en, category.group_zh);
-        setCategoryText('[data-category-use]', category.use_en, category.use_zh);
+        setCategoryText('[data-category-name]', category.name_en);
+        setCategoryText('[data-category-group]', category.group_en);
+        setCategoryText('[data-category-use]', category.use_en);
 
         var detail = details[category.id] || {};
         var products = Array.isArray(detail.products) ? detail.products : [];
@@ -341,10 +344,10 @@
         } else {
           grid.innerHTML =
             '<div class="catalog-empty reveal">' +
-              '<p class="eyebrow" data-en="Product list in preparation" data-zh="产品资料整理中">Product list in preparation</p>' +
-              '<h3 data-en="4–6 selected models will be published here" data-zh="这里将展示 4–6 款精选产品">4–6 selected models will be published here</h3>' +
-              '<p data-en="Model, material, colour, wattage, MOQ and a reference price range will be included. Contact us now for the current catalogue." data-zh="每款产品将包含型号、材质、颜色、瓦数、起订量和参考价格区间。现在也可联系我们索取该品类目录。">Model, material, colour, wattage, MOQ and a reference price range will be included. Contact us now for the current catalogue.</p>' +
-              '<a class="btn btn--primary" href="https://wa.me/8615837848108" target="_blank" rel="noopener" data-en="Ask for this category" data-zh="索取该品类资料">Ask for this category</a>' +
+              '<p class="eyebrow" data-en="Product list in preparation">Product list in preparation</p>' +
+              '<h3 data-en="4–6 selected models will be published here">4–6 selected models will be published here</h3>' +
+              '<p data-en="Model, material, colour, wattage, MOQ and a reference price range will be included. Contact us now for the current catalogue.">Model, material, colour, wattage, MOQ and a reference price range will be included. Contact us now for the current catalogue.</p>' +
+              '<a class="btn btn--primary" href="https://wa.me/8615837848108" target="_blank" rel="noopener" data-en="Ask for this category">Ask for this category</a>' +
             '</div>';
         }
 
@@ -365,10 +368,10 @@
       return (
         '<figure class="socket-page">' +
           '<button class="socket-page__zoom" type="button" data-lightbox="' + esc(page.image) + '"' +
-            ' data-caption-en="' + esc(page.caption_en) + '" data-caption-zh="' + esc(page.caption_zh) + '">' +
+            ' data-caption-en="' + esc(page.caption_en) + '">' +
             '<img src="' + esc(page.image) + '" alt="' + esc(page.caption_en) + '" loading="lazy">' +
           '</button>' +
-          '<figcaption data-en="' + esc(page.caption_en) + '" data-zh="' + esc(page.caption_zh) + '">' + esc(page.caption_en) + '</figcaption>' +
+          '<figcaption data-en="' + esc(page.caption_en) + '">' + esc(page.caption_en) + '</figcaption>' +
         '</figure>'
       );
     }).join('');
@@ -376,9 +379,9 @@
     return (
       '<section class="socket-series reveal" id="' + esc(section.id) + '">' +
         '<div class="socket-series__head">' +
-          '<p class="eyebrow" data-en="Socket series" data-zh="插座系列">Socket series</p>' +
-          '<h2 data-en="' + esc(section.title_en) + '" data-zh="' + esc(section.title_zh) + '">' + esc(section.title_en) + '</h2>' +
-          '<p class="socket-series__slogan" data-en="' + esc(section.slogan_en) + '" data-zh="' + esc(section.slogan_zh) + '">' + esc(section.slogan_en) + '</p>' +
+          '<p class="eyebrow" data-en="Socket series">Socket series</p>' +
+          '<h2 data-en="' + esc(section.title_en) + '">' + esc(section.title_en) + '</h2>' +
+          '<p class="socket-series__slogan" data-en="' + esc(section.slogan_en) + '">' + esc(section.slogan_en) + '</p>' +
         '</div>' +
         '<div class="socket-series__pages">' + pages + '</div>' +
       '</section>'
@@ -401,8 +404,8 @@
         } else {
           container.innerHTML =
             '<div class="catalog-empty reveal">' +
-              '<p class="eyebrow" data-en="Catalogue in preparation" data-zh="图册整理中">Catalogue in preparation</p>' +
-              '<h3 data-en="Socket models will be displayed here" data-zh="插座产品即将在这里展示">Socket models will be displayed here</h3>' +
+              '<p class="eyebrow" data-en="Catalogue in preparation">Catalogue in preparation</p>' +
+              '<h3 data-en="Socket models will be displayed here">Socket models will be displayed here</h3>' +
             '</div>';
         }
         applyLang(lang);
@@ -529,11 +532,8 @@
     if (!trigger) return;
     e.preventDefault();
     var src = trigger.getAttribute('data-lightbox');
-    var caption =
-      lang === 'zh'
-        ? trigger.getAttribute('data-caption-zh') || trigger.getAttribute('data-caption-en')
-        : trigger.getAttribute('data-caption-en') || trigger.getAttribute('data-caption-zh');
-    openLightbox(src, caption);
+    var capEn = trigger.getAttribute('data-caption-en') || '';
+    openLightbox(src, lang === 'ar' ? t(capEn) : capEn);
   });
 
   doc.addEventListener('keydown', function (e) {
@@ -545,7 +545,7 @@
     var productParam = new URLSearchParams(window.location.search).get('product');
     if (productParam) {
       var waText =
-        "Hello Oventis Lighting, I'd like a quotation for: " +
+        "Hello Aofandisi Lighting, I'd like a quotation for: " +
         productParam +
         '. Could you send the price, MOQ and lead time?';
       doc.querySelectorAll('[data-wa-link]').forEach(function (el) {
@@ -561,4 +561,19 @@
   doc.querySelectorAll('[data-year]').forEach(function (el) {
     el.textContent = new Date().getFullYear();
   });
+
+  /* ---------------- floating whatsapp menu (touch) ---------------- */
+  var waWrap = doc.querySelector('.wa');
+  var waBtn = waWrap ? waWrap.querySelector('.wa-float') : null;
+  if (waWrap && waBtn && window.matchMedia && window.matchMedia('(hover: none)').matches) {
+    waBtn.addEventListener('click', function (e) {
+      if (!waWrap.classList.contains('is-open')) {
+        e.preventDefault();
+        waWrap.classList.add('is-open');
+      }
+    });
+    doc.addEventListener('click', function (e) {
+      if (!waWrap.contains(e.target)) waWrap.classList.remove('is-open');
+    });
+  }
 })();

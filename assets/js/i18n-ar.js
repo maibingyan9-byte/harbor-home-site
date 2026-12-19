@@ -82,7 +82,7 @@ window.SITE_AR = {
   "Working hours": "ساعات العمل",
   "Sales contact": "مسؤول المبيعات",
   "Sales Manager": "مدير المبيعات",
-  "Founder · Export desk": "المؤسِّسة · مكتب التصدير",
+  "General Manager": "المديرة العامة",
   "Founded": "التأسيس",
   "FAQ": "الأسئلة الشائعة",
   "WhatsApp": "واتساب",

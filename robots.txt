@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://maibingyan9-byte.github.io/harbor-home-site/sitemap.xml

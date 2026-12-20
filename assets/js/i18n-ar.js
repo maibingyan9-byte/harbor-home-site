@@ -477,6 +477,37 @@ window.SITE_AR = {
   "Inspection record No.22 — Track Rail.": "سجل فحص رقم 22 — سكة مسار.",
   "Inspection record No.23 — Downlight.": "سجل فحص رقم 23 — داون لايت.",
   "Inspection record No.24 — LED Driver.": "سجل فحص رقم 24 — مشغّل LED.",
+  "Inspection record No.25 — Wall Light.": "سجل فحص رقم 25 — إضاءة حائط.",
+  "Inspection record No.26 — Wall Light.": "سجل فحص رقم 26 — إضاءة حائط.",
+  "Inspection record No.27 — Wall Light.": "سجل فحص رقم 27 — إضاءة حائط.",
+  "Inspection record No.28 — Alabaster Wall Light.": "سجل فحص رقم 28 — إضاءة حائط من المرمر.",
+  "Inspection record No.29 — Wall Light.": "سجل فحص رقم 29 — إضاءة حائط.",
+  "Inspection record No.30 — Alabaster Wall Light.": "سجل فحص رقم 30 — إضاءة حائط من المرمر.",
+  "Inspection record No.31 — Wall Light.": "سجل فحص رقم 31 — إضاءة حائط.",
+  "Inspection record No.32 — Wall Light.": "سجل فحص رقم 32 — إضاءة حائط.",
+  "Inspection record No.33 — Wall Light.": "سجل فحص رقم 33 — إضاءة حائط.",
+  "Inspection record No.34 — Alabaster Wall Light.": "سجل فحص رقم 34 — إضاءة حائط من المرمر.",
+  "Inspection record No.35 — Alabaster Pendant Light.": "سجل فحص رقم 35 — ثريا معلقة من المرمر.",
+  "Inspection record No.36 — Wall Light.": "سجل فحص رقم 36 — إضاءة حائط.",
+  "Inspection record No.37 — Alabaster Pendant Light.": "سجل فحص رقم 37 — ثريا معلقة من المرمر.",
+  "Inspection record No.38 — Alabaster Pendant Light.": "سجل فحص رقم 38 — ثريا معلقة من المرمر.",
+  "Factory audit No.01 — Wall Light Factory: workshop, materials, assembly and packing.":
+    "تدقيق مصنع رقم 01 — مصنع إضاءة الحائط: الورشة والمواد والتجميع والتغليف.",
+  "Factory Audit No.01 · Wall Light Factory": "تدقيق المصنع رقم 01 · مصنع إضاءة الحائط",
+  "Pre-shipment Inspection No.25 · Wall Light": "فحص ما قبل الشحن رقم 25 · إضاءة حائط",
+  "Pre-shipment Inspection No.26 · Wall Light": "فحص ما قبل الشحن رقم 26 · إضاءة حائط",
+  "Pre-shipment Inspection No.27 · Wall Light": "فحص ما قبل الشحن رقم 27 · إضاءة حائط",
+  "Pre-shipment Inspection No.28 · Alabaster Wall Light": "فحص ما قبل الشحن رقم 28 · إضاءة حائط من المرمر",
+  "Pre-shipment Inspection No.29 · Wall Light": "فحص ما قبل الشحن رقم 29 · إضاءة حائط",
+  "Pre-shipment Inspection No.30 · Alabaster Wall Light": "فحص ما قبل الشحن رقم 30 · إضاءة حائط من المرمر",
+  "Pre-shipment Inspection No.31 · Wall Light": "فحص ما قبل الشحن رقم 31 · إضاءة حائط",
+  "Pre-shipment Inspection No.32 · Wall Light": "فحص ما قبل الشحن رقم 32 · إضاءة حائط",
+  "Pre-shipment Inspection No.33 · Wall Light": "فحص ما قبل الشحن رقم 33 · إضاءة حائط",
+  "Pre-shipment Inspection No.34 · Alabaster Wall Light": "فحص ما قبل الشحن رقم 34 · إضاءة حائط من المرمر",
+  "Pre-shipment Inspection No.35 · Alabaster Pendant Light": "فحص ما قبل الشحن رقم 35 · ثريا معلقة من المرمر",
+  "Pre-shipment Inspection No.36 · Wall Light": "فحص ما قبل الشحن رقم 36 · إضاءة حائط",
+  "Pre-shipment Inspection No.37 · Alabaster Pendant Light": "فحص ما قبل الشحن رقم 37 · ثريا معلقة من المرمر",
+  "Pre-shipment Inspection No.38 · Alabaster Pendant Light": "فحص ما قبل الشحن رقم 38 · ثريا معلقة من المرمر",
   "Pre-shipment Inspection No.01 · Flood Light": "فحص ما قبل الشحن رقم 01 · كشاف",
   "Pre-shipment Inspection No.02 · Office Light": "فحص ما قبل الشحن رقم 02 · إضاءة مكتبية",
   "Pre-shipment Inspection No.03 · Office Light": "فحص ما قبل الشحن رقم 03 · إضاءة مكتبية",
@@ -644,7 +675,15 @@ window.SITE_AR = {
   "Cartons, inner boxes and the fixture itself photographed before packing. Magnetic holding force, contact pins and rotation damping tested.":
     "تصوير الكراتين والعلب الداخلية والوحدة نفسها قبل التغليف. اختبار قوة التثبيت المغناطيسي وأسنان التلامس وتخميد الدوران.",
   "Cartons, inner boxes and the fixture itself photographed before packing. Powered to check speed and noise; lead soldering and bearing play inspected.":
-    "تصوير الكراتين والعلب الداخلية والوحدة نفسها قبل التغليف. تشغيل لفحص السرعة والضوضاء، وفحص لحام الأسلاك وخلوص المحامل."
+    "تصوير الكراتين والعلب الداخلية والوحدة نفسها قبل التغليف. تشغيل لفحص السرعة والضوضاء، وفحص لحام الأسلاك وخلوص المحامل.",
+  "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.":
+    "تصوير الكراتين والعلب الداخلية والوحدة نفسها قبل التغليف. فحص قاعدة التثبيت وأطراف التوصيل والتشطيب والإضاءة على الوحدات العينة.",
+  "Cartons, inner boxes and the fixture itself photographed before packing. Alabaster shade, metal finish, wiring and light output checked on the sampled units.":
+    "تصوير الكراتين والعلب الداخلية والوحدة نفسها قبل التغليف. فحص غطاء المرمر وتشطيب المعدن والأسلاك والإضاءة على الوحدات العينة.",
+  "Cartons, inner boxes and the fixture itself photographed before packing. Suspension parts, alabaster shade, wiring and light output checked on the sampled units.":
+    "تصوير الكراتين والعلب الداخلية والوحدة نفسها قبل التغليف. فحص قطع التعليق وغطاء المرمر والأسلاك والإضاءة على الوحدات العينة.",
+  "Production lines, material storage, assembly and packing areas photographed during the visit. Supplier name and other sensitive details are concealed.":
+    "تصوير خطوط الإنتاج ومناطق تخزين المواد والتجميع والتغليف أثناء الزيارة. اسم المورّد والتفاصيل الحساسة الأخرى مخفية."
 };
 
 

@@ -438,6 +438,17 @@
       })
       .then(function (data) {
         var items = (data && data.items) || [];
+        if (config.newestFirst) {
+          items = items.map(function (item, index) {
+            return { item: item, index: index };
+          }).sort(function (a, b) {
+            var dateA = (a.item.id || '').slice(0, 10);
+            var dateB = (b.item.id || '').slice(0, 10);
+            return dateB.localeCompare(dateA) || b.index - a.index;
+          }).map(function (entry) {
+            return entry.item;
+          });
+        }
         if (config.limit) items = items.slice(0, config.limit);
         if (!items.length) throw new Error('empty');
 
@@ -459,8 +470,8 @@
   }
 
   renderList({ gridId: 'productGrid', url: 'content/products.json', template: categoryRow });
-  renderList({ gridId: 'updateGrid', url: 'content/updates.json', template: updateCard });
-  renderList({ gridId: 'latestGrid', url: 'content/updates.json', template: updateCard, limit: 3 });
+  renderList({ gridId: 'updateGrid', url: 'content/updates.json', template: updateCard, newestFirst: true });
+  renderList({ gridId: 'latestGrid', url: 'content/updates.json', template: updateCard, limit: 3, newestFirst: true });
   renderCategoryPage();
   renderSocketPage();
 

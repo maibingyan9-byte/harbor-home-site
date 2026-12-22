@@ -1,5 +1,5 @@
 -- AOFANDISI 私密订单中心初始化脚本。
--- VERSION 3 — 2026-12-22：补充表级 GRANT，修复登录后查询报 42501 permission denied。
+-- VERSION 4 — 2026-12-22：补充表级 GRANT，并增加客户记录→已有账号的反向绑定触发器。
 -- 本脚本可重复执行：不删除表、不清空数据，仅补齐结构并重建本脚本管理的函数、触发器和策略。
 
 begin;
@@ -366,6 +366,34 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
     after insert on auth.users
     for each row execute function public.handle_new_user();
+
+-- 反向绑定：管理员新建客户、或修改登录邮箱时，把已存在的同邮箱账号直接关联上去。
+-- 否则先登录过的客户再补建客户记录会绑不上，永远看不到订单。
+create or replace function public.link_customer_users()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+set row_security = off
+as $$
+begin
+    if new.contact_email is not null then
+        insert into public.customer_users (user_id, customer_id)
+        select u.id, new.id
+        from auth.users as u
+        join public.profiles as p on p.user_id = u.id
+        where lower(u.email) = lower(new.contact_email)
+        on conflict (user_id, customer_id) do nothing;
+    end if;
+
+    return new;
+end;
+$$;
+
+drop trigger if exists on_customer_linked on public.customers;
+create trigger on_customer_linked
+    after insert or update of contact_email on public.customers
+    for each row execute function public.link_customer_users();
 
 -- 所有业务表启用 RLS；客户写入策略默认不开放，管理员拥有完整 CRUD。
 alter table public.profiles enable row level security;

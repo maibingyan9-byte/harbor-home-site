@@ -25,6 +25,7 @@ create table if not exists public.customers (
     contact_email text,
     country text,
     active boolean not null default true,
+    logo_url text,
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now()
 );
@@ -74,6 +75,9 @@ create table if not exists public.orders (
 alter table public.orders add column if not exists completed_on date;
 alter table public.orders add column if not exists files_purged_at timestamptz;
 
+-- 付款比例：定金百分比，尾款为 100 减去该值。
+alter table public.orders add column if not exists deposit_percent numeric not null default 30;
+
 -- 状态改为 completed 时自动记录完成日期，之后改回其他状态则清空。
 create or replace function public.stamp_completed_on()
 returns trigger
@@ -112,6 +116,9 @@ create table if not exists public.order_items (
     model text not null,
     description_en text,
     description_ar text,
+    color text,
+    wattage text,
+    size_info text,
     quantity integer not null
         constraint order_items_quantity_check check (quantity > 0),
     completed_quantity integer not null default 0
@@ -135,6 +142,11 @@ create table if not exists public.order_items (
     updated_at timestamptz not null default now(),
     constraint order_items_batch_model_key unique (factory_batch_id, model)
 );
+
+-- 颜色、瓦数、尺寸等规格单独成列，便于客户按 PI 上的标注阅读。
+alter table public.order_items add column if not exists color text;
+alter table public.order_items add column if not exists wattage text;
+alter table public.order_items add column if not exists size_info text;
 
 -- 订单进度；published_at 为空时为管理员草稿，客户不可见。
 create table if not exists public.progress_updates (

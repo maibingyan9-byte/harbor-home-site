@@ -317,6 +317,7 @@
 .detail-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .detail-title-row h2 { font-size: clamp(23px, 5vw, 31px); overflow-wrap: anywhere; }
 .detail-client { margin-top: 6px; color: var(--muted); font-size: 13px; }
+.detail-logo { display: block; max-width: 160px; max-height: 64px; width: auto; height: auto; margin: 4px 0 12px; object-fit: contain; }
 .detail-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .detail-actions .btn { min-height: 43px; }
 .detail-actions .btn[disabled], .detail-actions button[disabled] { opacity: .55; cursor: not-allowed; }
@@ -357,6 +358,11 @@
 .items-table tbody tr:hover { background: #fcfaf7; }
 .item-model { color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
 .item-description { max-width: 320px; color: var(--body); overflow-wrap: anywhere; }
+.item-specs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.item-spec {
+  padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px;
+  color: var(--muted); font-size: 11px; line-height: 1.5; white-space: nowrap;
+}
 .quantity-value { color: var(--ink); font-weight: 600; white-space: nowrap; }
 .quantity-value small { color: var(--muted); font-weight: 400; }
 .completion-cell { min-width: 100px; }

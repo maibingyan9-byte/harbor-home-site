@@ -117,9 +117,32 @@
                 <label for="customer-email" data-en="Login email" data-ar="بريد تسجيل الدخول">Login email</label>
                 <input id="customer-email" class="order-input admin-ltr" name="contact_email" type="email" required autocomplete="off">
               </div>
+              <div class="order-field order-field--full">
+                <label for="customer-logo" data-en="Customer logo (shown on their order page)" data-ar="شعار العميل (يظهر في صفحة طلبه)">Customer logo (shown on their order page)</label>
+                <input id="customer-logo" class="order-input admin-file" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+                <p class="order-help admin-ltr" data-en="PNG, JPG, WEBP or SVG. It is stored with the customer record and shown on every order page." data-ar="PNG أو JPG أو WEBP أو SVG. يُخزَّن مع سجل العميل ويظهر في كل صفحة طلب.">PNG, JPG, WEBP or SVG. It is stored with the customer record and shown on every order page.</p>
+              </div>
             </div>
             <button class="order-button" type="submit" data-en="Create customer record" data-ar="إنشاء سجل العميل">Create customer record</button>
             <p id="customer-status" class="order-alert" role="status" aria-live="polite" hidden></p>
+          </form>
+
+          <form id="logo-form" class="order-form admin-subform">
+            <p class="order-eyebrow" data-en="Customer logo" data-ar="شعار العميل">Customer logo</p>
+            <div class="order-form-grid">
+              <div class="order-field">
+                <label for="logo-customer" data-en="Customer" data-ar="العميل">Customer</label>
+                <select id="logo-customer" class="order-select" name="customer_id" required></select>
+              </div>
+              <div class="order-field">
+                <label for="logo-file" data-en="Logo image" data-ar="صورة الشعار">Logo image</label>
+                <input id="logo-file" class="order-input admin-file" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" required>
+              </div>
+            </div>
+            <div class="order-actions">
+              <button class="order-button order-button--secondary" type="submit" data-en="Save logo" data-ar="حفظ الشعار">Save logo</button>
+            </div>
+            <p id="logo-status" class="order-alert" role="status" aria-live="polite" hidden></p>
           </form>
         </section>
 
@@ -128,7 +151,7 @@
             <div>
               <p class="order-eyebrow" data-en="03 · Bulk models" data-ar="٠٣ · الطرازات بالجملة">03 · Bulk models</p>
               <h2 id="import-title" class="order-card__title" data-en="Import models from Excel or CSV" data-ar="استيراد الطرازات من Excel أو CSV">Import models from Excel or CSV</h2>
-              <p class="order-card__desc" data-en="Rows are grouped by factory_code. Missing Factory A / Factory B batches are created automatically, then all models are inserted." data-ar="يتم تجميع الصفوف حسب factory_code. تنشأ دفعات Factory A / Factory B الناقصة تلقائياً، ثم تُدرج جميع الطرازات.">Rows are grouped by factory_code. Missing Factory A / Factory B batches are created automatically, then all models are inserted.</p>
+              <p class="order-card__desc" data-en="Rows are grouped by the factory-specific order number (factory_order_no). Missing batches are created automatically, then all models are inserted." data-ar="يتم تجميع الصفوف حسب رقم الطلب الخاص بكل مصنع (factory_order_no). تُنشأ الدفعات الناقصة تلقائياً ثم تُدرج جميع الطرازات.">Rows are grouped by the factory-specific order number (factory_order_no). Missing batches are created automatically, then all models are inserted.</p>
             </div>
           </div>
           <form id="import-form" class="order-form">
@@ -139,7 +162,7 @@
             <div class="order-field">
               <label for="import-file" data-en="XLSX, XLS or CSV file" data-ar="ملف XLSX أو XLS أو CSV">XLSX, XLS or CSV file</label>
               <input id="import-file" class="order-input admin-file" name="file" type="file" accept=".xlsx,.xls,.csv" required>
-              <p class="order-help admin-ltr">factory_code, model, description_en, description_ar, quantity, completed_quantity, unit, status</p>
+              <p class="order-help admin-ltr">factory_order_no, model, description_en, description_ar, color, wattage, size, quantity, completed_quantity, unit, status</p>
             </div>
             <div class="order-actions">
               <button class="order-button" type="submit" data-en="Import models" data-ar="استيراد الطرازات">Import models</button>
@@ -196,19 +219,19 @@
               <input id="order-currency" class="order-input admin-ltr" name="currency" type="text" value="CNY" maxlength="10" required>
             </div>
             <div class="order-field">
-              <label for="order-incoterm" data-en="Incoterm" data-ar="شرط التسليم">Incoterm</label>
-              <input id="order-incoterm" class="order-input admin-ltr" name="incoterm" type="text" value="FOB" maxlength="30">
+              <label for="order-deposit" data-en="Deposit share (%)" data-ar="نسبة الدفعة المقدمة (%)">Deposit share (%)</label>
+              <input id="order-deposit" class="order-input admin-ltr" name="deposit_percent" type="number" min="0" max="100" step="1" value="30">
             </div>
             <div class="order-field">
               <label for="order-total" data-en="Total amount" data-ar="المبلغ الإجمالي">Total amount</label>
               <input id="order-total" class="order-input" name="total_amount" type="number" min="0" step="0.01">
             </div>
             <div class="order-field">
-              <label for="inspection-on" data-en="Planned inspection" data-ar="الفحص المخطط">Planned inspection</label>
+              <label for="inspection-on" data-en="Planned inspection (confirmed + 35 days)" data-ar="الفحص المخطط (التأكيد + 35 يوماً)">Planned inspection (confirmed + 35 days)</label>
               <input id="inspection-on" class="order-input" name="planned_inspection_on" type="date">
             </div>
             <div class="order-field">
-              <label for="loading-on" data-en="Planned loading" data-ar="التحميل المخطط">Planned loading</label>
+              <label for="loading-on" data-en="Planned loading (inspection + 4 days)" data-ar="التحميل المخطط (الفحص + 4 أيام)">Planned loading (inspection + 4 days)</label>
               <input id="loading-on" class="order-input" name="planned_loading_on" type="date">
             </div>
             <div class="order-field">

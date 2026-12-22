@@ -212,3 +212,10 @@ html[dir="rtl"] .admin-editor-title { letter-spacing: 0; }
   .admin-nav a,
   .admin-order-button { transition: none; }
 }
+
+/* 同一张卡片里的第二个表单（客户 logo）用细线分隔。 */
+.admin-subform {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid #e4e9e5;
+}

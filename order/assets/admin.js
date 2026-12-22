@@ -51,6 +51,10 @@
     'customer.saving': { en: 'Creating the customer record…', ar: 'جارٍ إنشاء سجل العميل…' },
     'customer.success': { en: 'Customer created. The record is ready before the customer’s first login.', ar: 'تم إنشاء العميل. السجل جاهز قبل أول تسجيل دخول للعميل.' },
     'customer.failed': { en: 'The customer could not be created.', ar: 'تعذر إنشاء العميل.' },
+    'customer.logoInvalid': { en: 'The logo must be an image file.', ar: 'يجب أن يكون الشعار ملف صورة.' },
+    'customer.logoFailed': { en: 'The logo could not be saved.', ar: 'تعذر حفظ الشعار.' },
+    'customer.logoSaving': { en: 'Saving the customer logo…', ar: 'جارٍ حفظ شعار العميل…' },
+    'customer.logoSaved': { en: 'Customer logo updated. It appears on every order page for this customer.', ar: 'تم تحديث شعار العميل. يظهر في كل صفحة طلب لهذا العميل.' },
     'order.creating': { en: 'Creating the order…', ar: 'جارٍ إنشاء الطلب…' },
     'order.uploading': { en: 'Order created. Uploading the final PI…', ar: 'تم إنشاء الطلب. جارٍ رفع الفاتورة الأولية النهائية…' },
     'order.success': { en: 'Order created and final PI uploaded successfully.', ar: 'تم إنشاء الطلب ورفع الفاتورة الأولية النهائية بنجاح.' },
@@ -68,7 +72,7 @@
     'import.libraryMissing': { en: 'The spreadsheet library did not load. Reload the page and try again.', ar: 'لم يتم تحميل مكتبة الجداول. أعد تحميل الصفحة وحاول مرة أخرى.' },
     'import.empty': { en: 'The first worksheet has no model rows to import.', ar: 'لا تحتوي ورقة العمل الأولى على صفوف طرازات للاستيراد.' },
     'import.noSheet': { en: 'The workbook has no readable worksheet.', ar: 'لا يحتوي الملف على ورقة عمل قابلة للقراءة.' },
-    'import.factoryRequired': { en: 'Row {row}: factory_code is required.', ar: 'الصف {row}: الحقل factory_code مطلوب.' },
+    'import.factoryRequired': { en: 'Row {row}: factory_order_no is required.', ar: 'الصف {row}: الحقل factory_order_no مطلوب.' },
     'import.modelRequired': { en: 'Row {row}: model is required.', ar: 'الصف {row}: الحقل model مطلوب.' },
     'import.quantityInvalid': { en: 'Row {row}: quantity must be a whole number greater than zero.', ar: 'الصف {row}: يجب أن تكون quantity عدداً صحيحاً أكبر من صفر.' },
     'import.completedInvalid': { en: 'Row {row}: completed_quantity must be a whole number between zero and quantity.', ar: 'الصف {row}: يجب أن تكون completed_quantity عدداً صحيحاً بين صفر وquantity.' },
@@ -132,7 +136,12 @@
     sessionEmail: $('session-email'),
     dashboardStatus: $('dashboard-status'),
     customerForm: $('customer-form'),
+    customerLogo: $('customer-logo'),
     customerStatus: $('customer-status'),
+    logoForm: $('logo-form'),
+    logoCustomer: $('logo-customer'),
+    logoFile: $('logo-file'),
+    logoStatus: $('logo-status'),
     orderForm: $('order-form'),
     orderCustomer: $('order-customer'),
     orderStatusMessage: $('order-status-message'),
@@ -342,6 +351,44 @@
     return Boolean(file) && Boolean(file.type) && file.type.indexOf('image/') === 0;
   }
 
+  function readAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(reader.error || new Error('read failed'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // 客户 logo 直接以 data URL 存进 customers.logo_url：无需额外公开桶，客户登录后也能取到。
+  // 大图先等比缩到 320px，避免订单查询返回过大的文本。
+  async function fileToLogoDataUrl(file) {
+    const raw = await readAsDataUrl(file);
+    if (/image\/svg\+xml/i.test(file.type) || /\.svg$/i.test(file.name)) return raw;
+    if (raw.length <= 40000) return raw;
+    const image = await new Promise((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () => reject(new Error('image decode failed'));
+      element.src = raw;
+    });
+    const limit = 320;
+    const scale = Math.min(1, limit / Math.max(image.width || limit, image.height || limit));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round((image.width || limit) * scale));
+    canvas.height = Math.max(1, Math.round((image.height || limit) * scale));
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/png');
+  }
+
+  function addDays(dateString, days) {
+    if (!dateString) return '';
+    const date = new Date(dateString + 'T00:00:00');
+    if (Number.isNaN(date.getTime())) return '';
+    date.setDate(date.getDate() + days);
+    return date.toISOString().slice(0, 10);
+  }
+
   function today() {
     const date = new Date();
     const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
@@ -360,7 +407,7 @@
     els.manageItems.replaceChildren();
     els.manageForm.hidden = true;
     els.manageEmpty.hidden = false;
-    [els.orderCustomer, els.importOrder, els.progressOrder, els.shipmentOrder, els.progressFactory, els.progressItems, els.shipmentRecord].forEach((select) => select.replaceChildren());
+    [els.orderCustomer, els.logoCustomer, els.importOrder, els.progressOrder, els.shipmentOrder, els.progressFactory, els.progressItems, els.shipmentRecord].forEach((select) => select.replaceChildren());
     els.sessionEmail.textContent = '';
   }
 
@@ -500,10 +547,12 @@
   }
 
   function renderOrderChoices() {
-    replaceOptions(els.orderCustomer, state.customers.map((customer) => ({
+    const customerOptions = state.customers.map((customer) => ({
       value: customer.id,
       label: customerLabel(customer.id)
-    })), t('common.selectCustomer'));
+    }));
+    replaceOptions(els.orderCustomer, customerOptions, t('common.selectCustomer'));
+    replaceOptions(els.logoCustomer, customerOptions, t('common.selectCustomer'));
 
     const orderOptions = state.orders.map((order) => ({ value: order.id, label: orderLabel(order) }));
     [els.importOrder, els.progressOrder, els.shipmentOrder].forEach((select) => {
@@ -815,6 +864,11 @@
   async function handleCustomer(event) {
     event.preventDefault();
     if (!requireAdmin()) return;
+    const logoFile = els.customerLogo && els.customerLogo.files[0];
+    if (logoFile && !isImage(logoFile)) {
+      showStatus(els.customerStatus, 'error', t('customer.logoInvalid'));
+      return;
+    }
     const payload = {
       company_name: trimmed(els.customerForm, 'company_name'),
       code: trimmed(els.customerForm, 'code'),
@@ -824,6 +878,13 @@
     };
     setBusy(els.customerForm, true);
     showStatus(els.customerStatus, 'loading', t('customer.saving'));
+    try {
+      if (logoFile) payload.logo_url = await fileToLogoDataUrl(logoFile);
+    } catch (error) {
+      showStatus(els.customerStatus, 'error', errorWith(t('customer.logoFailed'), error));
+      setBusy(els.customerForm, false);
+      return;
+    }
     const result = await state.client.from('customers').insert(payload);
     if (result.error) {
       showStatus(els.customerStatus, 'error', errorWith(t('customer.failed'), result.error));
@@ -834,6 +895,39 @@
     await loadDashboard();
     showStatus(els.customerStatus, 'success', t('customer.success'));
     setBusy(els.customerForm, false);
+  }
+
+  // 为已有客户替换 logo：客户记录建好之后仍需要补图。
+  async function handleLogo(event) {
+    event.preventDefault();
+    if (!requireAdmin()) return;
+    const file = els.logoFile && els.logoFile.files[0];
+    if (!file || !isImage(file)) {
+      showStatus(els.logoStatus, 'error', t('customer.logoInvalid'));
+      return;
+    }
+    const customerId = trimmed(els.logoForm, 'customer_id');
+    if (!customerId) return;
+    setBusy(els.logoForm, true);
+    showStatus(els.logoStatus, 'loading', t('customer.logoSaving'));
+    let logoUrl;
+    try {
+      logoUrl = await fileToLogoDataUrl(file);
+    } catch (error) {
+      showStatus(els.logoStatus, 'error', errorWith(t('customer.logoFailed'), error));
+      setBusy(els.logoForm, false);
+      return;
+    }
+    const result = await state.client.from('customers').update({ logo_url: logoUrl }).eq('id', customerId);
+    if (result.error) {
+      showStatus(els.logoStatus, 'error', errorWith(t('customer.logoFailed'), result.error));
+      setBusy(els.logoForm, false);
+      return;
+    }
+    els.logoForm.reset();
+    await loadDashboard();
+    showStatus(els.logoStatus, 'success', t('customer.logoSaved'));
+    setBusy(els.logoForm, false);
   }
 
   async function handleOrder(event) {
@@ -853,7 +947,7 @@
       status: trimmed(els.orderForm, 'status') || 'production',
       confirmed_on: nullable(trimmed(els.orderForm, 'confirmed_on')),
       currency: nullable(trimmed(els.orderForm, 'currency')) || 'CNY',
-      incoterm: nullable(trimmed(els.orderForm, 'incoterm')),
+      deposit_percent: numberOrNull(trimmed(els.orderForm, 'deposit_percent')) ?? 30,
       total_amount: numberOrNull(trimmed(els.orderForm, 'total_amount')),
       planned_inspection_on: nullable(trimmed(els.orderForm, 'planned_inspection_on')),
       planned_loading_on: nullable(trimmed(els.orderForm, 'planned_loading_on')),
@@ -905,8 +999,9 @@
   }
 
   function downloadTemplate() {
-    const header = 'factory_code,model,description_en,description_ar,quantity,completed_quantity,unit,status';
-    const blob = new Blob(['\ufeff' + header + '\r\n'], { type: 'text/csv;charset=utf-8' });
+    const header = 'factory_order_no,model,description_en,description_ar,color,wattage,size,quantity,completed_quantity,unit,status';
+    const sample = 'GL-A-001,GL-CH101,Crystal chandelier 8 heads,ثريا كريستال 8 رؤوس,Gold,60W,Ø800mm,60,0,pcs,pending';
+    const blob = new Blob(['\ufeff' + header + '\r\n' + sample + '\r\n'], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -934,7 +1029,9 @@
     if (!normalized.length) throw new Error(t('import.empty'));
 
     return normalized.map((row) => {
-      if (!row.factory_code) throw new Error(t('import.factoryRequired', { row: row.__row }));
+      // factory_order_no 是工厂专属订单编号；兼容旧模板里的 factory_code 列名。
+      const factoryOrderNo = row.factory_order_no || row.factory_code || '';
+      if (!factoryOrderNo) throw new Error(t('import.factoryRequired', { row: row.__row }));
       if (!row.model) throw new Error(t('import.modelRequired', { row: row.__row }));
       const quantity = Number(row.quantity);
       if (row.quantity === '' || !Number.isInteger(quantity) || quantity <= 0) {
@@ -945,10 +1042,13 @@
         throw new Error(t('import.completedInvalid', { row: row.__row }));
       }
       return {
-        factory_code: row.factory_code,
+        factory_code: factoryOrderNo,
         model: row.model,
         description_en: nullable(row.description_en),
         description_ar: nullable(row.description_ar),
+        color: nullable(row.color),
+        wattage: nullable(row.wattage),
+        size_info: nullable(row.size),
         quantity: quantity,
         completed_quantity: completed,
         unit: row.unit || 'pcs',
@@ -1211,7 +1311,18 @@
     els.headerSignout.addEventListener('click', signOut);
     els.authSignout.addEventListener('click', signOut);
     els.customerForm.addEventListener('submit', handleCustomer);
+    els.logoForm.addEventListener('submit', handleLogo);
     els.orderForm.addEventListener('submit', handleOrder);
+    els.orderForm.elements.confirmed_on.addEventListener('change', () => {
+      const inspection = addDays(els.orderForm.elements.confirmed_on.value, 35);
+      if (inspection) els.orderForm.elements.planned_inspection_on.value = inspection;
+      const loading = addDays(inspection, 4);
+      if (loading) els.orderForm.elements.planned_loading_on.value = loading;
+    });
+    els.orderForm.elements.planned_inspection_on.addEventListener('change', () => {
+      const loading = addDays(els.orderForm.elements.planned_inspection_on.value, 4);
+      if (loading) els.orderForm.elements.planned_loading_on.value = loading;
+    });
     els.importForm.addEventListener('submit', handleImport);
     els.templateDownload.addEventListener('click', downloadTemplate);
     els.manageForm.addEventListener('submit', handleManage);

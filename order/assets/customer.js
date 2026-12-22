@@ -3,7 +3,7 @@
 
   const FILE_BUCKET = 'order-files';
   const SIGNED_URL_SECONDS = 3600;
-  const ORDER_SELECT = 'id,customer_id,order_number,client_order_number,pi_number,status,confirmed_on,created_at,currency,incoterm,total_amount,planned_inspection_on,planned_loading_on,notes_en,notes_ar,customers(company_name,code)';
+  const ORDER_SELECT = 'id,customer_id,order_number,client_order_number,pi_number,status,confirmed_on,created_at,currency,incoterm,deposit_percent,total_amount,planned_inspection_on,planned_loading_on,notes_en,notes_ar,customers(company_name,code,logo_url)';
 
   const dictionary = {
     en: {
@@ -29,13 +29,15 @@
       confirmedDate: 'Confirmed on',
       clientPo: 'Client PO / reference',
       piNumber: 'PI number',
-      tradeTerms: 'Trade terms',
+      orderNumber: 'Order number',
+      paymentTerms: 'Payment terms',
+      paymentTermsValue: '{deposit}% deposit · {balance}% balance',
       orderTotal: 'Order total',
       plannedInspection: 'Planned inspection',
       plannedLoading: 'Planned loading',
       orderNotes: 'Order notes',
       factoryItems: 'Factory quantities & completion',
-      factoryItemsDescription: 'Models are grouped by factory batch. Completed quantities update as production progresses.',
+      factoryItemsDescription: 'Models are grouped by the factory-specific order number, and completed quantities update as production progresses.',
       unassignedFactory: 'Unassigned batch',
       batchTotals: '{completed} completed of {quantity}',
       model: 'Model',
@@ -46,7 +48,7 @@
       noItems: 'No models or quantities have been added to this order yet.',
       completionFor: 'Completion for {model}',
       timelineTitle: 'Production, inspection & loading',
-      timelineDescription: 'Latest factory updates appear first, with their related photos and documents.',
+      timelineDescription: 'Updates follow the production sequence, from PI confirmation through inspection and loading, with their photos and documents.',
       noUpdates: 'No production, inspection or loading updates have been published yet.',
       relatedItems: 'Related models',
       updateFallback: 'Order progress update',
@@ -127,13 +129,15 @@
       confirmedDate: 'تاريخ التأكيد',
       clientPo: 'أمر شراء العميل / المرجع',
       piNumber: 'رقم الفاتورة المبدئية',
-      tradeTerms: 'شروط التجارة',
+      orderNumber: 'رقم الطلب',
+      paymentTerms: 'شروط الدفع',
+      paymentTermsValue: 'دفعة مقدمة {deposit}% · رصيد {balance}%',
       orderTotal: 'إجمالي الطلب',
       plannedInspection: 'الفحص المخطط',
       plannedLoading: 'التحميل المخطط',
       orderNotes: 'ملاحظات الطلب',
       factoryItems: 'كميات المصنع والإنجاز',
-      factoryItemsDescription: 'الموديلات مجمعة حسب دفعة المصنع. تتحدث الكميات المنجزة مع تقدم الإنتاج.',
+      factoryItemsDescription: 'الموديلات مجمعة حسب رقم الطلب الخاص بكل مصنع، وتتحدث الكميات المنجزة مع تقدم الإنتاج.',
       unassignedFactory: 'دفعة غير محددة',
       batchTotals: 'تم إنجاز {completed} من {quantity}',
       model: 'الموديل',
@@ -144,7 +148,7 @@
       noItems: 'لم تتم إضافة موديلات أو كميات إلى هذا الطلب بعد.',
       completionFor: 'نسبة إنجاز {model}',
       timelineTitle: 'الإنتاج والفحص والتحميل',
-      timelineDescription: 'تظهر أحدث تحديثات المصنع أولاً مع الصور والمستندات المرتبطة بها.',
+      timelineDescription: 'تظهر التحديثات بترتيب مراحل الإنتاج، من تأكيد الفاتورة المبدئية حتى الفحص والتحميل، مع صورها ومستنداتها.',
       noUpdates: 'لم يتم نشر تحديثات الإنتاج أو الفحص أو التحميل بعد.',
       relatedItems: 'الموديلات المرتبطة',
       updateFallback: 'تحديث تقدم الطلب',
@@ -385,7 +389,36 @@
   }
 
   function orderName(order) {
-    return order.order_number || order.client_order_number || order.pi_number || t('unnamedOrder');
+    // 客户认自己的客户编码，标题优先显示它；缺失时才退回订单号。
+    const customer = customerFor(order);
+    return (customer && customer.code) || order.order_number || order.client_order_number || order.pi_number || t('unnamedOrder');
+  }
+
+  // 计划检查时间固定为确认日 +35 天，装柜时间为检查日 +4 天；数据库有值时以数据库为准。
+  function addDays(dateString, days) {
+    if (!dateString) return '';
+    const date = new Date(`${dateString}T00:00:00`);
+    if (Number.isNaN(date.getTime())) return '';
+    date.setDate(date.getDate() + days);
+    return date.toISOString().slice(0, 10);
+  }
+
+  function plannedInspection(order) {
+    return order.planned_inspection_on || addDays(order.confirmed_on, 35);
+  }
+
+  function plannedLoading(order) {
+    const inspection = plannedInspection(order);
+    return order.planned_loading_on || (inspection ? addDays(inspection, 4) : '');
+  }
+
+  function paymentTerms(order) {
+    const deposit = Number(order.deposit_percent);
+    if (!Number.isFinite(deposit) || deposit < 0 || deposit > 100) return order.incoterm;
+    return fill(t('paymentTermsValue'), {
+      deposit: formatNumber(deposit),
+      balance: formatNumber(100 - deposit)
+    });
   }
 
   function normalise(value) {
@@ -484,7 +517,7 @@
       const top = node('span', 'order-list__top');
       const names = node('span');
       append(names,
-        node('span', 'order-list__number', orderName(order)),
+        node('span', 'order-list__number', order.order_number || order.client_order_number || t('unnamedOrder')),
         order.client_order_number && order.client_order_number !== order.order_number
           ? node('span', 'order-list__client', `${t('clientOrder')}: ${order.client_order_number}`)
           : null
@@ -693,8 +726,8 @@
     const [orderResult, batchResult, itemResult, updateResult, fileResult, shipmentResult] = await Promise.all([
       state.client.from('orders').select(ORDER_SELECT).eq('id', orderId).single(),
       state.client.from('factory_batches').select('id,order_id,factory_code').eq('order_id', orderId).order('factory_code', { ascending: true }),
-      state.client.from('order_items').select('id,order_id,factory_batch_id,model,description_en,description_ar,quantity,completed_quantity,unit,status').eq('order_id', orderId).order('model', { ascending: true }),
-      state.client.from('progress_updates').select('id,order_id,factory_batch_id,stage,title_en,title_ar,note_en,note_ar,occurred_on,published_at').eq('order_id', orderId).not('published_at', 'is', null).order('occurred_on', { ascending: false }).order('published_at', { ascending: false }),
+      state.client.from('order_items').select('id,order_id,factory_batch_id,model,description_en,description_ar,color,wattage,size_info,quantity,completed_quantity,unit,status').eq('order_id', orderId).order('model', { ascending: true }),
+      state.client.from('progress_updates').select('id,order_id,factory_batch_id,stage,title_en,title_ar,note_en,note_ar,occurred_on,published_at').eq('order_id', orderId).not('published_at', 'is', null).order('occurred_on', { ascending: true }).order('created_at', { ascending: true }),
       state.client.from('order_files').select('id,order_id,progress_update_id,kind,storage_path,original_name,mime_type,size_bytes,created_at').eq('order_id', orderId),
       state.client.from('shipments').select('id,order_id,vessel_name,voyage,container_no,bl_no,etd,eta,current_location,carrier_tracking_url,status,last_updated').eq('order_id', orderId).order('last_updated', { ascending: false })
     ]);
@@ -806,22 +839,32 @@
     const heading = node('div');
     const titleRow = node('div', 'detail-title-row');
     append(titleRow, node('h2', '', orderName(order)), statusPill(order.status));
+    const logo = customer && customer.logo_url ? node('img', 'detail-logo') : null;
+    if (logo) {
+      logo.src = customer.logo_url;
+      logo.alt = customer.company_name || '';
+      logo.loading = 'lazy';
+    }
     append(heading,
       node('p', 'detail-kicker', t('orderOverview')),
+      logo,
       titleRow,
       customer && customer.company_name ? node('p', 'detail-client', customer.company_name) : null
     );
     append(head, heading, piControl(detail.files));
 
+    const inspection = plannedInspection(order);
+    const loading = plannedLoading(order);
     const facts = node('dl', 'detail-facts');
     append(facts,
+      fact(t('orderNumber'), order.order_number),
       fact(t('confirmedDate'), order.confirmed_on ? formatDate(order.confirmed_on) : t('awaitingConfirmation')),
       fact(t('clientPo'), order.client_order_number),
       fact(t('piNumber'), order.pi_number),
-      fact(t('tradeTerms'), order.incoterm),
+      fact(t('paymentTerms'), paymentTerms(order)),
       fact(t('orderTotal'), formatAmount(order.total_amount, order.currency)),
-      fact(t('plannedInspection'), order.planned_inspection_on ? formatDate(order.planned_inspection_on) : ''),
-      fact(t('plannedLoading'), order.planned_loading_on ? formatDate(order.planned_loading_on) : '')
+      fact(t('plannedInspection'), inspection ? formatDate(inspection) : ''),
+      fact(t('plannedLoading'), loading ? formatDate(loading) : '')
     );
     append(section, head, facts);
 
@@ -836,14 +879,8 @@
 
   function factoryLabel(batch) {
     if (!batch || !batch.factory_code) return t('unassignedFactory');
-    const code = String(batch.factory_code);
-    const englishFactory = /^factory\s*(.*)$/i.exec(code);
-    if (lang() === 'ar') {
-      if (englishFactory) return `المصنع ${englishFactory[1] || ''}`.trim();
-      if (/مصنع/.test(code)) return code;
-      return `المصنع ${code}`;
-    }
-    return englishFactory ? code : `Factory ${code}`;
+    // 每个工厂有专属订单编号，直接显示该编号，不再加 Factory 前缀。
+    return String(batch.factory_code);
   }
 
   function quantityWithUnit(quantity, unit) {
@@ -874,11 +911,24 @@
     return cell;
   }
 
+  function itemSpecs(item) {
+    const values = [item.color, item.wattage, item.size_info].filter((value) => value && String(value).trim());
+    if (!values.length) return null;
+    const list = node('span', 'item-specs');
+    values.forEach((value) => list.appendChild(node('span', 'item-spec', String(value))));
+    return list;
+  }
+
   function itemRow(item) {
     const row = node('tr');
+    const description = node('td', 'item-description');
+    append(description,
+      node('span', '', localised(item, 'description') || t('notAvailable')),
+      itemSpecs(item)
+    );
     append(row,
       node('td', 'item-model', item.model || t('notAvailable')),
-      node('td', 'item-description', localised(item, 'description') || t('notAvailable'))
+      description
     );
     const ordered = node('td');
     ordered.appendChild(quantityWithUnit(item.quantity, item.unit));

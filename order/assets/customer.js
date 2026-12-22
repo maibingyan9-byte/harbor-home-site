@@ -651,10 +651,23 @@
       renderOrderList();
       showOrdersState();
       renderDetailState();
-    } catch (_) {
+    } catch (error) {
       if (request !== state.ordersRequest) return;
       state.ordersStatus = 'error';
+      // 排查期显示原始错误，便于定位权限或字段问题；正常运行不影响客户。
+      state.ordersErrorMessage = (error && (error.message || error.details || error.hint)) || String(error);
       showOrdersState();
+      const box = ui.ordersError;
+      if (box) {
+        let debugLine = box.querySelector('[data-error-detail]');
+        if (!debugLine) {
+          debugLine = document.createElement('p');
+          debugLine.setAttribute('data-error-detail', '');
+          debugLine.style.cssText = 'margin-top:14px;font-size:12px;line-height:1.5;opacity:.7;word-break:break-all;';
+          box.appendChild(debugLine);
+        }
+        debugLine.textContent = state.ordersErrorMessage;
+      }
     }
   }
 

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Order administration — AOFANDISI</title>
+  <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="assets/order.css">
+  <link rel="stylesheet" href="assets/admin.css">
+  <script src="assets/config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="assets/i18n.js" defer></script>
+  <script src="assets/admin.js" defer></script>
+</head>
+<body class="order-body admin-body">
+  <header class="order-header">
+    <div class="order-header__inner">
+      <a class="order-brand" href="../index.html" aria-label="AOFANDISI home">
+        <img src="../assets/img/mark-ad.png" alt="AOFANDISI" width="46" height="33">
+        <span>
+          <strong>AOFANDISI</strong>
+          <small data-en="Private order center · Administration" data-ar="مركز الطلبات الخاص · الإدارة">Private order center · Administration</small>
+        </span>
+      </a>
+      <div class="order-header__actions">
+        <a class="order-home" href="../index.html" data-en="Main site" data-ar="الموقع الرئيسي">Main site</a>
+        <div class="order-lang" role="group" aria-label="Language / اللغة">
+          <button type="button" data-lang-btn="en" class="is-active" aria-pressed="true">EN</button>
+          <button type="button" data-lang-btn="ar" aria-pressed="false">العربية</button>
+        </div>
+        <button id="header-signout" class="order-button order-button--secondary order-button--small" type="button" hidden data-en="Sign out" data-ar="تسجيل الخروج">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="order-main admin-main">
+    <section id="config-view" class="admin-gate" aria-labelledby="config-title">
+      <div class="order-card admin-gate__card">
+        <p class="order-eyebrow" data-en="Administrator access" data-ar="دخول المسؤول">Administrator access</p>
+        <h1 id="config-title" class="order-title" data-en="Configuration in progress" data-ar="الإعداد قيد التنفيذ">Configuration in progress</h1>
+        <p class="order-lead" data-en="The private order center is not connected yet. Please add the Supabase project URL and public anon key to the order configuration." data-ar="مركز الطلبات الخاص غير متصل بعد. يرجى إضافة عنوان مشروع Supabase والمفتاح العام anon في إعدادات الطلبات.">The private order center is not connected yet. Please add the Supabase project URL and public anon key to the order configuration.</p>
+        <p id="config-status" class="order-alert order-alert--error" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <section id="auth-view" class="admin-gate" aria-labelledby="auth-title" hidden>
+      <div class="order-hero">
+        <p class="order-eyebrow" data-en="Private workspace" data-ar="مساحة عمل خاصة">Private workspace</p>
+        <h1 id="auth-title" class="order-title" data-en="Administrator sign in" data-ar="تسجيل دخول المسؤول">Administrator sign in</h1>
+        <p class="order-lead" data-en="Use your administrator email. We will send a secure magic link; no password is required." data-ar="استخدم بريد المسؤول الإلكتروني. سنرسل رابطاً سحرياً آمناً؛ لا حاجة إلى كلمة مرور.">Use your administrator email. We will send a secure magic link; no password is required.</p>
+      </div>
+      <div class="order-card">
+        <form id="login-form" class="order-form">
+          <div class="order-field">
+            <label for="login-email" data-en="Administrator email" data-ar="بريد المسؤول الإلكتروني">Administrator email</label>
+            <input id="login-email" class="order-input admin-ltr" name="email" type="email" autocomplete="email" required placeholder="admin@example.com">
+          </div>
+          <button class="order-button order-button--gold" type="submit" data-en="Email me a magic link" data-ar="إرسال رابط سحري إلى بريدي">Email me a magic link</button>
+        </form>
+        <p id="auth-status" class="order-alert order-alert--neutral" role="status" aria-live="polite" hidden></p>
+        <p id="access-alert" class="order-alert order-alert--error" role="alert" hidden></p>
+        <button id="auth-signout" class="order-button order-button--secondary" type="button" hidden data-en="Sign out and use another email" data-ar="تسجيل الخروج واستخدام بريد آخر">Sign out and use another email</button>
+      </div>
+    </section>
+
+    <div id="admin-app" hidden>
+      <div class="order-hero admin-hero">
+        <div>
+          <p class="order-eyebrow" data-en="AOFANDISI · Private order center" data-ar="أوفانديسي · مركز الطلبات الخاص">AOFANDISI · Private order center</p>
+          <h1 class="order-title" data-en="Order administration" data-ar="إدارة الطلبات">Order administration</h1>
+          <p class="order-lead" data-en="Create customer records, maintain orders and publish verified production and shipping updates." data-ar="أنشئ سجلات العملاء، وحدّث الطلبات، وانشر مستجدات الإنتاج والشحن الموثقة.">Create customer records, maintain orders and publish verified production and shipping updates.</p>
+        </div>
+        <div class="admin-session">
+          <span data-en="Signed in as" data-ar="تم تسجيل الدخول باسم">Signed in as</span>
+          <strong id="session-email" class="admin-ltr"></strong>
+        </div>
+      </div>
+
+      <nav class="admin-nav" aria-label="Administration sections">
+        <a href="#customers" data-en="Customers" data-ar="العملاء">Customers</a>
+        <a href="#new-order" data-en="New order" data-ar="طلب جديد">New order</a>
+        <a href="#import-models" data-en="Import models" data-ar="استيراد الطرازات">Import models</a>
+        <a href="#manage-orders" data-en="Manage orders" data-ar="إدارة الطلبات">Manage orders</a>
+        <a href="#publish-progress" data-en="Publish progress" data-ar="نشر التقدم">Publish progress</a>
+        <a href="#shipments" data-en="Shipments" data-ar="الشحنات">Shipments</a>
+      </nav>
+
+      <p id="dashboard-status" class="order-alert order-alert--neutral" role="status" aria-live="polite" hidden></p>
+
+      <div class="order-grid order-grid--two admin-card-grid">
+        <section id="customers" class="order-card admin-section" aria-labelledby="customers-title">
+          <div class="order-card__head">
+            <div>
+              <p class="order-eyebrow" data-en="01 · Customer access" data-ar="٠١ · وصول العميل">01 · Customer access</p>
+              <h2 id="customers-title" class="order-card__title" data-en="Create a customer" data-ar="إنشاء عميل">Create a customer</h2>
+              <p class="order-card__desc" data-en="Create the customer record before their first magic-link login. The email must match the login email." data-ar="أنشئ سجل العميل قبل أول تسجيل دخول له بالرابط السحري. يجب أن يطابق البريد المستخدم لتسجيل الدخول.">Create the customer record before their first magic-link login. The email must match the login email.</p>
+            </div>
+          </div>
+          <form id="customer-form" class="order-form">
+            <div class="order-form-grid">
+              <div class="order-field order-field--full">
+                <label for="customer-company" data-en="Company name" data-ar="اسم الشركة">Company name</label>
+                <input id="customer-company" class="order-input" name="company_name" type="text" required maxlength="180" dir="auto">
+              </div>
+              <div class="order-field">
+                <label for="customer-code" data-en="Customer code" data-ar="رمز العميل">Customer code</label>
+                <input id="customer-code" class="order-input admin-ltr" name="code" type="text" required maxlength="60">
+              </div>
+              <div class="order-field">
+                <label for="customer-country" data-en="Country" data-ar="الدولة">Country</label>
+                <input id="customer-country" class="order-input" name="country" type="text" required maxlength="100" dir="auto">
+              </div>
+              <div class="order-field order-field--full">
+                <label for="customer-email" data-en="Login email" data-ar="بريد تسجيل الدخول">Login email</label>
+                <input id="customer-email" class="order-input admin-ltr" name="contact_email" type="email" required autocomplete="off">
+              </div>
+            </div>
+            <button class="order-button" type="submit" data-en="Create customer record" data-ar="إنشاء سجل العميل">Create customer record</button>
+            <p id="customer-status" class="order-alert" role="status" aria-live="polite" hidden></p>
+          </form>
+        </section>
+
+        <section id="import-models" class="order-card admin-section" aria-labelledby="import-title">
+          <div class="order-card__head">
+            <div>
+              <p class="order-eyebrow" data-en="03 · Bulk models" data-ar="٠٣ · الطرازات بالجملة">03 · Bulk models</p>
+              <h2 id="import-title" class="order-card__title" data-en="Import models from Excel or CSV" data-ar="استيراد الطرازات من Excel أو CSV">Import models from Excel or CSV</h2>
+              <p class="order-card__desc" data-en="Rows are grouped by factory_code. Missing Factory A / Factory B batches are created automatically, then all models are inserted." data-ar="يتم تجميع الصفوف حسب factory_code. تنشأ دفعات Factory A / Factory B الناقصة تلقائياً، ثم تُدرج جميع الطرازات.">Rows are grouped by factory_code. Missing Factory A / Factory B batches are created automatically, then all models are inserted.</p>
+            </div>
+          </div>
+          <form id="import-form" class="order-form">
+            <div class="order-field">
+              <label for="import-order" data-en="Order" data-ar="الطلب">Order</label>
+              <select id="import-order" class="order-select" name="order_id" required></select>
+            </div>
+            <div class="order-field">
+              <label for="import-file" data-en="XLSX, XLS or CSV file" data-ar="ملف XLSX أو XLS أو CSV">XLSX, XLS or CSV file</label>
+              <input id="import-file" class="order-input admin-file" name="file" type="file" accept=".xlsx,.xls,.csv" required>
+              <p class="order-help admin-ltr">factory_code, model, description_en, description_ar, quantity, completed_quantity, unit, status</p>
+            </div>
+            <div class="order-actions">
+              <button class="order-button" type="submit" data-en="Import models" data-ar="استيراد الطرازات">Import models</button>
+              <button id="template-download" class="order-button order-button--secondary" type="button" data-en="Download CSV template" data-ar="تنزيل قالب CSV">Download CSV template</button>
+            </div>
+            <p id="import-status" class="order-alert" role="status" aria-live="polite" hidden></p>
+          </form>
+        </section>
+      </div>
+
+      <section id="new-order" class="order-card admin-section" aria-labelledby="new-order-title">
+        <div class="order-card__head">
+          <div>
+            <p class="order-eyebrow" data-en="02 · Order & final PI" data-ar="٠٢ · الطلب والفاتورة الأولية النهائية">02 · Order & final PI</p>
+            <h2 id="new-order-title" class="order-card__title" data-en="Create an order and upload the final PI" data-ar="إنشاء طلب ورفع الفاتورة الأولية النهائية">Create an order and upload the final PI</h2>
+            <p class="order-card__desc" data-en="The PI must be a PDF. It will be stored privately with the order and recorded as kind=pi." data-ar="يجب أن تكون الفاتورة الأولية بصيغة PDF. سيتم تخزينها بخصوصية مع الطلب وتسجيلها بالنوع kind=pi.">The PI must be a PDF. It will be stored privately with the order and recorded as kind=pi.</p>
+          </div>
+        </div>
+        <form id="order-form" class="order-form">
+          <div class="order-form-grid admin-form-grid--three">
+            <div class="order-field">
+              <label for="order-customer" data-en="Customer" data-ar="العميل">Customer</label>
+              <select id="order-customer" class="order-select" name="customer_id" required></select>
+            </div>
+            <div class="order-field">
+              <label for="order-number" data-en="Internal order number" data-ar="رقم الطلب الداخلي">Internal order number</label>
+              <input id="order-number" class="order-input admin-ltr" name="order_number" type="text" required maxlength="100">
+            </div>
+            <div class="order-field">
+              <label for="client-order-number" data-en="Client order number" data-ar="رقم طلب العميل">Client order number</label>
+              <input id="client-order-number" class="order-input admin-ltr" name="client_order_number" type="text" maxlength="100">
+            </div>
+            <div class="order-field">
+              <label for="pi-number" data-en="PI number" data-ar="رقم الفاتورة الأولية">PI number</label>
+              <input id="pi-number" class="order-input admin-ltr" name="pi_number" type="text" maxlength="100">
+            </div>
+            <div class="order-field">
+              <label for="order-status" data-en="Order status" data-ar="حالة الطلب">Order status</label>
+              <select id="order-status" class="order-select" name="status">
+                <option value="production" selected data-en="Production" data-ar="الإنتاج">Production</option>
+                <option value="inspection_pending" data-en="Inspection pending" data-ar="بانتظار الفحص">Inspection pending</option>
+                <option value="inspected" data-en="Inspected" data-ar="تم الفحص">Inspected</option>
+                <option value="loaded" data-en="Loaded" data-ar="تم التحميل">Loaded</option>
+                <option value="shipping" data-en="Shipping" data-ar="قيد الشحن">Shipping</option>
+                <option value="completed" data-en="Completed" data-ar="مكتمل">Completed</option>
+              </select>
+            </div>
+            <div class="order-field">
+              <label for="confirmed-on" data-en="Confirmed date" data-ar="تاريخ التأكيد">Confirmed date</label>
+              <input id="confirmed-on" class="order-input" name="confirmed_on" type="date">
+            </div>
+            <div class="order-field">
+              <label for="order-currency" data-en="Currency" data-ar="العملة">Currency</label>
+              <input id="order-currency" class="order-input admin-ltr" name="currency" type="text" value="CNY" maxlength="10" required>
+            </div>
+            <div class="order-field">
+              <label for="order-incoterm" data-en="Incoterm" data-ar="شرط التسليم">Incoterm</label>
+              <input id="order-incoterm" class="order-input admin-ltr" name="incoterm" type="text" value="FOB" maxlength="30">
+            </div>
+            <div class="order-field">
+              <label for="order-total" data-en="Total amount" data-ar="المبلغ الإجمالي">Total amount</label>
+              <input id="order-total" class="order-input" name="total_amount" type="number" min="0" step="0.01">
+            </div>
+            <div class="order-field">
+              <label for="inspection-on" data-en="Planned inspection" data-ar="الفحص المخطط">Planned inspection</label>
+              <input id="inspection-on" class="order-input" name="planned_inspection_on" type="date">
+            </div>
+            <div class="order-field">
+              <label for="loading-on" data-en="Planned loading" data-ar="التحميل المخطط">Planned loading</label>
+              <input id="loading-on" class="order-input" name="planned_loading_on" type="date">
+            </div>
+            <div class="order-field">
+              <label for="pi-file" data-en="Final PI PDF" data-ar="ملف PDF للفاتورة الأولية النهائية">Final PI PDF</label>
+              <input id="pi-file" class="order-input admin-file" name="pi_file" type="file" accept="application/pdf,.pdf" required>
+            </div>
+            <div class="order-field">
+              <label for="order-notes-en" data-en="Customer-visible order notes · English" data-ar="ملاحظات الطلب الظاهرة للعميل · الإنجليزية">Customer-visible order notes · English</label>
+              <textarea id="order-notes-en" class="order-textarea" name="notes_en" dir="auto"></textarea>
+            </div>
+            <div class="order-field">
+              <label for="order-notes-ar" data-en="Customer-visible order notes · Arabic" data-ar="ملاحظات الطلب الظاهرة للعميل · العربية">Customer-visible order notes · Arabic</label>
+              <textarea id="order-notes-ar" class="order-textarea" name="notes_ar" dir="auto"></textarea>
+            </div>
+          </div>
+          <div class="order-actions">
+            <button class="order-button order-button--gold" type="submit" data-en="Create order & upload PI" data-ar="إنشاء الطلب ورفع الفاتورة">Create order &amp; upload PI</button>
+          </div>
+          <p id="order-status-message" class="order-alert" role="status" aria-live="polite" hidden></p>
+        </form>
+      </section>
+
+      <section id="manage-orders" class="order-card admin-section" aria-labelledby="manage-title">
+        <div class="order-card__head">
+          <div>
+            <p class="order-eyebrow" data-en="04 · Production control" data-ar="٠٤ · متابعة الإنتاج">04 · Production control</p>
+            <h2 id="manage-title" class="order-card__title" data-en="Select and manage an order" data-ar="اختيار طلب وإدارته">Select and manage an order</h2>
+            <p class="order-card__desc" data-en="Update the order status and the completed quantity and status of every model." data-ar="حدّث حالة الطلب والكمية المكتملة وحالة كل طراز.">Update the order status and the completed quantity and status of every model.</p>
+          </div>
+        </div>
+        <div class="admin-order-layout">
+          <aside class="admin-order-sidebar" aria-label="Order list">
+            <h3 class="admin-subtitle" data-en="Orders" data-ar="الطلبات">Orders</h3>
+            <div id="order-list" class="admin-order-list"></div>
+          </aside>
+          <div class="admin-order-editor">
+            <p id="manage-empty" class="order-empty" data-en="Select an order from the list to manage it." data-ar="اختر طلباً من القائمة لإدارته.">Select an order from the list to manage it.</p>
+            <form id="manage-form" class="order-form" hidden>
+              <div class="admin-editor-head">
+                <div>
+                  <h3 id="manage-order-title" class="admin-editor-title admin-ltr"></h3>
+                  <p id="manage-order-customer" class="order-help"></p>
+                </div>
+                <div class="order-field admin-status-field">
+                  <label for="manage-order-status" data-en="Order status" data-ar="حالة الطلب">Order status</label>
+                  <select id="manage-order-status" class="order-select" name="status">
+                    <option value="production" data-en="Production" data-ar="الإنتاج">Production</option>
+                    <option value="inspection_pending" data-en="Inspection pending" data-ar="بانتظار الفحص">Inspection pending</option>
+                    <option value="inspected" data-en="Inspected" data-ar="تم الفحص">Inspected</option>
+                    <option value="loaded" data-en="Loaded" data-ar="تم التحميل">Loaded</option>
+                    <option value="shipping" data-en="Shipping" data-ar="قيد الشحن">Shipping</option>
+                    <option value="completed" data-en="Completed" data-ar="مكتمل">Completed</option>
+                  </select>
+                </div>
+              </div>
+              <div class="order-field order-field--full">
+                <label for="manage-pi-file" data-en="Upload or replace the customer-visible final PI (PDF)" data-ar="رفع أو استبدال الفاتورة المبدئية النهائية الظاهرة للعميل (PDF)">Upload or replace the customer-visible final PI (PDF)</label>
+                <div class="order-actions">
+                  <input id="manage-pi-file" class="order-input admin-file" type="file" accept="application/pdf,.pdf">
+                  <button id="manage-pi-button" class="order-button order-button--secondary" type="button" data-en="Upload final PI" data-ar="رفع الفاتورة المبدئية النهائية">Upload final PI</button>
+                </div>
+                <p class="order-help" data-en="The newest upload becomes the PI shown to the customer. Do not include internal factory costs." data-ar="يصبح أحدث ملف مرفوع هو الفاتورة الظاهرة للعميل. لا تضمّن تكاليف المصنع الداخلية.">The newest upload becomes the PI shown to the customer. Do not include internal factory costs.</p>
+                <p id="manage-pi-status" class="order-alert" role="status" aria-live="polite" hidden></p>
+              </div>
+              <div id="manage-table-wrap" class="order-table-wrap">
+                <table class="order-table admin-model-table">
+                  <thead>
+                    <tr>
+                      <th data-en="Model" data-ar="الطراز">Model</th>
+                      <th data-en="Factory" data-ar="المصنع">Factory</th>
+                      <th data-en="Quantity" data-ar="الكمية">Quantity</th>
+                      <th data-en="Completed quantity" data-ar="الكمية المكتملة">Completed quantity</th>
+                      <th data-en="Model status" data-ar="حالة الطراز">Model status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="manage-items"></tbody>
+                </table>
+              </div>
+              <p id="manage-no-items" class="order-empty" data-en="No models have been imported for this order yet." data-ar="لم يتم استيراد طرازات لهذا الطلب بعد." hidden>No models have been imported for this order yet.</p>
+              <button class="order-button admin-save-button" type="submit" data-en="Save order & model updates" data-ar="حفظ تحديثات الطلب والطرازات">Save order &amp; model updates</button>
+              <p id="manage-status" class="order-alert" role="status" aria-live="polite" hidden></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="publish-progress" class="order-card admin-section" aria-labelledby="progress-title">
+        <div class="order-card__head">
+          <div>
+            <p class="order-eyebrow" data-en="05 · Verified updates" data-ar="٠٥ · التحديثات الموثقة">05 · Verified updates</p>
+            <h2 id="progress-title" class="order-card__title" data-en="Publish order progress" data-ar="نشر تقدم الطلب">Publish order progress</h2>
+            <p class="order-card__desc" data-en="Publish immediately with bilingual copy. Factory and model links are optional; photos are stored in the private order-files bucket." data-ar="انشر فوراً بنص ثنائي اللغة. روابط المصنع والطرازات اختيارية؛ وتُحفظ الصور في مخزن order-files الخاص.">Publish immediately with bilingual copy. Factory and model links are optional; photos are stored in the private order-files bucket.</p>
+          </div>
+        </div>
+        <form id="progress-form" class="order-form">
+          <div class="order-form-grid admin-form-grid--three">
+            <div class="order-field">
+              <label for="progress-order" data-en="Order" data-ar="الطلب">Order</label>
+              <select id="progress-order" class="order-select" name="order_id" required></select>
+            </div>
+            <div class="order-field">
+              <label for="progress-stage" data-en="Stage" data-ar="المرحلة">Stage</label>
+              <select id="progress-stage" class="order-select" name="stage" required>
+                <option value="pi_confirmed" data-en="PI confirmed" data-ar="تأكيد الفاتورة الأولية">PI confirmed</option>
+                <option value="day15" data-en="Production · Day 15" data-ar="الإنتاج · اليوم 15">Production · Day 15</option>
+                <option value="day25" data-en="Production · Day 25" data-ar="الإنتاج · اليوم 25">Production · Day 25</option>
+                <option value="inspection" data-en="Inspection" data-ar="الفحص">Inspection</option>
+                <option value="loading" data-en="Loading" data-ar="التحميل">Loading</option>
+                <option value="shipment" data-en="Shipment" data-ar="الشحن">Shipment</option>
+                <option value="other" data-en="Other" data-ar="أخرى">Other</option>
+              </select>
+            </div>
+            <div class="order-field">
+              <label for="progress-date" data-en="Occurred on" data-ar="تاريخ الحدوث">Occurred on</label>
+              <input id="progress-date" class="order-input" name="occurred_on" type="date" required>
+            </div>
+            <div class="order-field">
+              <label for="progress-factory" data-en="Factory · optional" data-ar="المصنع · اختياري">Factory · optional</label>
+              <select id="progress-factory" class="order-select" name="factory_batch_id"></select>
+            </div>
+            <div class="order-field order-field--full">
+              <label for="progress-items" data-en="Models · optional, multiple selection" data-ar="الطرازات · اختياري، يمكن اختيار أكثر من طراز">Models · optional, multiple selection</label>
+              <select id="progress-items" class="order-select admin-multi" name="order_item_ids" multiple size="5" aria-describedby="progress-items-help"></select>
+              <p id="progress-items-help" class="order-help" data-en="Leave unselected for an order-wide update. The factory choice filters this list." data-ar="اترك دون اختيار لتحديث يشمل الطلب كاملاً. يؤدي اختيار المصنع إلى تصفية هذه القائمة.">Leave unselected for an order-wide update. The factory choice filters this list.</p>
+            </div>
+            <div class="order-field">
+              <label for="progress-title-en" data-en="Title · English" data-ar="العنوان · الإنجليزية">Title · English</label>
+              <input id="progress-title-en" class="order-input" name="title_en" type="text" required maxlength="220" dir="auto">
+            </div>
+            <div class="order-field">
+              <label for="progress-title-ar" data-en="Title · Arabic" data-ar="العنوان · العربية">Title · Arabic</label>
+              <input id="progress-title-ar" class="order-input" name="title_ar" type="text" required maxlength="220" dir="auto">
+            </div>
+            <div class="order-field">
+              <label for="progress-note-en" data-en="Note · English" data-ar="الملاحظة · الإنجليزية">Note · English</label>
+              <textarea id="progress-note-en" class="order-textarea" name="note_en" dir="auto"></textarea>
+            </div>
+            <div class="order-field">
+              <label for="progress-note-ar" data-en="Note · Arabic" data-ar="الملاحظة · العربية">Note · Arabic</label>
+              <textarea id="progress-note-ar" class="order-textarea" name="note_ar" dir="auto"></textarea>
+            </div>
+            <div class="order-field order-field--full">
+              <label for="progress-photos" data-en="Photos · optional, multiple" data-ar="الصور · اختيارية، يمكن اختيار عدة صور">Photos · optional, multiple</label>
+              <input id="progress-photos" class="order-input admin-file" name="photos" type="file" accept="image/*" multiple>
+              <p class="order-help" data-en="Only browser-recognised image files are accepted. Every photo is linked to this published update." data-ar="يتم قبول ملفات الصور المعروفة للمتصفح فقط. سيتم ربط كل صورة بهذا التحديث المنشور.">Only browser-recognised image files are accepted. Every photo is linked to this published update.</p>
+            </div>
+          </div>
+          <button class="order-button order-button--gold admin-publish-button" type="submit" data-en="Publish now" data-ar="نشر الآن">Publish now</button>
+          <p id="progress-status" class="order-alert" role="status" aria-live="polite" hidden></p>
+        </form>
+      </section>
+
+      <section id="shipments" class="order-card admin-section" aria-labelledby="shipments-title">
+        <div class="order-card__head">
+          <div>
+            <p class="order-eyebrow" data-en="06 · Ocean tracking" data-ar="٠٦ · تتبع الشحن البحري">06 · Ocean tracking</p>
+            <h2 id="shipments-title" class="order-card__title" data-en="Add or edit a shipment" data-ar="إضافة أو تعديل شحنة">Add or edit a shipment</h2>
+            <p class="order-card__desc" data-en="Blank optional fields stay empty so the customer page does not display them. Last updated is set automatically on every save." data-ar="تبقى الحقول الاختيارية الفارغة دون قيم حتى لا تعرضها صفحة العميل. ويتم ضبط وقت آخر تحديث تلقائياً عند كل حفظ.">Blank optional fields stay empty so the customer page does not display them. Last updated is set automatically on every save.</p>
+          </div>
+        </div>
+        <form id="shipment-form" class="order-form">
+          <input id="shipment-id" name="shipment_id" type="hidden">
+          <div class="order-form-grid admin-form-grid--three">
+            <div class="order-field">
+              <label for="shipment-order" data-en="Order" data-ar="الطلب">Order</label>
+              <select id="shipment-order" class="order-select" name="order_id" required></select>
+            </div>
+            <div class="order-field">
+              <label for="shipment-record" data-en="Shipment to edit" data-ar="الشحنة المطلوب تعديلها">Shipment to edit</label>
+              <select id="shipment-record" class="order-select"></select>
+            </div>
+            <div class="order-field admin-new-shipment">
+                <span class="order-label" aria-hidden="true">&nbsp;</span>
+              <button id="new-shipment" class="order-button order-button--secondary" type="button" data-en="New shipment" data-ar="شحنة جديدة">New shipment</button>
+            </div>
+            <div class="order-field">
+              <label for="vessel-name" data-en="Vessel name" data-ar="اسم السفينة">Vessel name</label>
+              <input id="vessel-name" class="order-input" name="vessel_name" type="text" maxlength="180" dir="auto">
+            </div>
+            <div class="order-field">
+              <label for="voyage" data-en="Voyage" data-ar="رقم الرحلة">Voyage</label>
+              <input id="voyage" class="order-input admin-ltr" name="voyage" type="text" maxlength="100">
+            </div>
+            <div class="order-field">
+              <label for="container-no" data-en="Container number" data-ar="رقم الحاوية">Container number</label>
+              <input id="container-no" class="order-input admin-ltr" name="container_no" type="text" maxlength="100">
+            </div>
+            <div class="order-field">
+              <label for="bl-no" data-en="B/L number" data-ar="رقم بوليصة الشحن">B/L number</label>
+              <input id="bl-no" class="order-input admin-ltr" name="bl_no" type="text" maxlength="100">
+            </div>
+            <div class="order-field">
+              <label for="shipment-etd" data-en="ETD" data-ar="تاريخ المغادرة المتوقع">ETD</label>
+              <input id="shipment-etd" class="order-input" name="etd" type="date">
+            </div>
+            <div class="order-field">
+              <label for="shipment-eta" data-en="ETA" data-ar="تاريخ الوصول المتوقع">ETA</label>
+              <input id="shipment-eta" class="order-input" name="eta" type="date">
+            </div>
+            <div class="order-field">
+              <label for="current-location" data-en="Current location" data-ar="الموقع الحالي">Current location</label>
+              <input id="current-location" class="order-input" name="current_location" type="text" maxlength="220" dir="auto">
+            </div>
+            <div class="order-field">
+              <label for="carrier-url" data-en="Carrier tracking URL" data-ar="رابط تتبع شركة الشحن">Carrier tracking URL</label>
+              <input id="carrier-url" class="order-input admin-ltr" name="carrier_tracking_url" type="url" placeholder="https://">
+            </div>
+            <div class="order-field">
+              <label for="shipment-status" data-en="Shipment status" data-ar="حالة الشحنة">Shipment status</label>
+              <select id="shipment-status" class="order-select" name="status">
+                <option value="" data-en="Not set" data-ar="غير محددة">Not set</option>
+                <option value="booked" data-en="Booked" data-ar="محجوزة">Booked</option>
+                <option value="in_transit" data-en="In transit" data-ar="في الطريق">In transit</option>
+                <option value="arrived" data-en="Arrived" data-ar="وصلت">Arrived</option>
+                <option value="delayed" data-en="Delayed" data-ar="متأخرة">Delayed</option>
+                <option value="completed" data-en="Completed" data-ar="مكتملة">Completed</option>
+              </select>
+            </div>
+          </div>
+          <button class="order-button admin-save-button" type="submit" data-en="Save shipment" data-ar="حفظ الشحنة">Save shipment</button>
+          <p id="shipment-status-message" class="order-alert" role="status" aria-live="polite" hidden></p>
+        </form>
+      </section>
+
+      <section id="storage" class="order-card admin-section" aria-labelledby="storage-title">
+        <div class="order-card__head">
+          <div>
+            <h2 id="storage-title" class="order-card__title" data-en="Storage and cleanup" data-ar="التخزين والتنظيف">Storage and cleanup</h2>
+            <p class="order-card__desc" data-en="Clearing an order deletes its photos and PI files but keeps the order number, models, quantities and dates. Deleting removes everything." data-ar="مسح الطلب يحذف صوره وملفات فاتورته المبدئية لكنه يبقي رقم الطلب والطرازات والكميات والتواريخ. الحذف يزيل كل شيء.">Clearing an order deletes its photos and PI files but keeps the order number, models, quantities and dates. Deleting removes everything.</p>
+          </div>
+          <button id="storage-refresh" class="order-button order-button--secondary order-button--small" type="button" data-en="Refresh usage" data-ar="تحديث الاستخدام">Refresh usage</button>
+        </div>
+        <div class="order-form-grid">
+          <div class="order-field">
+            <label for="retention-days" data-en="Files older than this are listed for clearing (days after completion)" data-ar="تُدرج الملفات الأقدم من ذلك للمسح (أيام بعد الإكمال)">Files older than this are listed for clearing (days after completion)</label>
+            <input id="retention-days" class="order-input admin-ltr" type="number" min="0" max="3650" step="1" value="90">
+          </div>
+          <div class="order-field">
+            <span class="order-label" data-en="Total file storage used" data-ar="إجمالي مساحة الملفات المستخدمة">Total file storage used</span>
+            <p id="storage-total" class="order-help">—</p>
+          </div>
+        </div>
+        <div id="storage-table-wrap" class="order-table-wrap" hidden></div>
+        <p id="storage-empty" class="order-help" data-en="No orders yet." data-ar="لا توجد طلبات بعد.">No orders yet.</p>
+        <p id="storage-message" class="order-alert" role="status" aria-live="polite" hidden></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="order-footer">
+    <span data-en="AOFANDISI · Private administration · Authorised administrators only" data-ar="أوفانديسي · إدارة خاصة · للمسؤولين المخولين فقط">AOFANDISI · Private administration · Authorised administrators only</span>
+  </footer>
+</body>
+</html>

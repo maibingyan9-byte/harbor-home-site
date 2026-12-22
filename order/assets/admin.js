@@ -1,0 +1,1307 @@
+(function () {
+  'use strict';
+
+  const BUCKET = 'order-files';
+  const ITEM_STATUSES = ['pending', 'materials_ready', 'assembly', 'testing', 'packing', 'ready', 'delayed'];
+  const STAGE_FILE_KIND = {
+    pi_confirmed: 'production',
+    day15: 'production',
+    day25: 'production',
+    inspection: 'inspection',
+    loading: 'loading',
+    shipment: 'other',
+    other: 'other'
+  };
+
+  const STRINGS = {
+    'common.selectCustomer': { en: 'Select a customer', ar: 'اختر العميل' },
+    'common.selectOrder': { en: 'Select an order', ar: 'اختر الطلب' },
+    'common.noFactory': { en: 'No specific factory', ar: 'دون مصنع محدد' },
+    'common.noModels': { en: 'No models available for this selection', ar: 'لا توجد طرازات متاحة لهذا الاختيار' },
+    'common.noOrders': { en: 'No orders yet. Create an order first.', ar: 'لا توجد طلبات بعد. أنشئ طلباً أولاً.' },
+    'common.unknownCustomer': { en: 'Unknown customer', ar: 'عميل غير معروف' },
+    'common.loading': { en: 'Loading…', ar: 'جارٍ التحميل…' },
+    'common.saving': { en: 'Saving…', ar: 'جارٍ الحفظ…' },
+    'common.accessRevoked': { en: 'Administrator access is not active. Data operations are disabled.', ar: 'صلاحية المسؤول غير نشطة. عمليات البيانات معطلة.' },
+    'orderStatus.production': { en: 'Production', ar: 'الإنتاج' },
+    'orderStatus.inspection_pending': { en: 'Inspection pending', ar: 'بانتظار الفحص' },
+    'orderStatus.inspected': { en: 'Inspected', ar: 'تم الفحص' },
+    'orderStatus.loaded': { en: 'Loaded', ar: 'تم التحميل' },
+    'orderStatus.shipping': { en: 'Shipping', ar: 'قيد الشحن' },
+    'orderStatus.completed': { en: 'Completed', ar: 'مكتمل' },
+    'itemStatus.pending': { en: 'Pending', ar: 'قيد الانتظار' },
+    'itemStatus.materials_ready': { en: 'Materials ready', ar: 'المواد جاهزة' },
+    'itemStatus.assembly': { en: 'Assembly', ar: 'التجميع' },
+    'itemStatus.testing': { en: 'Testing', ar: 'الاختبار' },
+    'itemStatus.packing': { en: 'Packing', ar: 'التغليف' },
+    'itemStatus.ready': { en: 'Ready', ar: 'جاهز' },
+    'itemStatus.delayed': { en: 'Delayed', ar: 'متأخر' },
+    'auth.checking': { en: 'Checking your secure session…', ar: 'جارٍ التحقق من جلستك الآمنة…' },
+    'auth.sending': { en: 'Sending your magic link…', ar: 'جارٍ إرسال الرابط السحري…' },
+    'auth.sent': { en: 'Magic link sent. Open the email on this device and follow the link to return here.', ar: 'تم إرسال الرابط السحري. افتح البريد على هذا الجهاز واتبع الرابط للعودة إلى هنا.' },
+    'auth.sendFailed': { en: 'The magic link could not be sent.', ar: 'تعذر إرسال الرابط السحري.' },
+    'auth.noPermission': { en: 'This account does not have administrator permission. All customer and order data operations are disabled.', ar: 'هذا الحساب لا يملك صلاحية المسؤول. جميع عمليات بيانات العملاء والطلبات معطلة.' },
+    'auth.verifyFailed': { en: 'Administrator permission could not be verified. Data operations remain disabled.', ar: 'تعذر التحقق من صلاحية المسؤول. تظل عمليات البيانات معطلة.' },
+    'auth.sessionFailed': { en: 'Your session could not be checked.', ar: 'تعذر التحقق من جلستك.' },
+    'auth.signoutFailed': { en: 'Sign out failed. Please try again.', ar: 'فشل تسجيل الخروج. يرجى المحاولة مرة أخرى.' },
+    'config.libraryMissing': { en: 'The Supabase browser library did not load. Check the network connection and reload.', ar: 'لم يتم تحميل مكتبة Supabase للمتصفح. تحقق من الاتصال بالشبكة وأعد التحميل.' },
+    'config.invalid': { en: 'The Supabase configuration is invalid.', ar: 'إعدادات Supabase غير صالحة.' },
+    'data.loading': { en: 'Loading customers, orders, models and shipments…', ar: 'جارٍ تحميل العملاء والطلبات والطرازات والشحنات…' },
+    'data.failed': { en: 'Some dashboard data could not be loaded.', ar: 'تعذر تحميل بعض بيانات لوحة التحكم.' },
+    'customer.saving': { en: 'Creating the customer record…', ar: 'جارٍ إنشاء سجل العميل…' },
+    'customer.success': { en: 'Customer created. The record is ready before the customer’s first login.', ar: 'تم إنشاء العميل. السجل جاهز قبل أول تسجيل دخول للعميل.' },
+    'customer.failed': { en: 'The customer could not be created.', ar: 'تعذر إنشاء العميل.' },
+    'order.creating': { en: 'Creating the order…', ar: 'جارٍ إنشاء الطلب…' },
+    'order.uploading': { en: 'Order created. Uploading the final PI…', ar: 'تم إنشاء الطلب. جارٍ رفع الفاتورة الأولية النهائية…' },
+    'order.success': { en: 'Order created and final PI uploaded successfully.', ar: 'تم إنشاء الطلب ورفع الفاتورة الأولية النهائية بنجاح.' },
+    'order.failed': { en: 'The order could not be created.', ar: 'تعذر إنشاء الطلب.' },
+    'order.piFailed': { en: 'The order was created, but the PI upload failed. Select it in Manage orders and use Upload final PI to retry.', ar: 'تم إنشاء الطلب لكن رفع الفاتورة فشل. اختره في إدارة الطلبات واستخدم زر رفع الفاتورة النهائية لإعادة المحاولة.' },
+    'managePi.uploading': { en: 'Uploading the final PI…', ar: 'جارٍ رفع الفاتورة المبدئية النهائية…' },
+    'managePi.success': { en: 'Final PI uploaded. The customer now sees the newest version.', ar: 'تم رفع الفاتورة النهائية. يرى العميل الآن أحدث نسخة.' },
+    'managePi.failed': { en: 'The PI could not be uploaded.', ar: 'تعذر رفع الفاتورة المبدئية.' },
+    'order.pdfOnly': { en: 'Choose a valid PDF file for the final PI.', ar: 'اختر ملف PDF صالحاً للفاتورة الأولية النهائية.' },
+    'import.reading': { en: 'Reading and validating the spreadsheet…', ar: 'جارٍ قراءة الجدول والتحقق منه…' },
+    'import.writing': { en: 'Creating missing factory batches and importing models…', ar: 'جارٍ إنشاء دفعات المصانع الناقصة واستيراد الطرازات…' },
+    'import.success': { en: 'Imported {count} models across {batches} factory batches.', ar: 'تم استيراد {count} طرازاً عبر {batches} دفعات مصنع.' },
+    'import.failed': { en: 'The models could not be imported.', ar: 'تعذر استيراد الطرازات.' },
+    'import.fileType': { en: 'Choose an XLSX, XLS or CSV file.', ar: 'اختر ملف XLSX أو XLS أو CSV.' },
+    'import.libraryMissing': { en: 'The spreadsheet library did not load. Reload the page and try again.', ar: 'لم يتم تحميل مكتبة الجداول. أعد تحميل الصفحة وحاول مرة أخرى.' },
+    'import.empty': { en: 'The first worksheet has no model rows to import.', ar: 'لا تحتوي ورقة العمل الأولى على صفوف طرازات للاستيراد.' },
+    'import.noSheet': { en: 'The workbook has no readable worksheet.', ar: 'لا يحتوي الملف على ورقة عمل قابلة للقراءة.' },
+    'import.factoryRequired': { en: 'Row {row}: factory_code is required.', ar: 'الصف {row}: الحقل factory_code مطلوب.' },
+    'import.modelRequired': { en: 'Row {row}: model is required.', ar: 'الصف {row}: الحقل model مطلوب.' },
+    'import.quantityInvalid': { en: 'Row {row}: quantity must be a whole number greater than zero.', ar: 'الصف {row}: يجب أن تكون quantity عدداً صحيحاً أكبر من صفر.' },
+    'import.completedInvalid': { en: 'Row {row}: completed_quantity must be a whole number between zero and quantity.', ar: 'الصف {row}: يجب أن تكون completed_quantity عدداً صحيحاً بين صفر وquantity.' },
+    'manage.saving': { en: 'Saving the order and model updates…', ar: 'جارٍ حفظ تحديثات الطلب والطرازات…' },
+    'manage.success': { en: 'Order status and model progress saved.', ar: 'تم حفظ حالة الطلب وتقدم الطرازات.' },
+    'manage.failed': { en: 'The updates could not be saved.', ar: 'تعذر حفظ التحديثات.' },
+    'manage.completedInvalid': { en: 'Completed quantity for {model} must be a whole number between zero and {quantity}.', ar: 'يجب أن تكون الكمية المكتملة للطراز {model} عدداً صحيحاً بين صفر و{quantity}.' },
+    'progress.publishing': { en: 'Publishing the progress update…', ar: 'جارٍ نشر تحديث التقدم…' },
+    'progress.uploading': { en: 'Uploading photo {current} of {total}…', ar: 'جارٍ رفع الصورة {current} من {total}…' },
+    'progress.success': { en: 'Progress published successfully with the selected model links and photos.', ar: 'تم نشر التقدم بنجاح مع روابط الطرازات والصور المحددة.' },
+    'progress.failed': { en: 'The progress update could not be published.', ar: 'تعذر نشر تحديث التقدم.' },
+    'progress.partial': { en: 'The progress record was created, but a later step failed. Check the order before publishing a duplicate update.', ar: 'تم إنشاء سجل التقدم، لكن إحدى الخطوات اللاحقة فشلت. تحقق من الطلب قبل نشر تحديث مكرر.' },
+    'progress.imagesOnly': { en: 'Every selected photo must be a browser-recognised image file.', ar: 'يجب أن تكون كل صورة محددة ملف صورة معروفاً للمتصفح.' },
+    'progress.titlesRequired': { en: 'Enter both the English and Arabic titles.', ar: 'أدخل العنوانين الإنجليزي والعربي.' },
+    'shipment.new': { en: 'New shipment', ar: 'شحنة جديدة' },
+    'shipment.fallback': { en: 'Shipment', ar: 'شحنة' },
+    'shipment.saving': { en: 'Saving the shipment…', ar: 'جارٍ حفظ الشحنة…' },
+    'shipment.success': { en: 'Shipment saved. Blank optional fields remain hidden from customers.', ar: 'تم حفظ الشحنة. تظل الحقول الاختيارية الفارغة مخفية عن العملاء.' },
+    'shipment.failed': { en: 'The shipment could not be saved.', ar: 'تعذر حفظ الشحنة.' },
+    'storage.files': { en: 'files', ar: 'ملف' },
+    'storage.days': { en: ' days', ar: ' يوم' },
+    'storage.order': { en: 'Order', ar: 'الطلب' },
+    'storage.status': { en: 'Status', ar: 'الحالة' },
+    'storage.completed': { en: 'Completed', ar: 'أُكمل' },
+    'storage.size': { en: 'Files size', ar: 'حجم الملفات' },
+    'storage.actions': { en: 'Actions', ar: 'الإجراءات' },
+    'storage.due': { en: 'Ready to clear', ar: 'جاهز للمسح' },
+    'storage.clear': { en: 'Clear files', ar: 'مسح الملفات' },
+    'storage.delete': { en: 'Delete order', ar: 'حذف الطلب' },
+    'storage.confirmClear': {
+      en: 'Delete every photo and PI file of this order? The order number, models, quantities and dates are kept.',
+      ar: 'حذف كل صور وملفات هذه الطلب؟ يبقى رقم الطلب والطرازات والكميات والتواريخ.'
+    },
+    'storage.confirmDelete': {
+      en: 'Delete this order completely, including its files, models and progress records? This cannot be undone.',
+      ar: 'حذف هذا الطلب بالكامل مع ملفاته وطرازاته وسجلات تقدمه؟ لا يمكن التراجع.'
+    },
+    'storage.clearDone': { en: 'Files cleared. The order summary is still available.', ar: 'تم مسح الملفات. ملخص الطلب ما زال متاحًا.' },
+    'storage.deleteDone': { en: 'Order deleted.', ar: 'تم حذف الطلب.' },
+    'storage.failed': { en: 'The cleanup action failed.', ar: 'فشل إجراء التنظيف.' },
+    'status_production': { en: 'Production', ar: 'الإنتاج' },
+    'status_inspection_pending': { en: 'Inspection pending', ar: 'بانتظار الفحص' },
+    'status_inspected': { en: 'Inspected', ar: 'تم الفحص' },
+    'status_loaded': { en: 'Loaded', ar: 'تم التحميل' },
+    'status_shipping': { en: 'Shipping', ar: 'قيد الشحن' },
+    'status_completed': { en: 'Completed', ar: 'مكتمل' },
+    'page.title': { en: 'Order administration', ar: 'إدارة الطلبات' }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    configView: $('config-view'),
+    configStatus: $('config-status'),
+    authView: $('auth-view'),
+    authForm: $('login-form'),
+    authStatus: $('auth-status'),
+    accessAlert: $('access-alert'),
+    authSignout: $('auth-signout'),
+    headerSignout: $('header-signout'),
+    adminApp: $('admin-app'),
+    sessionEmail: $('session-email'),
+    dashboardStatus: $('dashboard-status'),
+    customerForm: $('customer-form'),
+    customerStatus: $('customer-status'),
+    orderForm: $('order-form'),
+    orderCustomer: $('order-customer'),
+    orderStatusMessage: $('order-status-message'),
+    importForm: $('import-form'),
+    importOrder: $('import-order'),
+    importStatus: $('import-status'),
+    templateDownload: $('template-download'),
+    orderList: $('order-list'),
+    manageEmpty: $('manage-empty'),
+    manageForm: $('manage-form'),
+    manageTitle: $('manage-order-title'),
+    manageCustomer: $('manage-order-customer'),
+    manageStatusSelect: $('manage-order-status'),
+    manageItems: $('manage-items'),
+    manageTableWrap: $('manage-table-wrap'),
+    manageNoItems: $('manage-no-items'),
+    manageStatus: $('manage-status'),
+    managePiFile: $('manage-pi-file'),
+    managePiButton: $('manage-pi-button'),
+    managePiStatus: $('manage-pi-status'),
+    progressForm: $('progress-form'),
+    progressOrder: $('progress-order'),
+    progressFactory: $('progress-factory'),
+    progressItems: $('progress-items'),
+    progressDate: $('progress-date'),
+    progressStatus: $('progress-status'),
+    shipmentForm: $('shipment-form'),
+    shipmentOrder: $('shipment-order'),
+    shipmentRecord: $('shipment-record'),
+    shipmentId: $('shipment-id'),
+    newShipment: $('new-shipment'),
+    shipmentStatus: $('shipment-status-message'),
+    storageRefresh: $('storage-refresh'),
+    retentionDays: $('retention-days'),
+    storageTotal: $('storage-total'),
+    storageTableWrap: $('storage-table-wrap'),
+    storageEmpty: $('storage-empty'),
+    storageMessage: $('storage-message')
+  };
+
+  const state = {
+    client: null,
+    isAdmin: false,
+    user: null,
+    authVersion: 0,
+    loading: false,
+    customers: [],
+    orders: [],
+    batches: [],
+    items: [],
+    shipments: [],
+    storageUsage: [],
+    selectedOrderId: null
+  };
+
+  const i18n = window.OrderI18n;
+  if (i18n && typeof i18n.register === 'function') i18n.register(STRINGS);
+
+  function t(key, vars) {
+    return i18n ? i18n.t(key, vars) : key;
+  }
+
+  function showStatus(element, type, message) {
+    if (!element) return;
+    element.className = 'order-alert' + (type === 'error' ? ' order-alert--error' : type === 'loading' ? ' order-alert--neutral' : '');
+    element.textContent = message || '';
+    element.hidden = !message;
+  }
+
+  function hideStatus(element) {
+    if (!element) return;
+    element.hidden = true;
+    element.textContent = '';
+  }
+
+  function errorWith(prefix, error) {
+    const detail = error && error.message ? ' ' + error.message : '';
+    return prefix + detail;
+  }
+
+  function setBusy(form, busy) {
+    if (!form) return;
+    form.setAttribute('aria-busy', String(busy));
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = busy;
+  }
+
+  function requireAdmin() {
+    if (state.isAdmin && state.client) return true;
+    showStatus(els.accessAlert, 'error', t('common.accessRevoked'));
+    return false;
+  }
+
+  function setView(view) {
+    els.configView.hidden = view !== 'config';
+    els.authView.hidden = view !== 'auth';
+    els.adminApp.hidden = view !== 'admin';
+    els.adminApp.inert = view !== 'admin';
+    els.headerSignout.hidden = view !== 'admin';
+  }
+
+  function trimmed(form, name) {
+    const value = new FormData(form).get(name);
+    return value == null ? '' : String(value).trim();
+  }
+
+  function nullable(value) {
+    const text = String(value == null ? '' : value).trim();
+    return text || null;
+  }
+
+  function numberOrNull(value) {
+    if (String(value == null ? '' : value).trim() === '') return null;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+
+  function makeNode(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text == null ? '' : String(text);
+    return element;
+  }
+
+  function replaceOptions(select, options, placeholder, selectedValue) {
+    const previous = selectedValue !== undefined ? selectedValue : select.value;
+    select.replaceChildren();
+    if (placeholder !== null) select.append(new Option(placeholder, ''));
+    options.forEach((entry) => select.append(new Option(entry.label, entry.value)));
+    if (previous && options.some((entry) => String(entry.value) === String(previous))) {
+      select.value = previous;
+    } else {
+      select.value = '';
+    }
+  }
+
+  function customerById(id) {
+    return state.customers.find((customer) => customer.id === id);
+  }
+
+  function customerLabel(id) {
+    const customer = customerById(id);
+    if (!customer) return t('common.unknownCustomer');
+    return customer.company_name + (customer.code ? ' · ' + customer.code : '');
+  }
+
+  function orderLabel(order) {
+    return order.order_number + ' · ' + customerLabel(order.customer_id);
+  }
+
+  function statusLabel(group, value) {
+    const key = group + '.' + value;
+    const label = t(key);
+    return label === key ? String(value || '') : label;
+  }
+
+  function setSelectValue(select, value, group) {
+    const current = value == null ? '' : String(value);
+    if (current && !Array.from(select.options).some((option) => option.value === current)) {
+      select.append(new Option(group ? statusLabel(group, current) : current, current));
+    }
+    select.value = current;
+  }
+
+  // 上传前把手机原图压到长边 1600px、JPEG 0.82，单个订单体积约降为原来的 1/8。
+  async function compressImage(file) {
+    if (!file || !file.type || !file.type.startsWith('image/') || file.type === 'image/gif') return file;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+      if (scale === 1 && file.size < 600 * 1024) {
+        bitmap.close?.();
+        return file;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close?.();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+    } catch (error) {
+      return file;
+    }
+  }
+
+  function safeFileName(name) {
+    const original = String(name || 'file');
+    const match = original.match(/\.[a-zA-Z0-9]{1,10}$/);
+    const extension = match ? match[0].toLowerCase() : '';
+    const withoutExtension = extension ? original.slice(0, -extension.length) : original;
+    let base = withoutExtension.normalize('NFKD')
+      .replace(/[^a-zA-Z0-9_-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^[-_]+|[-_]+$/g, '')
+      .slice(0, 100);
+    if (!base) base = 'file';
+    return base + extension;
+  }
+
+  function isPdf(file) {
+    return Boolean(file) && /\.pdf$/i.test(file.name) && (!file.type || file.type === 'application/pdf');
+  }
+
+  function isImage(file) {
+    return Boolean(file) && Boolean(file.type) && file.type.indexOf('image/') === 0;
+  }
+
+  function today() {
+    const date = new Date();
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 10);
+  }
+
+  function resetAdminData() {
+    state.customers = [];
+    state.orders = [];
+    state.batches = [];
+    state.items = [];
+    state.shipments = [];
+    state.storageUsage = [];
+    state.selectedOrderId = null;
+    els.orderList.replaceChildren();
+    els.manageItems.replaceChildren();
+    els.manageForm.hidden = true;
+    els.manageEmpty.hidden = false;
+    [els.orderCustomer, els.importOrder, els.progressOrder, els.shipmentOrder, els.progressFactory, els.progressItems, els.shipmentRecord].forEach((select) => select.replaceChildren());
+    els.sessionEmail.textContent = '';
+  }
+
+  async function loadDashboard() {
+    if (!state.isAdmin || !state.client) return false;
+    const version = state.authVersion;
+    state.loading = true;
+    els.adminApp.inert = true;
+    showStatus(els.dashboardStatus, 'loading', t('data.loading'));
+
+    try {
+      const [customers, orders, batches, items, shipments, usage] = await Promise.all([
+        state.client.from('customers').select('*').order('company_name'),
+        state.client.from('orders').select('*').order('order_number'),
+        state.client.from('factory_batches').select('*').order('factory_code'),
+        state.client.from('order_items').select('*').order('model'),
+        state.client.from('shipments').select('*').order('last_updated', { ascending: false }),
+        state.client.from('order_storage_usage').select('*').order('order_number')
+      ]);
+      const failure = [customers, orders, batches, items, shipments, usage].find((result) => result.error);
+      if (failure) throw failure.error;
+      if (version !== state.authVersion || !state.isAdmin) return false;
+
+      state.customers = customers.data || [];
+      state.orders = orders.data || [];
+      state.batches = batches.data || [];
+      state.items = items.data || [];
+      state.shipments = shipments.data || [];
+      state.storageUsage = usage.data || [];
+      if (state.selectedOrderId && !state.orders.some((order) => order.id === state.selectedOrderId)) {
+        state.selectedOrderId = null;
+      }
+      renderAll();
+      hideStatus(els.dashboardStatus);
+      return true;
+    } catch (error) {
+      if (version === state.authVersion && state.isAdmin) {
+        showStatus(els.dashboardStatus, 'error', errorWith(t('data.failed'), error));
+      }
+      return false;
+    } finally {
+      if (version === state.authVersion) {
+        state.loading = false;
+        els.adminApp.inert = !state.isAdmin;
+      }
+    }
+  }
+
+  async function refreshAccess() {
+    if (!state.client) return;
+    const version = ++state.authVersion;
+    state.isAdmin = false;
+    state.user = null;
+    state.loading = false;
+    resetAdminData();
+    setView('auth');
+    els.authForm.hidden = false;
+    els.authSignout.hidden = true;
+    hideStatus(els.accessAlert);
+    showStatus(els.authStatus, 'loading', t('auth.checking'));
+    setBusy(els.authForm, true);
+
+    try {
+      const sessionResult = await state.client.auth.getSession();
+      if (version !== state.authVersion) return;
+      if (sessionResult.error) throw sessionResult.error;
+      const session = sessionResult.data.session;
+      if (!session) {
+        hideStatus(els.authStatus);
+        setBusy(els.authForm, false);
+        return;
+      }
+
+      els.authForm.hidden = true;
+      els.authSignout.hidden = false;
+      const userResult = await state.client.auth.getUser();
+      if (version !== state.authVersion) return;
+      if (userResult.error || !userResult.data.user) throw userResult.error || new Error('No authenticated user');
+      const user = userResult.data.user;
+      state.user = user;
+
+      const profileResult = await state.client.from('profiles').select('role').eq('user_id', user.id).maybeSingle();
+      if (version !== state.authVersion) return;
+      if (profileResult.error || !profileResult.data || profileResult.data.role !== 'admin') {
+        showStatus(els.accessAlert, 'error', profileResult.error
+          ? errorWith(t('auth.verifyFailed'), profileResult.error)
+          : t('auth.noPermission'));
+        hideStatus(els.authStatus);
+        state.isAdmin = false;
+        setView('auth');
+        els.authForm.hidden = true;
+        els.authSignout.hidden = false;
+        return;
+      }
+
+      state.isAdmin = true;
+      els.sessionEmail.textContent = user.email || user.id;
+      hideStatus(els.authStatus);
+      hideStatus(els.accessAlert);
+      els.authSignout.hidden = true;
+      setView('admin');
+      renderAll();
+      await loadDashboard();
+    } catch (error) {
+      if (version !== state.authVersion) return;
+      state.isAdmin = false;
+      setView('auth');
+      showStatus(els.authStatus, 'error', errorWith(t('auth.sessionFailed'), error));
+      els.authSignout.hidden = !state.user;
+    } finally {
+      if (version === state.authVersion) setBusy(els.authForm, false);
+    }
+  }
+
+  async function signOut() {
+    if (!state.client) return;
+    const source = state.isAdmin ? els.dashboardStatus : els.authStatus;
+    els.headerSignout.disabled = true;
+    els.authSignout.disabled = true;
+    const result = await state.client.auth.signOut();
+    els.headerSignout.disabled = false;
+    els.authSignout.disabled = false;
+    if (result.error) {
+      showStatus(source, 'error', errorWith(t('auth.signoutFailed'), result.error));
+      return;
+    }
+    ++state.authVersion;
+    state.isAdmin = false;
+    state.user = null;
+    resetAdminData();
+    setView('auth');
+    els.authForm.hidden = false;
+    els.authSignout.hidden = true;
+    hideStatus(els.accessAlert);
+    hideStatus(els.authStatus);
+    els.authForm.reset();
+  }
+
+  function renderOrderChoices() {
+    replaceOptions(els.orderCustomer, state.customers.map((customer) => ({
+      value: customer.id,
+      label: customerLabel(customer.id)
+    })), t('common.selectCustomer'));
+
+    const orderOptions = state.orders.map((order) => ({ value: order.id, label: orderLabel(order) }));
+    [els.importOrder, els.progressOrder, els.shipmentOrder].forEach((select) => {
+      replaceOptions(select, orderOptions, t('common.selectOrder'));
+    });
+    renderProgressFilters(true);
+    renderShipmentRecords();
+  }
+
+  function renderOrderList() {
+    els.orderList.replaceChildren();
+    if (!state.orders.length) {
+      els.orderList.append(makeNode('p', 'order-empty', t('common.noOrders')));
+      return;
+    }
+    state.orders.forEach((order) => {
+      const button = makeNode('button', 'admin-order-button' + (order.id === state.selectedOrderId ? ' is-active' : ''));
+      button.type = 'button';
+      button.dataset.orderId = order.id;
+      button.setAttribute('aria-pressed', String(order.id === state.selectedOrderId));
+      button.append(makeNode('span', 'admin-order-button__number admin-ltr', order.order_number));
+      button.append(makeNode('span', 'admin-order-button__customer', customerLabel(order.customer_id)));
+      button.append(makeNode('span', 'order-badge order-badge--gold', statusLabel('orderStatus', order.status)));
+      els.orderList.append(button);
+    });
+  }
+
+  function populateItemStatus(select, current) {
+    select.replaceChildren();
+    ITEM_STATUSES.forEach((status) => select.append(new Option(statusLabel('itemStatus', status), status)));
+    setSelectValue(select, current, 'itemStatus');
+  }
+
+  function renderManageOrder() {
+    const order = state.orders.find((entry) => entry.id === state.selectedOrderId);
+    els.manageForm.hidden = !order;
+    els.manageEmpty.hidden = Boolean(order);
+    els.manageItems.replaceChildren();
+    if (!order) return;
+
+    els.manageTitle.textContent = order.order_number;
+    els.manageCustomer.textContent = customerLabel(order.customer_id);
+    setSelectValue(els.manageStatusSelect, order.status, 'orderStatus');
+    const items = state.items.filter((item) => item.order_id === order.id).sort((a, b) => {
+      const factoryA = (state.batches.find((batch) => batch.id === a.factory_batch_id) || {}).factory_code || '';
+      const factoryB = (state.batches.find((batch) => batch.id === b.factory_batch_id) || {}).factory_code || '';
+      return factoryA.localeCompare(factoryB) || String(a.model).localeCompare(String(b.model));
+    });
+
+    items.forEach((item) => {
+      const row = document.createElement('tr');
+      row.dataset.itemId = item.id;
+      row.dataset.quantity = String(item.quantity);
+      row.dataset.model = item.model;
+      const batch = state.batches.find((entry) => entry.id === item.factory_batch_id);
+      row.append(makeNode('td', 'admin-model-name admin-ltr', item.model));
+      row.append(makeNode('td', 'admin-ltr', batch ? batch.factory_code : ''));
+      const quantityCell = makeNode('td', 'admin-model-qty', String(item.quantity) + (item.unit ? ' ' + item.unit : ''));
+      row.append(quantityCell);
+
+      const completedCell = document.createElement('td');
+      const input = document.createElement('input');
+      input.className = 'order-input admin-completed-input';
+      input.type = 'number';
+      input.min = '0';
+      input.max = String(item.quantity);
+      input.step = '1';
+      input.required = true;
+      input.value = item.completed_quantity == null ? '0' : String(item.completed_quantity);
+      input.dataset.itemId = item.id;
+      input.setAttribute('aria-label', item.model + ' completed quantity');
+      completedCell.append(input);
+      row.append(completedCell);
+
+      const statusCell = document.createElement('td');
+      const select = document.createElement('select');
+      select.className = 'order-select admin-item-status';
+      select.dataset.itemId = item.id;
+      select.setAttribute('aria-label', item.model + ' status');
+      populateItemStatus(select, item.status || 'pending');
+      statusCell.append(select);
+      row.append(statusCell);
+      els.manageItems.append(row);
+    });
+
+    els.manageTableWrap.hidden = items.length === 0;
+    els.manageNoItems.hidden = items.length !== 0;
+    els.managePiFile.value = '';
+    hideStatus(els.manageStatus);
+    hideStatus(els.managePiStatus);
+  }
+
+  function renderProgressFilters(preserve) {
+    const orderId = els.progressOrder.value;
+    const factoryId = preserve ? els.progressFactory.value : '';
+    const selectedItems = preserve ? Array.from(els.progressItems.selectedOptions).map((option) => option.value) : [];
+    const batches = state.batches.filter((batch) => batch.order_id === orderId);
+    replaceOptions(els.progressFactory, batches.map((batch) => ({
+      value: batch.id,
+      label: batch.factory_code
+    })), t('common.noFactory'), factoryId);
+
+    const selectedFactory = els.progressFactory.value;
+    const items = state.items.filter((item) => item.order_id === orderId && (!selectedFactory || item.factory_batch_id === selectedFactory));
+    els.progressItems.replaceChildren();
+    if (!items.length) {
+      const empty = new Option(t('common.noModels'), '');
+      empty.disabled = true;
+      els.progressItems.append(empty);
+      return;
+    }
+    items.forEach((item) => {
+      const batch = state.batches.find((entry) => entry.id === item.factory_batch_id);
+      const option = new Option(item.model + (batch ? ' · ' + batch.factory_code : ''), item.id);
+      option.selected = selectedItems.indexOf(item.id) !== -1;
+      els.progressItems.append(option);
+    });
+  }
+
+  function renderShipmentRecords(selectedValue) {
+    const orderId = els.shipmentOrder.value;
+    const previous = selectedValue !== undefined ? selectedValue : els.shipmentRecord.value;
+    const records = state.shipments.filter((shipment) => shipment.order_id === orderId).map((shipment) => {
+      const label = shipment.vessel_name || shipment.container_no || shipment.bl_no || (t('shipment.fallback') + ' ' + String(shipment.id).slice(0, 8));
+      return { value: shipment.id, label: label };
+    });
+    replaceOptions(els.shipmentRecord, records, t('shipment.new'), previous);
+  }
+
+  function renderAll() {
+    renderOrderChoices();
+    renderOrderList();
+    renderManageOrder();
+    renderStorage();
+  }
+
+  function formatBytes(bytes) {
+    const value = Number(bytes) || 0;
+    if (value < 1024) return value + ' B';
+    if (value < 1024 * 1024) return (value / 1024).toFixed(0) + ' KB';
+    if (value < 1024 * 1024 * 1024) return (value / (1024 * 1024)).toFixed(1) + ' MB';
+    return (value / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+  }
+
+  function renderStorage() {
+    const usage = state.storageUsage || [];
+    const totalBytes = usage.reduce((sum, row) => sum + Number(row.total_bytes || 0), 0);
+    const totalFiles = usage.reduce((sum, row) => sum + Number(row.file_count || 0), 0);
+    els.storageTotal.textContent = formatBytes(totalBytes) + ' · ' + totalFiles + ' ' + t('storage.files');
+
+    els.storageTableWrap.replaceChildren();
+    els.storageEmpty.hidden = usage.length !== 0;
+    els.storageTableWrap.hidden = usage.length === 0;
+    if (!usage.length) return;
+
+    const table = makeNode('table', 'order-table');
+    const thead = makeNode('thead');
+    const head = makeNode('tr');
+    ['storage.order', 'storage.status', 'storage.completed', 'storage.files', 'storage.size', 'storage.actions'].forEach((key) => {
+      head.append(makeNode('th', '', t(key)));
+    });
+    thead.append(head);
+    table.append(thead);
+
+    const days = Number(els.retentionDays.value);
+    const threshold = Number.isFinite(days) && days >= 0 ? days : 90;
+    const today = new Date();
+    const body = makeNode('tbody');
+    usage.forEach((row) => {
+      const hasFiles = Number(row.file_count || 0) > 0;
+      const completed = row.completed_on ? new Date(row.completed_on + 'T00:00:00') : null;
+      const ageDays = completed ? Math.floor((today - completed) / 86400000) : null;
+      const due = completed && ageDays >= threshold;
+
+      const tr = makeNode('tr');
+      const orderCell = makeNode('td', '', row.order_number || '—');
+      if (due) orderCell.append(makeNode('span', 'order-badge order-badge--gold', t('storage.due')));
+      tr.append(orderCell);
+
+      const statusKey = 'status_' + row.status;
+      const statusText = t(statusKey);
+      tr.append(makeNode('td', '', statusText === statusKey ? (row.status || '—') : statusText));
+      tr.append(makeNode('td', '', completed ? row.completed_on + ' · ' + ageDays + t('storage.days') : '—'));
+      tr.append(makeNode('td', '', String(Number(row.file_count || 0))));
+      tr.append(makeNode('td', '', formatBytes(row.total_bytes)));
+
+      const actions = makeNode('td');
+      const wrap = makeNode('div', 'order-actions');
+      if (hasFiles) {
+        const clear = makeNode('button', 'order-button order-button--secondary order-button--small', t('storage.clear'));
+        clear.type = 'button';
+        clear.dataset.storageAction = 'purge';
+        clear.dataset.orderId = row.order_id;
+        wrap.append(clear);
+      }
+      const remove = makeNode('button', 'order-button order-button--danger order-button--small', t('storage.delete'));
+      remove.type = 'button';
+      remove.dataset.storageAction = 'delete';
+      remove.dataset.orderId = row.order_id;
+      wrap.append(remove);
+      actions.append(wrap);
+      tr.append(actions);
+      body.append(tr);
+    });
+    table.append(body);
+    els.storageTableWrap.append(table);
+  }
+
+  async function handleStorageAction(event) {
+    const button = event.target.closest('button[data-storage-action]');
+    if (!button || !requireAdmin()) return;
+    const orderId = button.dataset.orderId;
+    const action = button.dataset.storageAction;
+    if (!orderId) return;
+
+    button.disabled = true;
+    try {
+      const files = await state.client
+        .from('order_files')
+        .select('storage_path')
+        .eq('order_id', orderId);
+      if (files.error) throw files.error;
+      const paths = (files.data || []).map((file) => file.storage_path).filter(Boolean);
+
+      if (action === 'delete') {
+        if (!window.confirm(t('storage.confirmDelete'))) return;
+        if (paths.length) {
+          const removed = await state.client.storage.from(BUCKET).remove(paths);
+          if (removed.error) throw removed.error;
+        }
+        const deleted = await state.client.from('orders').delete().eq('id', orderId);
+        if (deleted.error) throw deleted.error;
+        if (state.selectedOrderId === orderId) state.selectedOrderId = null;
+        await loadDashboard();
+        showStatus(els.storageMessage, 'success', t('storage.deleteDone'));
+        return;
+      }
+
+      if (!window.confirm(t('storage.confirmClear'))) return;
+      if (paths.length) {
+        const removed = await state.client.storage.from(BUCKET).remove(paths);
+        if (removed.error) throw removed.error;
+      }
+      const cleared = await state.client.from('order_files').delete().eq('order_id', orderId);
+      if (cleared.error) throw cleared.error;
+      const stamped = await state.client.from('orders')
+        .update({ files_purged_at: new Date().toISOString() })
+        .eq('id', orderId);
+      if (stamped.error) throw stamped.error;
+      await loadDashboard();
+      showStatus(els.storageMessage, 'success', t('storage.clearDone'));
+    } catch (error) {
+      showStatus(els.storageMessage, 'error', errorWith(t('storage.failed'), error));
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function resetShipmentFields(orderId) {
+    const selectedOrder = orderId !== undefined ? orderId : els.shipmentOrder.value;
+    els.shipmentForm.reset();
+    els.shipmentId.value = '';
+    els.shipmentOrder.disabled = false;
+    els.shipmentOrder.value = selectedOrder || '';
+    els.shipmentRecord.value = '';
+    els.shipmentForm.elements.namedItem('status').value = 'booked';
+  }
+
+  function fillShipmentForm(shipmentId) {
+    if (!shipmentId) {
+      resetShipmentFields();
+      return;
+    }
+    const shipment = state.shipments.find((entry) => entry.id === shipmentId);
+    if (!shipment) {
+      resetShipmentFields();
+      return;
+    }
+    resetShipmentFields(shipment.order_id);
+    els.shipmentId.value = shipment.id;
+    els.shipmentRecord.value = shipment.id;
+    ['vessel_name', 'voyage', 'container_no', 'bl_no', 'etd', 'eta', 'current_location', 'carrier_tracking_url', 'status'].forEach((name) => {
+      const field = els.shipmentForm.elements.namedItem(name);
+      if (field) field.value = shipment[name] == null ? '' : String(shipment[name]);
+    });
+    els.shipmentOrder.disabled = true;
+  }
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    if (!state.client) return;
+    hideStatus(els.accessAlert);
+    const email = trimmed(els.authForm, 'email').toLowerCase();
+    setBusy(els.authForm, true);
+    showStatus(els.authStatus, 'loading', t('auth.sending'));
+    const result = await state.client.auth.signInWithOtp({
+      email: email,
+      options: { emailRedirectTo: window.location.origin + window.location.pathname }
+    });
+    setBusy(els.authForm, false);
+    if (result.error) {
+      showStatus(els.authStatus, 'error', errorWith(t('auth.sendFailed'), result.error));
+      return;
+    }
+    showStatus(els.authStatus, 'success', t('auth.sent'));
+    els.authForm.reset();
+  }
+
+  async function handleCustomer(event) {
+    event.preventDefault();
+    if (!requireAdmin()) return;
+    const payload = {
+      company_name: trimmed(els.customerForm, 'company_name'),
+      code: trimmed(els.customerForm, 'code'),
+      contact_email: trimmed(els.customerForm, 'contact_email').toLowerCase(),
+      country: trimmed(els.customerForm, 'country'),
+      active: true
+    };
+    setBusy(els.customerForm, true);
+    showStatus(els.customerStatus, 'loading', t('customer.saving'));
+    const result = await state.client.from('customers').insert(payload);
+    if (result.error) {
+      showStatus(els.customerStatus, 'error', errorWith(t('customer.failed'), result.error));
+      setBusy(els.customerForm, false);
+      return;
+    }
+    els.customerForm.reset();
+    await loadDashboard();
+    showStatus(els.customerStatus, 'success', t('customer.success'));
+    setBusy(els.customerForm, false);
+  }
+
+  async function handleOrder(event) {
+    event.preventDefault();
+    if (!requireAdmin()) return;
+    const file = $('pi-file').files[0];
+    if (!isPdf(file)) {
+      showStatus(els.orderStatusMessage, 'error', t('order.pdfOnly'));
+      return;
+    }
+
+    const payload = {
+      customer_id: trimmed(els.orderForm, 'customer_id'),
+      order_number: trimmed(els.orderForm, 'order_number'),
+      client_order_number: nullable(trimmed(els.orderForm, 'client_order_number')),
+      pi_number: nullable(trimmed(els.orderForm, 'pi_number')),
+      status: trimmed(els.orderForm, 'status') || 'production',
+      confirmed_on: nullable(trimmed(els.orderForm, 'confirmed_on')),
+      currency: nullable(trimmed(els.orderForm, 'currency')) || 'CNY',
+      incoterm: nullable(trimmed(els.orderForm, 'incoterm')),
+      total_amount: numberOrNull(trimmed(els.orderForm, 'total_amount')),
+      planned_inspection_on: nullable(trimmed(els.orderForm, 'planned_inspection_on')),
+      planned_loading_on: nullable(trimmed(els.orderForm, 'planned_loading_on')),
+      notes_en: nullable(trimmed(els.orderForm, 'notes_en')),
+      notes_ar: nullable(trimmed(els.orderForm, 'notes_ar'))
+    };
+
+    setBusy(els.orderForm, true);
+    showStatus(els.orderStatusMessage, 'loading', t('order.creating'));
+    let order;
+    try {
+      const pathToken = crypto.randomUUID();
+      const filename = safeFileName(file.name);
+      const inserted = await state.client.from('orders').insert(payload).select('id').single();
+      if (inserted.error) throw inserted.error;
+      order = inserted.data;
+      showStatus(els.orderStatusMessage, 'loading', t('order.uploading'));
+      const storagePath = order.id + '/pi/' + pathToken + '-' + filename;
+      const uploaded = await state.client.storage.from(BUCKET).upload(storagePath, file, {
+        cacheControl: '3600',
+        contentType: 'application/pdf',
+        upsert: false
+      });
+      if (uploaded.error) throw uploaded.error;
+      const fileRecord = await state.client.from('order_files').insert({
+        order_id: order.id,
+        progress_update_id: null,
+        kind: 'pi',
+        storage_path: storagePath,
+        original_name: file.name,
+        mime_type: file.type || 'application/pdf',
+        size_bytes: file.size
+      });
+      if (fileRecord.error) throw fileRecord.error;
+    } catch (error) {
+      showStatus(els.orderStatusMessage, 'error', errorWith(order ? t('order.piFailed') : t('order.failed'), error));
+      if (order) {
+        els.orderForm.reset();
+        await loadDashboard();
+      }
+      setBusy(els.orderForm, false);
+      return;
+    }
+
+    els.orderForm.reset();
+    await loadDashboard();
+    showStatus(els.orderStatusMessage, 'success', t('order.success'));
+    setBusy(els.orderForm, false);
+  }
+
+  function downloadTemplate() {
+    const header = 'factory_code,model,description_en,description_ar,quantity,completed_quantity,unit,status';
+    const blob = new Blob(['\ufeff' + header + '\r\n'], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'aofandisi-order-items-template.csv';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  async function readImportRows(file) {
+    if (!/\.(xlsx|xls|csv)$/i.test(file.name)) throw new Error(t('import.fileType'));
+    if (!window.XLSX) throw new Error(t('import.libraryMissing'));
+    const workbook = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    if (!workbook.SheetNames.length) throw new Error(t('import.noSheet'));
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const rows = window.XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
+    const normalized = rows.map((row, index) => {
+      const clean = { __row: index + 2 };
+      Object.keys(row).forEach((key) => {
+        clean[String(key).trim().toLowerCase()] = String(row[key] == null ? '' : row[key]).trim();
+      });
+      return clean;
+    }).filter((row) => Object.keys(row).some((key) => key !== '__row' && row[key] !== ''));
+    if (!normalized.length) throw new Error(t('import.empty'));
+
+    return normalized.map((row) => {
+      if (!row.factory_code) throw new Error(t('import.factoryRequired', { row: row.__row }));
+      if (!row.model) throw new Error(t('import.modelRequired', { row: row.__row }));
+      const quantity = Number(row.quantity);
+      if (row.quantity === '' || !Number.isInteger(quantity) || quantity <= 0) {
+        throw new Error(t('import.quantityInvalid', { row: row.__row }));
+      }
+      const completed = row.completed_quantity === '' ? 0 : Number(row.completed_quantity);
+      if (!Number.isInteger(completed) || completed < 0 || completed > quantity) {
+        throw new Error(t('import.completedInvalid', { row: row.__row }));
+      }
+      return {
+        factory_code: row.factory_code,
+        model: row.model,
+        description_en: nullable(row.description_en),
+        description_ar: nullable(row.description_ar),
+        quantity: quantity,
+        completed_quantity: completed,
+        unit: row.unit || 'pcs',
+        status: row.status || 'pending'
+      };
+    });
+  }
+
+  async function handleManagePi() {
+    if (!requireAdmin()) return;
+    const orderId = state.selectedOrderId;
+    const file = els.managePiFile.files[0];
+    if (!orderId) return;
+    if (!isPdf(file)) {
+      showStatus(els.managePiStatus, 'error', t('order.pdfOnly'));
+      return;
+    }
+
+    els.managePiButton.disabled = true;
+    showStatus(els.managePiStatus, 'loading', t('managePi.uploading'));
+    try {
+      const storagePath = orderId + '/pi/' + crypto.randomUUID() + '-' + safeFileName(file.name);
+      const uploaded = await state.client.storage.from(BUCKET).upload(storagePath, file, {
+        cacheControl: '3600',
+        contentType: 'application/pdf',
+        upsert: false
+      });
+      if (uploaded.error) throw uploaded.error;
+      const fileRecord = await state.client.from('order_files').insert({
+        order_id: orderId,
+        progress_update_id: null,
+        kind: 'pi',
+        storage_path: storagePath,
+        original_name: file.name,
+        mime_type: 'application/pdf',
+        size_bytes: file.size
+      });
+      if (fileRecord.error) throw fileRecord.error;
+      els.managePiFile.value = '';
+      showStatus(els.managePiStatus, 'success', t('managePi.success'));
+    } catch (error) {
+      showStatus(els.managePiStatus, 'error', errorWith(t('managePi.failed'), error));
+    } finally {
+      els.managePiButton.disabled = false;
+    }
+  }
+
+  async function handleImport(event) {
+    event.preventDefault();
+    if (!requireAdmin()) return;
+    const orderId = els.importOrder.value;
+    const file = $('import-file').files[0];
+    if (!file) return;
+    setBusy(els.importForm, true);
+    showStatus(els.importStatus, 'loading', t('import.reading'));
+
+    try {
+      const rows = await readImportRows(file);
+      showStatus(els.importStatus, 'loading', t('import.writing'));
+      const factoryCodes = Array.from(new Set(rows.map((row) => row.factory_code)));
+      const batchMap = new Map();
+      state.batches.filter((batch) => batch.order_id === orderId).forEach((batch) => {
+        batchMap.set(batch.factory_code, batch.id);
+      });
+      const missing = factoryCodes.filter((code) => !batchMap.has(code)).map((factory_code) => ({
+        order_id: orderId,
+        factory_code: factory_code
+      }));
+      if (missing.length) {
+        const inserted = await state.client.from('factory_batches').insert(missing).select('id,factory_code');
+        if (inserted.error) throw inserted.error;
+        (inserted.data || []).forEach((batch) => batchMap.set(batch.factory_code, batch.id));
+      }
+      const items = rows.map((row) => ({
+        order_id: orderId,
+        factory_batch_id: batchMap.get(row.factory_code),
+        model: row.model,
+        description_en: row.description_en,
+        description_ar: row.description_ar,
+        quantity: row.quantity,
+        completed_quantity: row.completed_quantity,
+        unit: row.unit,
+        status: row.status
+      }));
+      const insertedItems = await state.client.from('order_items').insert(items);
+      if (insertedItems.error) throw insertedItems.error;
+      $('import-file').value = '';
+      await loadDashboard();
+      showStatus(els.importStatus, 'success', t('import.success', { count: rows.length, batches: factoryCodes.length }));
+    } catch (error) {
+      showStatus(els.importStatus, 'error', errorWith(t('import.failed'), error));
+    } finally {
+      setBusy(els.importForm, false);
+    }
+  }
+
+  async function handleManage(event) {
+    event.preventDefault();
+    if (!requireAdmin()) return;
+    const orderId = state.selectedOrderId;
+    if (!orderId) return;
+    const rows = Array.from(els.manageItems.querySelectorAll('tr[data-item-id]'));
+    const itemUpdates = [];
+    for (const row of rows) {
+      const input = row.querySelector('.admin-completed-input');
+      const select = row.querySelector('.admin-item-status');
+      const completed = Number(input.value);
+      const quantity = Number(row.dataset.quantity);
+      if (!Number.isInteger(completed) || completed < 0 || completed > quantity) {
+        showStatus(els.manageStatus, 'error', t('manage.completedInvalid', {
+          model: row.dataset.model,
+          quantity: row.dataset.quantity
+        }));
+        input.focus();
+        return;
+      }
+      itemUpdates.push({ id: row.dataset.itemId, completed_quantity: completed, status: select.value });
+    }
+
+    setBusy(els.manageForm, true);
+    showStatus(els.manageStatus, 'loading', t('manage.saving'));
+    try {
+      const orderUpdate = await state.client.from('orders').update({ status: els.manageStatusSelect.value }).eq('id', orderId);
+      if (orderUpdate.error) throw orderUpdate.error;
+      for (const item of itemUpdates) {
+        const updated = await state.client.from('order_items').update({
+          completed_quantity: item.completed_quantity,
+          status: item.status
+        }).eq('id', item.id).eq('order_id', orderId);
+        if (updated.error) throw updated.error;
+      }
+      await loadDashboard();
+      showStatus(els.manageStatus, 'success', t('manage.success'));
+    } catch (error) {
+      showStatus(els.manageStatus, 'error', errorWith(t('manage.failed'), error));
+    } finally {
+      setBusy(els.manageForm, false);
+    }
+  }
+
+  async function handleProgress(event) {
+    event.preventDefault();
+    if (!requireAdmin()) return;
+    const photos = Array.from($('progress-photos').files || []);
+    if (!photos.every(isImage)) {
+      showStatus(els.progressStatus, 'error', t('progress.imagesOnly'));
+      return;
+    }
+    const titleEn = trimmed(els.progressForm, 'title_en');
+    const titleAr = trimmed(els.progressForm, 'title_ar');
+    if (!titleEn || !titleAr) {
+      showStatus(els.progressStatus, 'error', t('progress.titlesRequired'));
+      return;
+    }
+    const orderId = els.progressOrder.value;
+    const stage = trimmed(els.progressForm, 'stage');
+    const itemIds = Array.from(els.progressItems.selectedOptions).map((option) => option.value).filter(Boolean);
+    const payload = {
+      order_id: orderId,
+      factory_batch_id: els.progressFactory.value || null,
+      stage: stage,
+      title_en: titleEn,
+      title_ar: titleAr,
+      note_en: nullable(trimmed(els.progressForm, 'note_en')),
+      note_ar: nullable(trimmed(els.progressForm, 'note_ar')),
+      occurred_on: trimmed(els.progressForm, 'occurred_on'),
+      published_at: new Date().toISOString()
+    };
+
+    setBusy(els.progressForm, true);
+    showStatus(els.progressStatus, 'loading', t('progress.publishing'));
+    let progress = null;
+    try {
+      const inserted = await state.client.from('progress_updates').insert(payload).select('id').single();
+      if (inserted.error) throw inserted.error;
+      progress = inserted.data;
+      if (itemIds.length) {
+        const links = await state.client.from('progress_update_items').insert(itemIds.map((itemId) => ({
+          progress_update_id: progress.id,
+          order_item_id: itemId
+        })));
+        if (links.error) throw links.error;
+      }
+      for (let index = 0; index < photos.length; index += 1) {
+        const original = photos[index];
+        showStatus(els.progressStatus, 'loading', t('progress.uploading', { current: index + 1, total: photos.length }));
+        const file = await compressImage(original);
+        const storagePath = orderId + '/' + progress.id + '/' + crypto.randomUUID() + '-' + safeFileName(file.name);
+        const uploaded = await state.client.storage.from(BUCKET).upload(storagePath, file, {
+          cacheControl: '3600',
+          contentType: file.type,
+          upsert: false
+        });
+        if (uploaded.error) throw uploaded.error;
+        const fileRecord = await state.client.from('order_files').insert({
+          order_id: orderId,
+          progress_update_id: progress.id,
+          kind: STAGE_FILE_KIND[stage] || 'other',
+          storage_path: storagePath,
+          original_name: original.name,
+          mime_type: file.type,
+          size_bytes: file.size
+        });
+        if (fileRecord.error) throw fileRecord.error;
+      }
+    } catch (error) {
+      showStatus(els.progressStatus, 'error', errorWith(progress ? t('progress.partial') : t('progress.failed'), error));
+      setBusy(els.progressForm, false);
+      return;
+    }
+
+    els.progressForm.reset();
+    els.progressDate.value = today();
+    renderProgressFilters(false);
+    showStatus(els.progressStatus, 'success', t('progress.success'));
+    setBusy(els.progressForm, false);
+  }
+
+  async function handleShipment(event) {
+    event.preventDefault();
+    if (!requireAdmin()) return;
+    const shipmentId = els.shipmentId.value;
+    const payload = {
+      order_id: els.shipmentOrder.value,
+      vessel_name: nullable(trimmed(els.shipmentForm, 'vessel_name')),
+      voyage: nullable(trimmed(els.shipmentForm, 'voyage')),
+      container_no: nullable(trimmed(els.shipmentForm, 'container_no')),
+      bl_no: nullable(trimmed(els.shipmentForm, 'bl_no')),
+      etd: nullable(trimmed(els.shipmentForm, 'etd')),
+      eta: nullable(trimmed(els.shipmentForm, 'eta')),
+      current_location: nullable(trimmed(els.shipmentForm, 'current_location')),
+      carrier_tracking_url: nullable(trimmed(els.shipmentForm, 'carrier_tracking_url')),
+      status: trimmed(els.shipmentForm, 'status'),
+      last_updated: new Date().toISOString()
+    };
+
+    setBusy(els.shipmentForm, true);
+    showStatus(els.shipmentStatus, 'loading', t('shipment.saving'));
+    let query = state.client.from('shipments');
+    query = shipmentId ? query.update(payload).eq('id', shipmentId) : query.insert(payload);
+    const result = await query.select().single();
+    if (result.error) {
+      showStatus(els.shipmentStatus, 'error', errorWith(t('shipment.failed'), result.error));
+      setBusy(els.shipmentForm, false);
+      return;
+    }
+
+    const saved = result.data;
+    await loadDashboard();
+    els.shipmentOrder.disabled = false;
+    els.shipmentOrder.value = saved.order_id;
+    renderShipmentRecords(saved.id);
+    fillShipmentForm(saved.id);
+    showStatus(els.shipmentStatus, 'success', t('shipment.success'));
+    setBusy(els.shipmentForm, false);
+  }
+
+  function bindEvents() {
+    els.authForm.addEventListener('submit', handleLogin);
+    els.headerSignout.addEventListener('click', signOut);
+    els.authSignout.addEventListener('click', signOut);
+    els.customerForm.addEventListener('submit', handleCustomer);
+    els.orderForm.addEventListener('submit', handleOrder);
+    els.importForm.addEventListener('submit', handleImport);
+    els.templateDownload.addEventListener('click', downloadTemplate);
+    els.manageForm.addEventListener('submit', handleManage);
+    els.managePiButton.addEventListener('click', handleManagePi);
+    els.progressForm.addEventListener('submit', handleProgress);
+    els.shipmentForm.addEventListener('submit', handleShipment);
+
+    els.orderList.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-order-id]');
+      if (!button || !requireAdmin()) return;
+      state.selectedOrderId = button.dataset.orderId;
+      renderOrderList();
+      renderManageOrder();
+    });
+
+    els.progressOrder.addEventListener('change', () => renderProgressFilters(false));
+    els.progressFactory.addEventListener('change', () => renderProgressFilters(true));
+    els.shipmentOrder.addEventListener('change', () => {
+      resetShipmentFields(els.shipmentOrder.value);
+      renderShipmentRecords('');
+    });
+    els.shipmentRecord.addEventListener('change', () => fillShipmentForm(els.shipmentRecord.value));
+    els.newShipment.addEventListener('click', () => resetShipmentFields());
+    els.storageRefresh.addEventListener('click', () => loadDashboard());
+    els.retentionDays.addEventListener('change', renderStorage);
+    els.storageTableWrap.addEventListener('click', handleStorageAction);
+  }
+
+  function handleLanguageChange() {
+    if (i18n) i18n.apply(document);
+    document.title = t('page.title') + ' — AOFANDISI';
+    if (!state.isAdmin) return;
+    renderOrderChoices();
+    renderOrderList();
+    els.manageItems.querySelectorAll('.admin-item-status').forEach((select) => {
+      const value = select.value;
+      populateItemStatus(select, value);
+    });
+  }
+
+  function init() {
+    bindEvents();
+    els.progressDate.value = today();
+    if (i18n) {
+      i18n.apply(document);
+      i18n.onChange(handleLanguageChange);
+    }
+    document.title = t('page.title') + ' — AOFANDISI';
+
+    const config = window.AOFANDISI_ORDER_CONFIG || { supabaseUrl: '', supabaseAnonKey: '' };
+    if (!config.supabaseUrl || !config.supabaseAnonKey) {
+      setView('config');
+      return;
+    }
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+      setView('config');
+      showStatus(els.configStatus, 'error', t('config.libraryMissing'));
+      return;
+    }
+
+    try {
+      state.client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+    } catch (error) {
+      setView('config');
+      showStatus(els.configStatus, 'error', errorWith(t('config.invalid'), error));
+      return;
+    }
+
+    state.client.auth.onAuthStateChange((event) => {
+      if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT', 'TOKEN_REFRESHED', 'USER_UPDATED'].indexOf(event) === -1) return;
+      setTimeout(() => {
+        if (event === 'SIGNED_OUT') {
+          ++state.authVersion;
+          state.isAdmin = false;
+          state.user = null;
+          resetAdminData();
+          setView('auth');
+          els.authForm.hidden = false;
+          els.authSignout.hidden = true;
+          hideStatus(els.authStatus);
+          hideStatus(els.accessAlert);
+        } else {
+          refreshAccess();
+        }
+      }, 0);
+    });
+    refreshAccess();
+  }
+
+  init();
+})();

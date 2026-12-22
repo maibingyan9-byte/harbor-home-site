@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title data-en="Private Order Centre | Aofandisi Lighting" data-ar="مركز الطلبات الخاص | أوفانديسي للإضاءة">Private Order Centre | Aofandisi Lighting</title>
+  <meta name="description" content="Private Aofandisi customer access to order progress, inspection updates, documents and shipment details.">
+  <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="assets/order.css">
+  <link rel="stylesheet" href="assets/customer.css">
+</head>
+<body class="customer-page">
+  <a class="customer-skip" href="#orderApp" data-en="Skip to order centre" data-ar="انتقل إلى مركز الطلبات">Skip to order centre</a>
+
+  <header class="site-header customer-header">
+    <div class="container header__inner">
+      <a class="brand" href="../index.html" aria-label="Aofandisi home">
+        <img class="brand__mark" src="../assets/img/mark-ad.png" alt="Aofandisi" width="46" height="33">
+        <span class="brand__text">
+          <strong data-en="AOFANDISI" data-ar="AOFANDISI">AOFANDISI</strong>
+          <small data-en="Private order centre" data-ar="مركز الطلبات الخاص">Private order centre</small>
+        </span>
+      </a>
+      <div class="customer-header__actions">
+        <a class="customer-home-link" href="../index.html" data-en="Main website" data-ar="الموقع الرئيسي">Main website</a>
+        <div class="lang" role="group" aria-label="Language / اللغة">
+          <button class="lang__btn is-active" type="button" data-lang-btn="en" aria-pressed="true" data-en="EN" data-ar="EN">EN</button>
+          <button class="lang__btn" type="button" data-lang-btn="ar" aria-pressed="false" data-en="العربية" data-ar="العربية">العربية</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="orderApp" class="customer-main" tabindex="-1">
+    <section class="customer-hero">
+      <div class="container customer-hero__inner">
+        <div>
+          <p class="eyebrow" data-en="Private customer portal" data-ar="بوابة العملاء الخاصة">Private customer portal</p>
+          <h1 data-en="Your order, from confirmation to shipment." data-ar="طلبك، من التأكيد حتى الشحن.">Your order, from confirmation to shipment.</h1>
+          <p class="customer-hero__lead" data-en="Follow production, inspection, loading and shipping updates in one secure place." data-ar="تابع تحديثات الإنتاج والفحص والتحميل والشحن في مكان آمن واحد.">Follow production, inspection, loading and shipping updates in one secure place.</p>
+        </div>
+        <div class="customer-hero__seal">
+          <span class="customer-hero__seal-mark" aria-hidden="true"></span>
+          <span data-en="Private &amp; secure access" data-ar="وصول خاص وآمن">Private &amp; secure access</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="container customer-content">
+      <noscript>
+        <div class="customer-state customer-state--error">
+          <h2 data-en="JavaScript is required" data-ar="JavaScript مطلوب">JavaScript is required</h2>
+          <p data-en="Please enable JavaScript to sign in and view your private orders." data-ar="يرجى تفعيل JavaScript لتسجيل الدخول وعرض طلباتك الخاصة.">Please enable JavaScript to sign in and view your private orders.</p>
+        </div>
+      </noscript>
+
+      <section id="authLoadingView" class="customer-state" aria-live="polite">
+        <span class="customer-spinner" aria-hidden="true"></span>
+        <h2 data-en="Restoring your secure session" data-ar="جارٍ استعادة جلستك الآمنة">Restoring your secure session</h2>
+        <p data-en="This will only take a moment." data-ar="سيستغرق هذا لحظة فقط.">This will only take a moment.</p>
+      </section>
+
+      <section id="configView" class="customer-state customer-state--config" hidden>
+        <span class="customer-state__symbol" aria-hidden="true" data-en="AD" data-ar="AD">AD</span>
+        <p class="eyebrow" data-en="Order centre" data-ar="مركز الطلبات">Order centre</p>
+        <h2 data-en="Order centre is being configured — please contact sales" data-ar="مركز الطلبات قيد الإعداد، يرجى التواصل مع المبيعات">Order centre is being configured — please contact sales</h2>
+        <p data-en="Your private order information will appear here once access is ready." data-ar="ستظهر معلومات طلباتك الخاصة هنا عندما يصبح الوصول جاهزاً.">Your private order information will appear here once access is ready.</p>
+        <a class="btn btn--dark" href="../index.html#contact" data-en="Contact sales" data-ar="تواصل مع المبيعات">Contact sales</a>
+      </section>
+
+      <section id="fatalView" class="customer-state customer-state--error" hidden>
+        <p class="eyebrow" data-en="Connection error" data-ar="خطأ في الاتصال">Connection error</p>
+        <h2 data-en="The order centre could not be loaded" data-ar="تعذر تحميل مركز الطلبات">The order centre could not be loaded</h2>
+        <p data-en="Check your connection and try again. Your order information has not been changed." data-ar="تحقق من اتصالك وحاول مرة أخرى. لم يتم تغيير معلومات طلبك.">Check your connection and try again. Your order information has not been changed.</p>
+        <button id="reloadPageButton" class="btn btn--dark" type="button" data-en="Try again" data-ar="حاول مرة أخرى">Try again</button>
+      </section>
+
+      <section id="loginView" class="customer-login" hidden>
+        <div class="customer-login__intro">
+          <p class="eyebrow" data-en="Secure sign in" data-ar="تسجيل دخول آمن">Secure sign in</p>
+          <h2 data-en="Sign in with your work email" data-ar="سجّل الدخول باستخدام بريد العمل">Sign in with your work email</h2>
+          <p data-en="We will email you a one-time sign-in link. Open it on this device to access your orders." data-ar="سنرسل لك رابط تسجيل دخول لمرة واحدة عبر البريد الإلكتروني. افتحه على هذا الجهاز للوصول إلى طلباتك.">We will email you a one-time sign-in link. Open it on this device to access your orders.</p>
+          <ul class="customer-login__points">
+            <li data-en="No password to remember" data-ar="لا توجد كلمة مرور تحتاج إلى تذكرها">No password to remember</li>
+            <li data-en="Only your authorised orders are visible" data-ar="يمكنك رؤية طلباتك المصرح بها فقط">Only your authorised orders are visible</li>
+            <li data-en="Documents and photos use private, expiring links" data-ar="تستخدم المستندات والصور روابط خاصة محدودة الصلاحية">Documents and photos use private, expiring links</li>
+          </ul>
+        </div>
+        <div class="customer-login__card">
+          <h3 data-en="Email me a sign-in link" data-ar="أرسل لي رابط تسجيل الدخول">Email me a sign-in link</h3>
+          <p data-en="Use the email address registered with Aofandisi." data-ar="استخدم عنوان البريد الإلكتروني المسجل لدى أوفانديسي.">Use the email address registered with Aofandisi.</p>
+          <form id="loginForm" novalidate>
+            <label for="loginEmail" data-en="Work email address" data-ar="عنوان البريد الإلكتروني للعمل">Work email address</label>
+            <input id="loginEmail" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" placeholder="name@company.com" data-placeholder-en="name@company.com" data-placeholder-ar="name@company.com">
+            <button id="loginSubmit" class="btn btn--dark btn--block" type="submit" data-en="Send secure sign-in link" data-ar="إرسال رابط تسجيل دخول آمن">Send secure sign-in link</button>
+            <p class="customer-form__note" data-en="The link expires automatically. Do not forward it to anyone else." data-ar="تنتهي صلاحية الرابط تلقائياً. لا ترسله إلى أي شخص آخر.">The link expires automatically. Do not forward it to anyone else.</p>
+          </form>
+          <div id="authMessage" class="customer-message" role="status" aria-live="polite" hidden></div>
+        </div>
+      </section>
+
+      <section id="portalView" class="customer-portal" hidden>
+        <div class="customer-account">
+          <div class="customer-account__identity">
+            <span class="customer-account__avatar" aria-hidden="true" data-en="AD" data-ar="AD">AD</span>
+            <div>
+              <span class="customer-account__label" data-en="Signed in to your private account" data-ar="تم تسجيل الدخول إلى حسابك الخاص">Signed in to your private account</span>
+              <strong id="accountName"></strong>
+              <span id="accountEmail" dir="ltr"></span>
+            </div>
+          </div>
+          <button id="logoutButton" class="btn btn--ghost btn--sm" type="button" data-en="Sign out" data-ar="تسجيل الخروج">Sign out</button>
+        </div>
+
+        <div id="portalNotice" class="customer-message customer-message--error" role="alert" hidden></div>
+
+        <section id="ordersLoadingView" class="customer-state customer-state--compact" aria-live="polite">
+          <span class="customer-spinner" aria-hidden="true"></span>
+          <h2 data-en="Loading your orders" data-ar="جارٍ تحميل طلباتك">Loading your orders</h2>
+          <p data-en="Retrieving the latest confirmed order information." data-ar="جارٍ استرداد أحدث معلومات الطلبات المؤكدة.">Retrieving the latest confirmed order information.</p>
+        </section>
+
+        <section id="ordersErrorView" class="customer-state customer-state--error customer-state--compact" hidden>
+          <h2 data-en="We could not load your orders" data-ar="تعذر تحميل طلباتك">We could not load your orders</h2>
+          <p data-en="Please check your connection and try again. If the problem continues, contact your sales representative." data-ar="يرجى التحقق من اتصالك والمحاولة مرة أخرى. إذا استمرت المشكلة، تواصل مع ممثل المبيعات.">Please check your connection and try again. If the problem continues, contact your sales representative.</p>
+          <button id="retryOrdersButton" class="btn btn--dark" type="button" data-en="Reload orders" data-ar="إعادة تحميل الطلبات">Reload orders</button>
+        </section>
+
+        <section id="noOrdersView" class="customer-state customer-state--compact" hidden>
+          <span class="customer-state__symbol" aria-hidden="true" data-en="AD" data-ar="AD">AD</span>
+          <h2 data-en="No orders are available yet" data-ar="لا توجد طلبات متاحة بعد">No orders are available yet</h2>
+          <p data-en="When your order is confirmed and linked to this email, it will appear here. Please contact sales if you expected to see an order." data-ar="عند تأكيد طلبك وربطه بهذا البريد الإلكتروني، سيظهر هنا. يرجى التواصل مع المبيعات إذا كنت تتوقع رؤية طلب.">When your order is confirmed and linked to this email, it will appear here. Please contact sales if you expected to see an order.</p>
+          <a class="btn btn--dark" href="../index.html#contact" data-en="Contact sales" data-ar="تواصل مع المبيعات">Contact sales</a>
+        </section>
+
+        <div id="orderWorkspace" class="customer-workspace" hidden>
+          <aside class="customer-orders" aria-labelledby="ordersHeading">
+            <div class="customer-orders__head">
+              <div>
+                <p class="eyebrow" data-en="Your account" data-ar="حسابك">Your account</p>
+                <h2 id="ordersHeading" data-en="Orders" data-ar="الطلبات">Orders</h2>
+              </div>
+              <span id="orderCount" class="customer-count"></span>
+            </div>
+            <p class="customer-orders__hint" data-en="Most recently confirmed first" data-ar="الأحدث تأكيداً أولاً">Most recently confirmed first</p>
+            <div id="orderList" class="customer-order-list"></div>
+          </aside>
+
+          <section id="detailRegion" class="customer-detail-region" aria-label="Order details" tabindex="-1">
+            <button id="backToOrdersButton" class="customer-back" type="button" data-en="← All orders" data-ar="→ كل الطلبات" hidden>← All orders</button>
+            <div id="detailEmptyView" class="customer-state customer-state--compact customer-state--select">
+              <span class="customer-state__symbol" aria-hidden="true" data-en="AD" data-ar="AD">AD</span>
+              <h2 data-en="Select an order to view its progress" data-ar="اختر طلباً لعرض تقدمه">Select an order to view its progress</h2>
+              <p data-en="Quantities, factory updates, documents and shipment details will appear here." data-ar="ستظهر هنا الكميات وتحديثات المصنع والمستندات وتفاصيل الشحن.">Quantities, factory updates, documents and shipment details will appear here.</p>
+            </div>
+            <div id="detailLoadingView" class="customer-state customer-state--compact" aria-live="polite" hidden>
+              <span class="customer-spinner" aria-hidden="true"></span>
+              <h2 data-en="Loading order details" data-ar="جارٍ تحميل تفاصيل الطلب">Loading order details</h2>
+              <p data-en="Preparing private documents and the latest factory updates." data-ar="جارٍ تجهيز المستندات الخاصة وأحدث تحديثات المصنع.">Preparing private documents and the latest factory updates.</p>
+            </div>
+            <div id="detailErrorView" class="customer-state customer-state--error customer-state--compact" hidden>
+              <h2 data-en="We could not load this order" data-ar="تعذر تحميل هذا الطلب">We could not load this order</h2>
+              <p data-en="The order may no longer be available, or your connection may be interrupted. Please try again." data-ar="قد يكون الطلب لم يعد متاحاً أو انقطع اتصالك. يرجى المحاولة مرة أخرى.">The order may no longer be available, or your connection may be interrupted. Please try again.</p>
+              <button id="retryDetailButton" class="btn btn--dark" type="button" data-en="Try again" data-ar="حاول مرة أخرى">Try again</button>
+            </div>
+            <article id="orderDetail" class="customer-order-detail" hidden></article>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="customer-footer">
+    <div class="container customer-footer__inner">
+      <div class="customer-footer__brand">
+        <img src="../assets/img/mark-ad-cream.png" alt="Aofandisi" width="40" height="29">
+        <span data-en="ZHONGSHAN AOFANDISI LIGHTING CO., LTD." data-ar="شركة تشونغشان أوفانديسي للإضاءة المحدودة">ZHONGSHAN AOFANDISI LIGHTING CO., LTD.</span>
+      </div>
+      <p data-en="Private customer information · Links expire for your security" data-ar="معلومات خاصة بالعملاء · تنتهي صلاحية الروابط لحمايتك">Private customer information · Links expire for your security</p>
+      <span>© <span data-year>2026</span> <span data-en="Aofandisi" data-ar="Aofandisi">Aofandisi</span></span>
+    </div>
+  </footer>
+
+  <script>window.AOFANDISI_ORDER_CONFIG={supabaseUrl:'',supabaseAnonKey:''};</script>
+  <script src="assets/config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="assets/i18n.js" defer></script>
+  <script src="assets/customer.js" defer></script>
+</body>
+</html>

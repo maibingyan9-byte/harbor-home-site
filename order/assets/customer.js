@@ -1,0 +1,1237 @@
+(() => {
+  'use strict';
+
+  const FILE_BUCKET = 'order-files';
+  const SIGNED_URL_SECONDS = 3600;
+  const ORDER_SELECT = 'id,customer_id,order_number,client_order_number,pi_number,status,confirmed_on,created_at,currency,incoterm,total_amount,planned_inspection_on,planned_loading_on,notes_en,notes_ar,customers(company_name,code)';
+
+  const dictionary = {
+    en: {
+      customerAccount: 'Customer account',
+      unnamedOrder: 'Order',
+      confirmedOn: 'Confirmed',
+      awaitingConfirmation: 'Awaiting confirmation',
+      notAvailable: 'Not available',
+      enterEmail: 'Enter your email address.',
+      validEmail: 'Enter a valid email address.',
+      sending: 'Sending secure link…',
+      signingOut: 'Signing out…',
+      magicSent: 'Check your inbox. We sent a secure sign-in link to {email}. The link can only be used for a limited time.',
+      authSendError: 'We could not send the sign-in link. Check the email address and your connection, then try again.',
+      sessionRestoreError: 'We could not restore your session. Please request a new sign-in link.',
+      logoutError: 'We could not sign you out. Please try again.',
+      orderDetailsRegion: 'Order details',
+      orderOverview: 'Order overview',
+      clientOrder: 'Client order',
+      viewPi: 'View PI',
+      piNotUploaded: 'PI has not been uploaded yet.',
+      piUnavailable: 'The private PI link is temporarily unavailable. Please reload the order.',
+      confirmedDate: 'Confirmed on',
+      clientPo: 'Client PO / reference',
+      piNumber: 'PI number',
+      tradeTerms: 'Trade terms',
+      orderTotal: 'Order total',
+      plannedInspection: 'Planned inspection',
+      plannedLoading: 'Planned loading',
+      orderNotes: 'Order notes',
+      factoryItems: 'Factory quantities & completion',
+      factoryItemsDescription: 'Models are grouped by factory batch. Completed quantities update as production progresses.',
+      unassignedFactory: 'Unassigned batch',
+      batchTotals: '{completed} completed of {quantity}',
+      model: 'Model',
+      description: 'Description',
+      orderedQuantity: 'Ordered quantity',
+      completedQuantity: 'Completed',
+      itemStatus: 'Status',
+      noItems: 'No models or quantities have been added to this order yet.',
+      completionFor: 'Completion for {model}',
+      timelineTitle: 'Production, inspection & loading',
+      timelineDescription: 'Latest factory updates appear first, with their related photos and documents.',
+      noUpdates: 'No production, inspection or loading updates have been published yet.',
+      relatedItems: 'Related models',
+      updateFallback: 'Order progress update',
+      photo: 'Progress photo',
+      openPhoto: 'Open photo in a new window: {name}',
+      attachment: 'Attachment',
+      openAttachment: 'Open attachment in a new window: {name}',
+      fileUnavailable: 'This private file link could not be prepared. Reload the order to try again.',
+      file: 'FILE',
+      shipmentsTitle: 'Shipment details',
+      shipmentsDescription: 'Latest carrier schedule and container information for this order.',
+      noShipments: 'Shipment details will appear here after booking is confirmed.',
+      shipment: 'Shipment',
+      vessel: 'Vessel',
+      voyage: 'Voyage',
+      containerNo: 'Container no.',
+      blNo: 'B/L no.',
+      etd: 'ETD',
+      eta: 'ETA',
+      currentLocation: 'Current location',
+      lastUpdated: 'Last updated {date}',
+      trackShipment: 'Track with carrier',
+      stage_pi_confirmed: 'PI confirmed',
+      stage_day15: 'Day 15 · Materials',
+      stage_day25: 'Day 25 · Production',
+      stage_production: 'Production',
+      stage_inspection: 'Inspection',
+      stage_loading: 'Loading',
+      stage_shipment: 'Shipment',
+      stage_quality_control: 'Quality control',
+      stage_other: 'Order update',
+      status_pending: 'Pending',
+      status_confirmed: 'Confirmed',
+      status_in_production: 'In production',
+      status_production: 'Production',
+      status_inspection: 'Inspection',
+      status_inspection_pending: 'Inspection pending',
+      status_inspected: 'Inspected',
+      status_materials_ready: 'Materials ready',
+      status_assembly: 'Assembly',
+      status_testing: 'Testing',
+      status_packing: 'Packing',
+      status_delayed: 'Delayed',
+      status_ready: 'Ready',
+      status_loading: 'Loading',
+      status_loaded: 'Loaded',
+      status_shipping: 'Shipping',
+      status_booked: 'Booked',
+      status_arrived: 'Arrived',
+      status_shipped: 'Shipped',
+      status_in_transit: 'In transit',
+      status_delivered: 'Delivered',
+      status_completed: 'Completed',
+      status_cancelled: 'Cancelled',
+      status_on_hold: 'On hold',
+      status_draft: 'Draft'
+    },
+    ar: {
+      customerAccount: 'حساب العميل',
+      unnamedOrder: 'طلب',
+      confirmedOn: 'تاريخ التأكيد',
+      awaitingConfirmation: 'بانتظار التأكيد',
+      notAvailable: 'غير متاح',
+      enterEmail: 'أدخل عنوان بريدك الإلكتروني.',
+      validEmail: 'أدخل عنوان بريد إلكتروني صحيحاً.',
+      sending: 'جارٍ إرسال الرابط الآمن…',
+      signingOut: 'جارٍ تسجيل الخروج…',
+      magicSent: 'تحقق من بريدك الوارد. أرسلنا رابط تسجيل دخول آمن إلى {email}. يمكن استخدام الرابط لفترة محدودة فقط.',
+      authSendError: 'تعذر إرسال رابط تسجيل الدخول. تحقق من البريد الإلكتروني والاتصال ثم حاول مرة أخرى.',
+      sessionRestoreError: 'تعذر استعادة جلستك. يرجى طلب رابط تسجيل دخول جديد.',
+      logoutError: 'تعذر تسجيل خروجك. يرجى المحاولة مرة أخرى.',
+      orderDetailsRegion: 'تفاصيل الطلب',
+      orderOverview: 'نظرة عامة على الطلب',
+      clientOrder: 'طلب العميل',
+      viewPi: 'عرض الفاتورة المبدئية',
+      piNotUploaded: 'لم يتم رفع الفاتورة المبدئية بعد.',
+      piUnavailable: 'رابط الفاتورة المبدئية الخاص غير متاح مؤقتاً. يرجى إعادة تحميل الطلب.',
+      confirmedDate: 'تاريخ التأكيد',
+      clientPo: 'أمر شراء العميل / المرجع',
+      piNumber: 'رقم الفاتورة المبدئية',
+      tradeTerms: 'شروط التجارة',
+      orderTotal: 'إجمالي الطلب',
+      plannedInspection: 'الفحص المخطط',
+      plannedLoading: 'التحميل المخطط',
+      orderNotes: 'ملاحظات الطلب',
+      factoryItems: 'كميات المصنع والإنجاز',
+      factoryItemsDescription: 'الموديلات مجمعة حسب دفعة المصنع. تتحدث الكميات المنجزة مع تقدم الإنتاج.',
+      unassignedFactory: 'دفعة غير محددة',
+      batchTotals: 'تم إنجاز {completed} من {quantity}',
+      model: 'الموديل',
+      description: 'الوصف',
+      orderedQuantity: 'الكمية المطلوبة',
+      completedQuantity: 'المنجز',
+      itemStatus: 'الحالة',
+      noItems: 'لم تتم إضافة موديلات أو كميات إلى هذا الطلب بعد.',
+      completionFor: 'نسبة إنجاز {model}',
+      timelineTitle: 'الإنتاج والفحص والتحميل',
+      timelineDescription: 'تظهر أحدث تحديثات المصنع أولاً مع الصور والمستندات المرتبطة بها.',
+      noUpdates: 'لم يتم نشر تحديثات الإنتاج أو الفحص أو التحميل بعد.',
+      relatedItems: 'الموديلات المرتبطة',
+      updateFallback: 'تحديث تقدم الطلب',
+      photo: 'صورة التقدم',
+      openPhoto: 'فتح الصورة في نافذة جديدة: {name}',
+      attachment: 'مرفق',
+      openAttachment: 'فتح المرفق في نافذة جديدة: {name}',
+      fileUnavailable: 'تعذر تجهيز رابط الملف الخاص. أعد تحميل الطلب للمحاولة مرة أخرى.',
+      file: 'ملف',
+      shipmentsTitle: 'تفاصيل الشحنة',
+      shipmentsDescription: 'أحدث جدول لشركة الشحن ومعلومات الحاوية لهذا الطلب.',
+      noShipments: 'ستظهر تفاصيل الشحنة هنا بعد تأكيد الحجز.',
+      shipment: 'الشحنة',
+      vessel: 'السفينة',
+      voyage: 'الرحلة',
+      containerNo: 'رقم الحاوية',
+      blNo: 'رقم بوليصة الشحن',
+      etd: 'تاريخ المغادرة المتوقع',
+      eta: 'تاريخ الوصول المتوقع',
+      currentLocation: 'الموقع الحالي',
+      lastUpdated: 'آخر تحديث {date}',
+      trackShipment: 'التتبع عبر شركة الشحن',
+      stage_pi_confirmed: 'تأكيد الفاتورة المبدئية',
+      stage_day15: 'اليوم 15 · المواد',
+      stage_day25: 'اليوم 25 · الإنتاج',
+      stage_production: 'الإنتاج',
+      stage_inspection: 'الفحص',
+      stage_loading: 'التحميل',
+      stage_shipment: 'الشحن',
+      stage_quality_control: 'مراقبة الجودة',
+      stage_other: 'تحديث الطلب',
+      status_pending: 'قيد الانتظار',
+      status_confirmed: 'مؤكد',
+      status_in_production: 'قيد الإنتاج',
+      status_production: 'الإنتاج',
+      status_inspection: 'الفحص',
+      status_inspection_pending: 'بانتظار الفحص',
+      status_inspected: 'تم الفحص',
+      status_materials_ready: 'المواد جاهزة',
+      status_assembly: 'التجميع',
+      status_testing: 'الاختبار',
+      status_packing: 'التغليف',
+      status_delayed: 'متأخر',
+      status_ready: 'جاهز',
+      status_loading: 'التحميل',
+      status_loaded: 'تم التحميل',
+      status_shipping: 'قيد الشحن',
+      status_booked: 'تم الحجز',
+      status_arrived: 'وصلت',
+      status_shipped: 'تم الشحن',
+      status_in_transit: 'في الطريق',
+      status_delivered: 'تم التسليم',
+      status_completed: 'مكتمل',
+      status_cancelled: 'ملغي',
+      status_on_hold: 'معلق',
+      status_draft: 'مسودة'
+    }
+  };
+
+  const ui = {
+    title: document.querySelector('title'),
+    authLoading: document.getElementById('authLoadingView'),
+    config: document.getElementById('configView'),
+    fatal: document.getElementById('fatalView'),
+    login: document.getElementById('loginView'),
+    portal: document.getElementById('portalView'),
+    loginForm: document.getElementById('loginForm'),
+    loginEmail: document.getElementById('loginEmail'),
+    loginSubmit: document.getElementById('loginSubmit'),
+    authMessage: document.getElementById('authMessage'),
+    logout: document.getElementById('logoutButton'),
+    accountName: document.getElementById('accountName'),
+    accountEmail: document.getElementById('accountEmail'),
+    portalNotice: document.getElementById('portalNotice'),
+    ordersLoading: document.getElementById('ordersLoadingView'),
+    ordersError: document.getElementById('ordersErrorView'),
+    noOrders: document.getElementById('noOrdersView'),
+    workspace: document.getElementById('orderWorkspace'),
+    orderList: document.getElementById('orderList'),
+    orderCount: document.getElementById('orderCount'),
+    detailRegion: document.getElementById('detailRegion'),
+    backToOrders: document.getElementById('backToOrdersButton'),
+    detailEmpty: document.getElementById('detailEmptyView'),
+    detailLoading: document.getElementById('detailLoadingView'),
+    detailError: document.getElementById('detailErrorView'),
+    detail: document.getElementById('orderDetail')
+  };
+
+  const state = {
+    client: null,
+    session: null,
+    orders: [],
+    ordersStatus: 'idle',
+    selectedId: null,
+    detail: null,
+    detailStatus: 'idle',
+    authMessage: null,
+    portalMessage: null,
+    authBusy: false,
+    logoutBusy: false,
+    ordersRequest: 0,
+    detailRequest: 0
+  };
+
+  function fallbackI18n() {
+    let lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    const listeners = new Set();
+    const api = {
+      getLang: () => lang,
+      setLang(next) {
+        lang = next === 'ar' ? 'ar' : 'en';
+        api.apply(document);
+        listeners.forEach((listener) => listener(lang));
+      },
+      t: (key) => key,
+      apply(root) {
+        (root || document).querySelectorAll('[data-en][data-ar]').forEach((element) => {
+          element.textContent = element.getAttribute(`data-${lang}`) || '';
+        });
+      },
+      onChange(callback) {
+        listeners.add(callback);
+        return () => listeners.delete(callback);
+      }
+    };
+    return api;
+  }
+
+  const sharedI18n = window.OrderI18n;
+  const i18n = sharedI18n || fallbackI18n();
+
+  function lang() {
+    return i18n.getLang() === 'ar' ? 'ar' : 'en';
+  }
+
+  function hasTranslation(key) {
+    return Object.prototype.hasOwnProperty.call(dictionary[lang()], key);
+  }
+
+  function t(key) {
+    if (hasTranslation(key)) return dictionary[lang()][key];
+    if (dictionary.en[key]) return dictionary.en[key];
+    const shared = i18n.t(key);
+    return shared && shared !== key ? shared : key;
+  }
+
+  function fill(template, values = {}) {
+    return Object.entries(values).reduce((text, [key, value]) => text.split(`{${key}}`).join(String(value)), template);
+  }
+
+  function node(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined && text !== null) element.textContent = String(text);
+    return element;
+  }
+
+  function append(parent, ...children) {
+    children.flat().forEach((child) => {
+      if (child) parent.appendChild(child);
+    });
+    return parent;
+  }
+
+  function showMessage(element, message) {
+    element.className = 'customer-message';
+    if (!message) {
+      element.hidden = true;
+      element.replaceChildren();
+      return;
+    }
+    if (message.type === 'error') element.classList.add('customer-message--error');
+    if (message.type === 'neutral') element.classList.add('customer-message--neutral');
+    element.textContent = fill(t(message.key), message.values);
+    element.hidden = false;
+  }
+
+  function showPrimaryView(name) {
+    const views = {
+      loading: ui.authLoading,
+      config: ui.config,
+      fatal: ui.fatal,
+      login: ui.login,
+      portal: ui.portal
+    };
+    Object.entries(views).forEach(([key, element]) => {
+      element.hidden = key !== name;
+    });
+  }
+
+  function staticText(element) {
+    return element.getAttribute(`data-${lang()}`) || '';
+  }
+
+  function updateAuthControls() {
+    ui.loginSubmit.disabled = state.authBusy;
+    ui.loginSubmit.textContent = state.authBusy ? t('sending') : staticText(ui.loginSubmit);
+    ui.logout.disabled = state.logoutBusy;
+    ui.logout.textContent = state.logoutBusy ? t('signingOut') : staticText(ui.logout);
+  }
+
+  function applyLanguage() {
+    const current = lang();
+    document.documentElement.lang = current;
+    document.documentElement.dir = current === 'ar' ? 'rtl' : 'ltr';
+    i18n.apply(document);
+    document.title = ui.title.getAttribute(`data-${current}`) || document.title;
+    document.querySelectorAll('[data-lang-btn]').forEach((button) => {
+      const active = button.getAttribute('data-lang-btn') === current;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    document.querySelectorAll('[data-placeholder-en][data-placeholder-ar]').forEach((input) => {
+      input.placeholder = input.getAttribute(`data-placeholder-${current}`) || '';
+    });
+    ui.detailRegion.setAttribute('aria-label', t('orderDetailsRegion'));
+    updateAuthControls();
+    showMessage(ui.authMessage, state.authMessage);
+    showMessage(ui.portalNotice, state.portalMessage);
+    if (state.session) {
+      renderAccount();
+      if (state.ordersStatus === 'ready') renderOrderList();
+      renderDetailState();
+    }
+  }
+
+  function customerFor(order) {
+    if (!order || !order.customers) return null;
+    return Array.isArray(order.customers) ? order.customers[0] || null : order.customers;
+  }
+
+  function renderAccount() {
+    const detailCustomer = customerFor(state.detail && state.detail.order);
+    const listCustomer = customerFor(state.orders[0]);
+    const customer = detailCustomer || listCustomer;
+    ui.accountName.textContent = customer && customer.company_name ? customer.company_name : t('customerAccount');
+    ui.accountEmail.textContent = state.session && state.session.user ? state.session.user.email || '' : '';
+  }
+
+  function orderName(order) {
+    return order.order_number || order.client_order_number || order.pi_number || t('unnamedOrder');
+  }
+
+  function normalise(value) {
+    return String(value || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  }
+
+  function translatedStatus(value) {
+    const key = `status_${normalise(value)}`;
+    return value && hasTranslation(key) ? t(key) : value || t('notAvailable');
+  }
+
+  function statusPill(value) {
+    const safeClass = normalise(value).replace(/[^a-z0-9_]/g, '');
+    return node('span', `status-pill${safeClass ? ` status-pill--${safeClass}` : ''}`, translatedStatus(value));
+  }
+
+  function translatedStage(value) {
+    const key = `stage_${normalise(value)}`;
+    return value && hasTranslation(key) ? t(key) : value || t('updateFallback');
+  }
+
+  function stageTag(value) {
+    const safeClass = normalise(value).replace(/[^a-z0-9_]/g, '');
+    return node('span', `stage-tag${safeClass ? ` stage-tag--${safeClass}` : ''}`, translatedStage(value));
+  }
+
+  function locale() {
+    return lang() === 'ar' ? 'ar-EG-u-ca-gregory' : 'en-GB';
+  }
+
+  function parseDate(value) {
+    if (!value) return null;
+    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+    const date = dateOnly
+      ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+      : new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function formatDate(value, includeTime = false) {
+    const date = parseDate(value);
+    if (!date) return value ? String(value) : t('notAvailable');
+    const options = includeTime
+      ? { dateStyle: 'medium', timeStyle: 'short' }
+      : { dateStyle: 'medium' };
+    try {
+      return new Intl.DateTimeFormat(locale(), options).format(date);
+    } catch (_) {
+      return String(value);
+    }
+  }
+
+  function formatNumber(value) {
+    if (value === null || value === undefined || value === '') return t('notAvailable');
+    const number = Number(value);
+    if (!Number.isFinite(number)) return String(value);
+    return new Intl.NumberFormat(locale(), { maximumFractionDigits: 3 }).format(number);
+  }
+
+  function formatAmount(value, currency) {
+    if (value === null || value === undefined || value === '') return t('notAvailable');
+    const number = Number(value);
+    if (!Number.isFinite(number)) return `${String(value)}${currency ? ` ${currency}` : ''}`;
+    if (currency) {
+      try {
+        return new Intl.NumberFormat(locale(), {
+          style: 'currency',
+          currency: String(currency).toUpperCase(),
+          currencyDisplay: 'code',
+          maximumFractionDigits: 2
+        }).format(number);
+      } catch (_) {
+        return `${formatNumber(number)} ${String(currency)}`;
+      }
+    }
+    return formatNumber(number);
+  }
+
+  function localised(record, field) {
+    if (!record) return '';
+    const preferred = record[`${field}_${lang()}`];
+    const fallback = record[`${field}_${lang() === 'ar' ? 'en' : 'ar'}`];
+    return preferred || fallback || '';
+  }
+
+  function renderOrderList() {
+    ui.orderList.replaceChildren();
+    ui.orderCount.textContent = new Intl.NumberFormat(locale()).format(state.orders.length);
+    state.orders.forEach((order) => {
+      const active = String(order.id) === String(state.selectedId);
+      const button = node('button', `order-list__item${active ? ' is-active' : ''}`);
+      button.type = 'button';
+      button.setAttribute('aria-pressed', String(active));
+      button.addEventListener('click', () => selectOrder(order.id));
+
+      const top = node('span', 'order-list__top');
+      const names = node('span');
+      append(names,
+        node('span', 'order-list__number', orderName(order)),
+        order.client_order_number && order.client_order_number !== order.order_number
+          ? node('span', 'order-list__client', `${t('clientOrder')}: ${order.client_order_number}`)
+          : null
+      );
+      append(top, names, statusPill(order.status));
+
+      const meta = node('span', 'order-list__meta');
+      append(meta,
+        node('span', '', order.confirmed_on ? t('confirmedOn') : ''),
+        node('span', '', order.confirmed_on ? formatDate(order.confirmed_on) : t('awaitingConfirmation'))
+      );
+      append(button, top, meta);
+      ui.orderList.appendChild(button);
+    });
+  }
+
+  function showOrdersState() {
+    const loading = state.ordersStatus === 'loading';
+    const error = state.ordersStatus === 'error';
+    const ready = state.ordersStatus === 'ready';
+    ui.ordersLoading.hidden = !loading;
+    ui.ordersError.hidden = !error;
+    ui.noOrders.hidden = !(ready && state.orders.length === 0);
+    ui.workspace.hidden = !(ready && state.orders.length > 0);
+  }
+
+  function renderDetailState() {
+    const selected = Boolean(state.selectedId);
+    ui.workspace.classList.toggle('has-selection', selected);
+    ui.backToOrders.hidden = !selected;
+    ui.detailEmpty.hidden = selected || state.detailStatus !== 'idle';
+    ui.detailLoading.hidden = state.detailStatus !== 'loading';
+    ui.detailError.hidden = state.detailStatus !== 'error';
+    ui.detail.hidden = state.detailStatus !== 'ready';
+    if (state.detailStatus === 'ready' && state.detail) renderOrderDetail();
+    else ui.detail.replaceChildren();
+  }
+
+  function resetSession() {
+    state.ordersRequest += 1;
+    state.detailRequest += 1;
+    state.session = null;
+    state.orders = [];
+    state.ordersStatus = 'idle';
+    state.selectedId = null;
+    state.detail = null;
+    state.detailStatus = 'idle';
+    state.portalMessage = null;
+    state.authMessage = null;
+    state.logoutBusy = false;
+    ui.loginForm.reset();
+    ui.loginEmail.removeAttribute('aria-invalid');
+    showMessage(ui.portalNotice, null);
+    showMessage(ui.authMessage, null);
+    showPrimaryView('login');
+    updateAuthControls();
+  }
+
+  function activateSession(session) {
+    const previousUser = state.session && state.session.user ? state.session.user.id : null;
+    const nextUser = session && session.user ? session.user.id : null;
+    state.session = session;
+    if (previousUser !== nextUser) {
+      state.selectedId = null;
+      state.detail = null;
+      state.detailStatus = 'idle';
+    }
+    state.authMessage = null;
+    state.portalMessage = null;
+    showMessage(ui.authMessage, null);
+    showMessage(ui.portalNotice, null);
+    showPrimaryView('portal');
+    renderAccount();
+    loadOrders();
+  }
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    if (state.authBusy || !state.client) return;
+    const email = ui.loginEmail.value.trim();
+    ui.loginEmail.value = email;
+    if (!email) {
+      ui.loginEmail.setAttribute('aria-invalid', 'true');
+      state.authMessage = { type: 'error', key: 'enterEmail' };
+      showMessage(ui.authMessage, state.authMessage);
+      ui.loginEmail.focus();
+      return;
+    }
+    if (!ui.loginEmail.validity.valid) {
+      ui.loginEmail.setAttribute('aria-invalid', 'true');
+      state.authMessage = { type: 'error', key: 'validEmail' };
+      showMessage(ui.authMessage, state.authMessage);
+      ui.loginEmail.focus();
+      return;
+    }
+
+    ui.loginEmail.removeAttribute('aria-invalid');
+    state.authBusy = true;
+    state.authMessage = null;
+    showMessage(ui.authMessage, null);
+    updateAuthControls();
+
+    try {
+      const redirect = new URL(window.location.href);
+      redirect.hash = '';
+      redirect.search = '';
+      const { error } = await state.client.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: redirect.href }
+      });
+      if (error) throw error;
+      state.authMessage = { type: 'success', key: 'magicSent', values: { email } };
+    } catch (_) {
+      state.authMessage = { type: 'error', key: 'authSendError' };
+    } finally {
+      state.authBusy = false;
+      showMessage(ui.authMessage, state.authMessage);
+      updateAuthControls();
+    }
+  }
+
+  async function handleLogout() {
+    if (!state.client || state.logoutBusy) return;
+    state.logoutBusy = true;
+    state.portalMessage = null;
+    showMessage(ui.portalNotice, null);
+    updateAuthControls();
+    const { error } = await state.client.auth.signOut();
+    if (error) {
+      state.logoutBusy = false;
+      state.portalMessage = { type: 'error', key: 'logoutError' };
+      showMessage(ui.portalNotice, state.portalMessage);
+      updateAuthControls();
+      return;
+    }
+    resetSession();
+  }
+
+  async function loadOrders() {
+    if (!state.client || !state.session) return;
+    const request = ++state.ordersRequest;
+    state.ordersStatus = 'loading';
+    state.portalMessage = null;
+    showMessage(ui.portalNotice, null);
+    showOrdersState();
+
+    try {
+      const { data, error } = await state.client
+        .from('orders')
+        .select(ORDER_SELECT)
+        .order('confirmed_on', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      if (request !== state.ordersRequest) return;
+      state.orders = Array.isArray(data) ? data : [];
+      state.ordersStatus = 'ready';
+      if (state.selectedId && !state.orders.some((order) => String(order.id) === String(state.selectedId))) {
+        state.detailRequest += 1;
+        state.selectedId = null;
+        state.detail = null;
+        state.detailStatus = 'idle';
+      }
+      renderAccount();
+      renderOrderList();
+      showOrdersState();
+      renderDetailState();
+    } catch (_) {
+      if (request !== state.ordersRequest) return;
+      state.ordersStatus = 'error';
+      showOrdersState();
+    }
+  }
+
+  function unwrap(result) {
+    if (result.error) throw result.error;
+    return Array.isArray(result.data) ? result.data : result.data || [];
+  }
+
+  async function signPrivateFile(file) {
+    if (!file.storage_path) return { ...file, signedUrl: null, signError: true };
+    try {
+      const { data, error } = await state.client.storage
+        .from(FILE_BUCKET)
+        .createSignedUrl(file.storage_path, SIGNED_URL_SECONDS);
+      if (error || !data || !data.signedUrl) throw error || new Error('Missing signed URL');
+      return { ...file, signedUrl: data.signedUrl, signError: false };
+    } catch (_) {
+      return { ...file, signedUrl: null, signError: true };
+    }
+  }
+
+  async function fetchOrderDetail(orderId) {
+    const [orderResult, batchResult, itemResult, updateResult, fileResult, shipmentResult] = await Promise.all([
+      state.client.from('orders').select(ORDER_SELECT).eq('id', orderId).single(),
+      state.client.from('factory_batches').select('id,order_id,factory_code').eq('order_id', orderId).order('factory_code', { ascending: true }),
+      state.client.from('order_items').select('id,order_id,factory_batch_id,model,description_en,description_ar,quantity,completed_quantity,unit,status').eq('order_id', orderId).order('model', { ascending: true }),
+      state.client.from('progress_updates').select('id,order_id,factory_batch_id,stage,title_en,title_ar,note_en,note_ar,occurred_on,published_at').eq('order_id', orderId).order('occurred_on', { ascending: false }).order('published_at', { ascending: false }),
+      state.client.from('order_files').select('id,order_id,progress_update_id,kind,storage_path,original_name,mime_type,size_bytes,created_at').eq('order_id', orderId),
+      state.client.from('shipments').select('id,order_id,vessel_name,voyage,container_no,bl_no,etd,eta,current_location,carrier_tracking_url,status,last_updated').eq('order_id', orderId).order('last_updated', { ascending: false })
+    ]);
+
+    if (orderResult.error) throw orderResult.error;
+    if (!orderResult.data) throw new Error('Order not found');
+    const batches = unwrap(batchResult);
+    const items = unwrap(itemResult);
+    const updates = unwrap(updateResult);
+    const files = unwrap(fileResult);
+    const shipments = unwrap(shipmentResult);
+    const updateIds = updates.map((update) => update.id);
+    let links = [];
+    if (updateIds.length) {
+      const linkResult = await state.client
+        .from('progress_update_items')
+        .select('progress_update_id,order_item_id')
+        .in('progress_update_id', updateIds);
+      links = unwrap(linkResult);
+    }
+    const signedFiles = await Promise.all(files.map(signPrivateFile));
+    return { order: orderResult.data, batches, items, updates, files: signedFiles, shipments, links };
+  }
+
+  async function selectOrder(orderId) {
+    if (!state.client || !state.session) return;
+    const id = String(orderId);
+    if (state.selectedId === id && state.detailStatus === 'loading') return;
+    state.selectedId = id;
+    state.detail = null;
+    state.detailStatus = 'loading';
+    const request = ++state.detailRequest;
+    renderOrderList();
+    renderDetailState();
+
+    if (window.matchMedia('(max-width: 1019px)').matches) {
+      window.requestAnimationFrame(() => {
+        ui.detailRegion.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        ui.detailRegion.focus({ preventScroll: true });
+      });
+    }
+
+    try {
+      const detail = await fetchOrderDetail(orderId);
+      if (request !== state.detailRequest || state.selectedId !== id) return;
+      state.detail = detail;
+      state.detailStatus = 'ready';
+      renderAccount();
+      renderDetailState();
+    } catch (_) {
+      if (request !== state.detailRequest || state.selectedId !== id) return;
+      state.detail = null;
+      state.detailStatus = 'error';
+      renderDetailState();
+    }
+  }
+
+  function backToOrders() {
+    state.detailRequest += 1;
+    state.selectedId = null;
+    state.detail = null;
+    state.detailStatus = 'idle';
+    renderOrderList();
+    renderDetailState();
+    const firstOrder = ui.orderList.querySelector('button');
+    if (firstOrder) firstOrder.focus();
+  }
+
+  function fact(label, value, wide = false) {
+    const wrapper = node('div', `detail-fact${wide ? ' detail-fact--wide' : ''}`);
+    append(wrapper, node('dt', '', label), node('dd', '', value || t('notAvailable')));
+    return wrapper;
+  }
+
+  function piControl(files) {
+    const wrapper = node('div', 'detail-actions');
+    const pi = files.filter((file) => normalise(file.kind) === 'pi').sort((a, b) => {
+      const aTime = a.created_at ? new Date(a.created_at).getTime() : 0;
+      const bTime = b.created_at ? new Date(b.created_at).getTime() : 0;
+      return bTime - aTime;
+    })[0];
+    let control;
+    let note;
+    if (pi && pi.signedUrl) {
+      control = node('a', 'btn btn--dark', t('viewPi'));
+      control.href = pi.signedUrl;
+      control.target = '_blank';
+      control.rel = 'noopener noreferrer';
+      control.setAttribute('aria-label', `${t('viewPi')} — ${pi.original_name || t('viewPi')}`);
+    } else {
+      control = node('button', 'btn btn--dark', t('viewPi'));
+      control.type = 'button';
+      control.disabled = true;
+      note = node('span', 'detail-pi-note', pi ? t('piUnavailable') : t('piNotUploaded'));
+    }
+    append(wrapper, control, note);
+    return wrapper;
+  }
+
+  function renderOverview(detail) {
+    const order = detail.order;
+    const customer = customerFor(order);
+    const section = node('section', 'detail-overview');
+    const head = node('header', 'detail-overview__head');
+    const heading = node('div');
+    const titleRow = node('div', 'detail-title-row');
+    append(titleRow, node('h2', '', orderName(order)), statusPill(order.status));
+    append(heading,
+      node('p', 'detail-kicker', t('orderOverview')),
+      titleRow,
+      customer && customer.company_name ? node('p', 'detail-client', customer.company_name) : null
+    );
+    append(head, heading, piControl(detail.files));
+
+    const facts = node('dl', 'detail-facts');
+    append(facts,
+      fact(t('confirmedDate'), order.confirmed_on ? formatDate(order.confirmed_on) : t('awaitingConfirmation')),
+      fact(t('clientPo'), order.client_order_number),
+      fact(t('piNumber'), order.pi_number),
+      fact(t('tradeTerms'), order.incoterm),
+      fact(t('orderTotal'), formatAmount(order.total_amount, order.currency)),
+      fact(t('plannedInspection'), order.planned_inspection_on ? formatDate(order.planned_inspection_on) : ''),
+      fact(t('plannedLoading'), order.planned_loading_on ? formatDate(order.planned_loading_on) : '')
+    );
+    append(section, head, facts);
+
+    const notes = localised(order, 'notes');
+    if (notes) {
+      const note = node('div', 'detail-note');
+      append(note, node('strong', '', t('orderNotes')), node('p', '', notes));
+      section.appendChild(note);
+    }
+    return section;
+  }
+
+  function factoryLabel(batch) {
+    if (!batch || !batch.factory_code) return t('unassignedFactory');
+    const code = String(batch.factory_code);
+    const englishFactory = /^factory\s*(.*)$/i.exec(code);
+    if (lang() === 'ar') {
+      if (englishFactory) return `المصنع ${englishFactory[1] || ''}`.trim();
+      if (/مصنع/.test(code)) return code;
+      return `المصنع ${code}`;
+    }
+    return englishFactory ? code : `Factory ${code}`;
+  }
+
+  function quantityWithUnit(quantity, unit) {
+    const value = node('span', 'quantity-value');
+    value.appendChild(document.createTextNode(formatNumber(quantity)));
+    if (unit) append(value, document.createTextNode(' '), node('small', '', unit));
+    return value;
+  }
+
+  function completionCell(item) {
+    const cell = node('td', 'completion-cell');
+    append(cell, node('span', 'completion-value', formatNumber(item.completed_quantity)));
+    const quantity = Number(item.quantity);
+    const completed = Number(item.completed_quantity || 0);
+    if (Number.isFinite(quantity) && quantity > 0 && Number.isFinite(completed)) {
+      const percentage = Math.max(0, Math.min(100, (completed / quantity) * 100));
+      const track = node('div', 'completion-track');
+      track.setAttribute('role', 'progressbar');
+      track.setAttribute('aria-label', fill(t('completionFor'), { model: item.model || t('model') }));
+      track.setAttribute('aria-valuemin', '0');
+      track.setAttribute('aria-valuemax', '100');
+      track.setAttribute('aria-valuenow', String(Math.round(percentage)));
+      const bar = node('span');
+      bar.style.width = `${percentage}%`;
+      track.appendChild(bar);
+      cell.appendChild(track);
+    }
+    return cell;
+  }
+
+  function itemRow(item) {
+    const row = node('tr');
+    append(row,
+      node('td', 'item-model', item.model || t('notAvailable')),
+      node('td', 'item-description', localised(item, 'description') || t('notAvailable'))
+    );
+    const ordered = node('td');
+    ordered.appendChild(quantityWithUnit(item.quantity, item.unit));
+    append(row, ordered, completionCell(item));
+    const status = node('td');
+    status.appendChild(statusPill(item.status));
+    row.appendChild(status);
+    return row;
+  }
+
+  function factoryGroup(batch, items) {
+    const section = node('section', 'factory-group');
+    const head = node('header', 'factory-group__head');
+    const total = items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+    const completed = items.reduce((sum, item) => sum + (Number(item.completed_quantity) || 0), 0);
+    append(head,
+      node('h3', 'factory-code', factoryLabel(batch)),
+      node('span', 'factory-totals', fill(t('batchTotals'), {
+        completed: formatNumber(completed),
+        quantity: formatNumber(total)
+      }))
+    );
+
+    const tableWrap = node('div', 'items-table-wrap');
+    const table = node('table', 'items-table');
+    const caption = node('caption', 'customer-sr-only', factoryLabel(batch));
+    const thead = node('thead');
+    const headerRow = node('tr');
+    [t('model'), t('description'), t('orderedQuantity'), t('completedQuantity'), t('itemStatus')]
+      .forEach((label) => headerRow.appendChild(node('th', '', label)));
+    thead.appendChild(headerRow);
+    const tbody = node('tbody');
+    items.forEach((item) => tbody.appendChild(itemRow(item)));
+    append(table, caption, thead, tbody);
+    tableWrap.appendChild(table);
+    append(section, head, tableWrap);
+    return section;
+  }
+
+  function sectionHeading(title, description) {
+    const header = node('header', 'detail-section__head');
+    append(header, node('h2', '', title), description ? node('p', '', description) : null);
+    return header;
+  }
+
+  function renderItems(detail) {
+    const section = node('section', 'detail-section');
+    section.appendChild(sectionHeading(t('factoryItems'), t('factoryItemsDescription')));
+    if (!detail.items.length) {
+      section.appendChild(node('p', 'detail-inline-empty', t('noItems')));
+      return section;
+    }
+
+    const groups = node('div', 'factory-groups');
+    const knownBatchIds = new Set(detail.batches.map((batch) => String(batch.id)));
+    detail.batches.forEach((batch) => {
+      const items = detail.items.filter((item) => String(item.factory_batch_id) === String(batch.id));
+      groups.appendChild(factoryGroup(batch, items));
+    });
+    const unassigned = detail.items.filter((item) => !item.factory_batch_id || !knownBatchIds.has(String(item.factory_batch_id)));
+    if (unassigned.length) groups.appendChild(factoryGroup(null, unassigned));
+    section.appendChild(groups);
+    return section;
+  }
+
+  function fileSize(bytes) {
+    const size = Number(bytes);
+    if (!Number.isFinite(size) || size < 0) return '';
+    if (size < 1024) return `${formatNumber(size)} B`;
+    if (size < 1024 * 1024) return `${formatNumber((size / 1024).toFixed(1))} KB`;
+    return `${formatNumber((size / (1024 * 1024)).toFixed(1))} MB`;
+  }
+
+  function isImage(file) {
+    const mime = String(file.mime_type || '').toLowerCase();
+    const name = String(file.original_name || '').toLowerCase();
+    return mime.startsWith('image/') || (normalise(file.kind) === 'photo' && /\.(jpe?g|png|gif|webp|avif)$/.test(name));
+  }
+
+  function fileType(file) {
+    const name = String(file.original_name || '');
+    const extension = name.includes('.') ? name.split('.').pop() : '';
+    if (extension && extension.length <= 6) return extension;
+    const mimePart = String(file.mime_type || '').split('/').pop();
+    return mimePart && mimePart.length <= 8 ? mimePart : t('file');
+  }
+
+  function photoCard(file) {
+    const figure = node('figure', 'file-photo');
+    const name = file.original_name || t('photo');
+    if (file.signedUrl) {
+      const link = node('a');
+      link.href = file.signedUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label', fill(t('openPhoto'), { name }));
+      const image = node('img');
+      image.src = file.signedUrl;
+      image.alt = name;
+      image.loading = 'lazy';
+      link.appendChild(image);
+      figure.appendChild(link);
+    } else {
+      figure.appendChild(node('p', 'file-error', t('fileUnavailable')));
+    }
+    figure.appendChild(node('figcaption', '', name));
+    return figure;
+  }
+
+  function attachmentLink(file) {
+    if (!file.signedUrl) return node('p', 'file-error', `${file.original_name || t('attachment')}: ${t('fileUnavailable')}`);
+    const name = file.original_name || t('attachment');
+    const link = node('a', 'file-link');
+    link.href = file.signedUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', fill(t('openAttachment'), { name }));
+    const body = node('span', 'file-link__body');
+    append(body,
+      node('span', 'file-link__name', name),
+      node('span', 'file-link__meta', [file.kind || t('attachment'), fileSize(file.size_bytes)].filter(Boolean).join(' · '))
+    );
+    append(link, node('span', 'file-link__type', fileType(file)), body);
+    return link;
+  }
+
+  function updateFiles(update, files) {
+    const related = files.filter((file) => String(file.progress_update_id) === String(update.id));
+    if (!related.length) return null;
+    const wrapper = node('div', 'timeline-entry__files');
+    const photos = related.filter(isImage);
+    const attachments = related.filter((file) => !isImage(file));
+    if (photos.length) {
+      const gallery = node('div', 'file-gallery');
+      photos.forEach((file) => gallery.appendChild(photoCard(file)));
+      wrapper.appendChild(gallery);
+    }
+    if (attachments.length) {
+      const list = node('div', 'file-list');
+      attachments.forEach((file) => list.appendChild(attachmentLink(file)));
+      wrapper.appendChild(list);
+    }
+    return wrapper;
+  }
+
+  function updateDate(update) {
+    return update.occurred_on || update.published_at;
+  }
+
+  function latestFirst(a, b, primary, secondary) {
+    const aDate = parseDate(a[primary] || a[secondary]);
+    const bDate = parseDate(b[primary] || b[secondary]);
+    const aTime = aDate ? aDate.getTime() : 0;
+    const bTime = bDate ? bDate.getTime() : 0;
+    if (bTime !== aTime) return bTime - aTime;
+    const aSecondary = parseDate(a[secondary]);
+    const bSecondary = parseDate(b[secondary]);
+    return (bSecondary ? bSecondary.getTime() : 0) - (aSecondary ? aSecondary.getTime() : 0);
+  }
+
+  function timelineEntry(update, detail) {
+    const entry = node('article', 'timeline-entry');
+    const rail = node('div', 'timeline-entry__rail');
+    rail.appendChild(node('span', 'timeline-entry__dot'));
+    const body = node('div', 'timeline-entry__body');
+    const meta = node('div', 'timeline-entry__meta');
+    const batch = detail.batches.find((candidate) => String(candidate.id) === String(update.factory_batch_id));
+    append(meta,
+      stageTag(update.stage),
+      node('time', 'timeline-entry__date', formatDate(updateDate(update))),
+      batch ? node('span', 'timeline-entry__factory', factoryLabel(batch)) : null
+    );
+    const dateElement = meta.querySelector('time');
+    if (updateDate(update)) dateElement.dateTime = String(updateDate(update));
+    append(body,
+      meta,
+      node('h3', 'timeline-entry__title', localised(update, 'title') || translatedStage(update.stage))
+    );
+    const note = localised(update, 'note');
+    if (note) body.appendChild(node('p', 'timeline-entry__note', note));
+
+    const itemIds = detail.links
+      .filter((link) => String(link.progress_update_id) === String(update.id))
+      .map((link) => String(link.order_item_id));
+    if (itemIds.length) {
+      const models = detail.items
+        .filter((item) => itemIds.includes(String(item.id)))
+        .map((item) => item.model)
+        .filter(Boolean);
+      if (models.length) {
+        const related = node('p', 'timeline-entry__items');
+        append(related, node('strong', '', `${t('relatedItems')}: `), document.createTextNode(models.join(', ')));
+        body.appendChild(related);
+      }
+    }
+    append(body, updateFiles(update, detail.files));
+    append(entry, rail, body);
+    return entry;
+  }
+
+  function renderTimeline(detail) {
+    const section = node('section', 'detail-section');
+    section.appendChild(sectionHeading(t('timelineTitle'), t('timelineDescription')));
+    if (!detail.updates.length) {
+      section.appendChild(node('p', 'detail-inline-empty', t('noUpdates')));
+      return section;
+    }
+    const list = node('div', 'timeline-list');
+    detail.updates.slice()
+      .sort((a, b) => latestFirst(a, b, 'occurred_on', 'published_at'))
+      .forEach((update) => list.appendChild(timelineEntry(update, detail)));
+    section.appendChild(list);
+    return section;
+  }
+
+  function safeExternalUrl(value) {
+    if (!value) return null;
+    try {
+      const url = new URL(String(value));
+      return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function shipmentFact(label, value) {
+    if (value === null || value === undefined || String(value).trim() === '') return null;
+    const wrapper = node('div');
+    append(wrapper, node('dt', '', label), node('dd', '', value));
+    return wrapper;
+  }
+
+  function shipmentCard(shipment) {
+    const card = node('article', 'shipment-card');
+    const head = node('header', 'shipment-card__head');
+    const vessel = node('div');
+    append(vessel,
+      node('h3', 'shipment-vessel', shipment.vessel_name || t('shipment')),
+      shipment.voyage ? node('span', 'shipment-voyage', `${t('voyage')}: ${shipment.voyage}`) : null
+    );
+    append(head, vessel, statusPill(shipment.status));
+
+    const facts = node('dl', 'shipment-facts');
+    append(facts,
+      shipmentFact(t('containerNo'), shipment.container_no),
+      shipmentFact(t('blNo'), shipment.bl_no),
+      shipmentFact(t('etd'), shipment.etd ? formatDate(shipment.etd) : ''),
+      shipmentFact(t('eta'), shipment.eta ? formatDate(shipment.eta) : ''),
+      shipmentFact(t('currentLocation'), shipment.current_location)
+    );
+
+    const foot = node('footer', 'shipment-card__foot');
+    const updated = shipment.last_updated
+      ? fill(t('lastUpdated'), { date: formatDate(shipment.last_updated, true) })
+      : t('notAvailable');
+    foot.appendChild(node('span', 'shipment-updated', updated));
+    const trackingUrl = safeExternalUrl(shipment.carrier_tracking_url);
+    if (trackingUrl) {
+      const link = node('a', 'tracking-link', t('trackShipment'));
+      link.href = trackingUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      foot.appendChild(link);
+    }
+    append(card, head, facts, foot);
+    return card;
+  }
+
+  function renderShipments(detail) {
+    const section = node('section', 'detail-section');
+    section.appendChild(sectionHeading(t('shipmentsTitle'), t('shipmentsDescription')));
+    if (!detail.shipments.length) {
+      section.appendChild(node('p', 'detail-inline-empty', t('noShipments')));
+      return section;
+    }
+    const grid = node('div', 'shipment-grid');
+    detail.shipments.slice()
+      .sort((a, b) => latestFirst(a, b, 'last_updated', 'etd'))
+      .forEach((shipment) => grid.appendChild(shipmentCard(shipment)));
+    section.appendChild(grid);
+    return section;
+  }
+
+  function renderOrderDetail() {
+    const detail = state.detail;
+    ui.detail.replaceChildren();
+    if (!detail) return;
+    append(ui.detail,
+      renderOverview(detail),
+      renderItems(detail),
+      renderTimeline(detail),
+      renderShipments(detail)
+    );
+  }
+
+  function bindEvents() {
+    if (!sharedI18n) {
+      document.querySelectorAll('[data-lang-btn]').forEach((button) => {
+        button.addEventListener('click', () => i18n.setLang(button.getAttribute('data-lang-btn')));
+      });
+    }
+    ui.loginForm.addEventListener('submit', handleLogin);
+    ui.loginEmail.addEventListener('input', () => ui.loginEmail.removeAttribute('aria-invalid'));
+    ui.logout.addEventListener('click', handleLogout);
+    ui.backToOrders.addEventListener('click', backToOrders);
+    document.getElementById('retryOrdersButton').addEventListener('click', loadOrders);
+    document.getElementById('retryDetailButton').addEventListener('click', () => {
+      if (state.selectedId) selectOrder(state.selectedId);
+    });
+    document.getElementById('reloadPageButton').addEventListener('click', () => window.location.reload());
+    i18n.onChange(applyLanguage);
+  }
+
+  async function initialise() {
+    bindEvents();
+    applyLanguage();
+    document.querySelectorAll('[data-year]').forEach((element) => {
+      element.textContent = String(new Date().getFullYear());
+    });
+
+    const config = window.AOFANDISI_ORDER_CONFIG || {};
+    if (!String(config.supabaseUrl || '').trim() || !String(config.supabaseAnonKey || '').trim()) {
+      showPrimaryView('config');
+      return;
+    }
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+      showPrimaryView('fatal');
+      return;
+    }
+
+    try {
+      state.client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+    } catch (_) {
+      showPrimaryView('fatal');
+      return;
+    }
+
+    showPrimaryView('loading');
+    const { data, error } = await state.client.auth.getSession();
+    if (error) {
+      state.authMessage = { type: 'error', key: 'sessionRestoreError' };
+      showPrimaryView('login');
+      showMessage(ui.authMessage, state.authMessage);
+    } else if (data && data.session) {
+      activateSession(data.session);
+    } else {
+      showPrimaryView('login');
+    }
+
+    state.client.auth.onAuthStateChange((event, session) => {
+      window.setTimeout(() => {
+        if (event === 'SIGNED_OUT') {
+          resetSession();
+          return;
+        }
+        if (!session) return;
+        if (event === 'SIGNED_IN') {
+          const currentUser = state.session && state.session.user ? state.session.user.id : null;
+          const nextUser = session.user ? session.user.id : null;
+          if (!state.session || currentUser !== nextUser || state.ordersStatus === 'idle') activateSession(session);
+          else state.session = session;
+        } else if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+          state.session = session;
+          renderAccount();
+        }
+      }, 0);
+    });
+  }
+
+  initialise().catch(() => showPrimaryView('fatal'));
+})();

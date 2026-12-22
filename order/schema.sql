@@ -271,7 +271,9 @@ as $$
 declare
     path_order_id uuid;
 begin
-    path_order_id := (storage.foldername(object_name))[1]::uuid;
+    -- 对象路径固定为 order_id/... 第一段即订单主键；用 split_part 取代 storage.foldername，
+    -- 避免函数体解析依赖 storage schema 的权限。
+    path_order_id := (split_part(object_name, '/', 1))::uuid;
     return coalesce(
         public.can_access_order(path_order_id)
         and exists (

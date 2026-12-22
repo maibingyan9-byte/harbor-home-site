@@ -1,5 +1,5 @@
 -- AOFANDISI 私密订单中心初始化脚本。
--- VERSION 2 — 2026-12-22：已移除 storage.objects 的建桶与建策略语句，避免 42501 回滚。
+-- VERSION 3 — 2026-12-22：补充表级 GRANT，修复登录后查询报 42501 permission denied。
 -- 本脚本可重复执行：不删除表、不清空数据，仅补齐结构并重建本脚本管理的函数、触发器和策略。
 
 begin;
@@ -530,6 +530,15 @@ drop policy if exists shipments_select_accessible on public.shipments;
 create policy shipments_select_accessible
     on public.shipments for select to authenticated
     using (public.can_access_order(order_id));
+
+-- 表级授权：RLS 只负责「哪一行可见」，能否访问表由 GRANT 决定。
+-- 缺少这一段时，登录用户查询会直接得到 42501 permission denied for table。
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+revoke all on all tables in schema public from anon;
+grant execute on all functions in schema public to anon, authenticated;
+alter default privileges in schema public
+    grant select, insert, update, delete on tables to authenticated;
 
 -- 私有文件桶 order-files、以及 storage.objects 的访问策略不在此脚本内创建。
 -- 原因：Supabase 新版把 storage.objects 的所有者交给 supabase_storage_admin，

@@ -1,6 +1,27 @@
 {
  "items": [
   {
+   "id": "2026-12-20-case-01",
+   "tag": "case",
+   "title_en": "Ten containers in one month: one order split across three factories",
+   "client_en": "Client A · Saudi Arabia · hotel refurbishment · 10 × 45HQ",
+   "stats": [
+    { "value": "10 × 45HQ", "label_en": "Loaded in 30 days" },
+    { "value": "3", "label_en": "Factories in parallel" },
+    { "value": "6", "label_en": "Product families" },
+    { "value": "Day 28", "label_en": "Last container loaded" }
+   ],
+   "brief_en": "A single purchase order covering six product families, with all ten 45HQ containers required inside thirty days. No single factory in Guzhen could carry that volume on that timeline, and the client's contractor had a fixed handover date on site.",
+   "plan_en": [
+    "Split the order by product family across three audited factories, so no factory took more than 40% of the volume.",
+    "Locked materials on day 1 against the full ten-container quantity — drivers and LED chips ordered before any assembly started.",
+    "Set weekly milestones (day 7 / 14 / 21 / 28) with a photo record at each one, instead of checking only at the end.",
+    "Booked all ten 45HQ containers with the carrier on day 5, so sailing dates were secured before production finished.",
+    "Inspected each batch as it completed, so a defect found in week two never reached the loading yard."
+   ],
+   "outcome_en": "The last container was loaded on day 28, two days inside the deadline. Nothing was re-worked after inspection, because problems were caught at the day 7 and day 14 milestones rather than in the yard. The same milestone records are what this client now sees in their order portal."
+  },
+  {
    "id": "2026-12-19-loading-01",
    "tag": "loading",
    "image": "assets/uploads/updates/loading-01.jpg",

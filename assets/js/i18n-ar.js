@@ -57,6 +57,10 @@ window.SITE_AR = {
   "Inspection": "الفحص",
   "Factory audit": "تدقيق المصنع",
   "Container loading": "تحميل الحاوية",
+  "Client case study": "دراسة حالة عميل",
+  "The brief": "المتطلبات",
+  "Our plan": "خطتنا",
+  "Outcome": "النتيجة",
   "Inspection & loading": "الفحص والتحميل",
   "Production & updates": "الإنتاج والتحديثات",
   "Export & documents": "التصدير والمستندات",
@@ -550,6 +554,7 @@ window.SITE_AR = {
   "Client details always concealed": "بيانات العميل تُخفى دائماً",
   "Real photos, no stock images": "صور حقيقية، لا صور جاهزة",
   "Updated batch by batch": "يُحدَّث دفعة بدفعة",
+  "Proof, kept in one place: which factory we audited, what we checked before shipment, what actually went on the truck — plus written case studies of how a tight deadline was met. Tap any photo to enlarge it.": "الأدلة في مكان واحد: أي مصنع دققناه، وما فحصناه قبل الشحن، وما دخل الحاوية فعلاً — إضافة إلى دراسات حالة مكتوبة عن كيفية إنجاز موعد تسليم ضيق. اضغط أي صورة لتكبيرها.",
   "What inspection covers": "ما يشمله الفحص",
   "Who handles your order": "من يتولى طلبك",
   "One person quotes, audits, inspects and loads — with the same checklist every time.":

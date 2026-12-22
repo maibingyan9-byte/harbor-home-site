@@ -30,12 +30,14 @@
   var TAG_CLASS = {
     factory: 'tag--factory',
     inspection: 'tag--inspection',
-    loading: 'tag--loading'
+    loading: 'tag--loading',
+    case: 'tag--case'
   };
   var TAG_LABEL = {
     factory: 'Factory audit',
     inspection: 'Inspection',
-    loading: 'Container loading'
+    loading: 'Container loading',
+    case: 'Client case study'
   };
 
   function esc(value) {
@@ -236,6 +238,8 @@
   }
 
   function updateCard(item) {
+    if (item.tag === 'case') return caseCard(item);
+
     var tag = TAG_CLASS[item.tag] || '';
     var label = TAG_LABEL[item.tag] || item.tag || '';
 
@@ -251,6 +255,48 @@
           '</div>' +
           '<h3 data-en="' + esc(item.title_en) + '">' + esc(item.title_en) + '</h3>' +
           '<p data-en="' + esc(item.body_en) + '">' + esc(item.body_en) + '</p>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  /* 客户案例分析：横跨整行的版式，结构为「需求 → 计划 → 结果」，右侧一组关键数据。
+     内容全部来自 content/updates.json 中 tag 为 case 的条目。 */
+  function caseCard(item) {
+    var stats = (item.stats || []).map(function (stat) {
+      return (
+        '<div class="ccard__stat">' +
+          '<b>' + esc(stat.value) + '</b>' +
+          '<small data-en="' + esc(stat.label_en) + '">' + esc(stat.label_en) + '</small>' +
+        '</div>'
+      );
+    }).join('');
+
+    var plan = (item.plan_en || []).map(function (step) {
+      return '<li data-en="' + esc(step) + '">' + esc(step) + '</li>';
+    }).join('');
+
+    return (
+      '<article class="ccard reveal" data-tags="case">' +
+        '<header class="ccard__head">' +
+          '<span class="tag tag--case" data-en="Client case study">Client case study</span>' +
+          '<h3>' + esc(item.title_en) + '</h3>' +
+          '<p class="ccard__client">' + esc(item.client_en) + '</p>' +
+        '</header>' +
+        (stats ? '<div class="ccard__stats">' + stats + '</div>' : '') +
+        '<div class="ccard__cols">' +
+          '<div>' +
+            '<h4 data-en="The brief">The brief</h4>' +
+            '<p>' + esc(item.brief_en) + '</p>' +
+          '</div>' +
+          '<div>' +
+            '<h4 data-en="Our plan">Our plan</h4>' +
+            (plan ? '<ol class="ccard__plan">' + plan + '</ol>' : '') +
+          '</div>' +
+          '<div>' +
+            '<h4 data-en="Outcome">Outcome</h4>' +
+            '<p>' + esc(item.outcome_en) + '</p>' +
+          '</div>' +
         '</div>' +
       '</article>'
     );

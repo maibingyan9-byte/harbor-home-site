@@ -1,0 +1,11 @@
+factory_code,model,description_en,description_ar,quantity,completed_quantity,unit,status
+A,AFD-P101,Modern pendant light 6W 3000K gold finish,ثريا حديثة 6 واط إضاءة دافئة لون ذهبي,120,0,pcs,pending
+A,AFD-P102,Modern pendant light 12W 4000K black finish,ثريا حديثة 12 واط إضاءة محايدة لون أسود,80,0,pcs,pending
+A,AFD-W201,Wall sconce 5W IP44 bathroom,مصباح جداري 5 واط مقاوم للرطوبة للحمام,200,0,pcs,pending
+A,AFD-C301,Ceiling light 24W round dimmable,مصباح سقف دائري 24 واط قابل للتعتيم,150,0,pcs,pending
+B,AFD-S401,LED strip 5m 3000K IP20 with driver,شريط ليد 5 متر إضاءة دافئة مع محول,300,0,roll,pending
+B,AFD-S402,LED strip 10m 4000K IP65 with driver,شريط ليد 10 متر محايد مقاوم للماء مع محول,180,0,roll,pending
+B,AFD-D501,Track spotlight 15W 36 degree,سبوت لايت على مسار 15 واط زاوية 36 درجة,240,0,pcs,pending
+B,AFD-D502,Track spotlight 30W 24 degree,سبوت لايت على مسار 30 واط زاوية 24 درجة,160,0,pcs,pending
+B,AFD-L601,Linear office light 1200mm 36W,مصباح مكتبي خطي 1200 ملم 36 واط,90,0,pcs,pending
+B,AFD-L602,Linear office light 600mm 18W,مصباح مكتبي خطي 600 ملم 18 واط,120,0,pcs,pending

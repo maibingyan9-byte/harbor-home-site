@@ -529,28 +529,49 @@ create policy shipments_select_accessible
     using (public.can_access_order(order_id));
 
 -- 私有文件桶；重复执行时也确保不会被改为公开桶。
-insert into storage.buckets (id, name, public)
-values ('order-files', 'order-files', false)
-on conflict (id) do update set public = excluded.public;
+--
+-- Supabase 新版把 storage.objects 的所有者交给了 supabase_storage_admin，
+-- 普通 SQL 会话没有该表的写权限，直接执行会报 42501 并导致整段脚本回滚。
+-- 因此存储层操作逐条容错：能执行就执行，权限不足只提示，不中断建表。
+do $$
+begin
+    execute $q$insert into storage.buckets (id, name, public)
+        values ('order-files', 'order-files', false)
+        on conflict (id) do update set public = excluded.public$q$;
+exception when others then
+    raise notice 'storage bucket setup skipped: %', sqlerrm;
+end $$;
 
 -- 对象路径统一使用 order_id/category/uuid-filename，例如：
 -- 订单UUID/pi/随机UUID-文件原名.pdf。
 -- 管理员可管理本桶全部对象；客户仅能下载路径第一段属于其可访问订单的对象。
-alter table storage.objects enable row level security;
+do $$
+begin
+    execute $q$alter table storage.objects enable row level security$q$;
+exception when others then
+    raise notice 'storage rls toggle skipped: %', sqlerrm;
+end $$;
 
-drop policy if exists order_files_storage_admin_all on storage.objects;
-create policy order_files_storage_admin_all
-    on storage.objects for all to authenticated
-    using (bucket_id = 'order-files' and public.is_admin())
-    with check (bucket_id = 'order-files' and public.is_admin());
+do $$
+begin
+    execute $q$drop policy if exists order_files_storage_admin_all on storage.objects$q$;
+    execute $q$create policy order_files_storage_admin_all
+        on storage.objects for all to authenticated
+        using (bucket_id = 'order-files' and public.is_admin())
+        with check (bucket_id = 'order-files' and public.is_admin())$q$;
+exception when others then
+    raise notice 'storage admin policy skipped: %', sqlerrm;
+end $$;
 
-drop policy if exists order_files_storage_customer_select on storage.objects;
-create policy order_files_storage_customer_select
-    on storage.objects for select to authenticated
-    using (
-        bucket_id = 'order-files'
-        and public.can_access_order_file(name)
-    );
+do $$
+begin
+    execute $q$drop policy if exists order_files_storage_customer_select on storage.objects$q$;
+    execute $q$create policy order_files_storage_customer_select
+        on storage.objects for select to authenticated
+        using (bucket_id = 'order-files' and public.can_access_order_file(name))$q$;
+exception when others then
+    raise notice 'storage customer policy skipped: %', sqlerrm;
+end $$;
 
 commit;
 

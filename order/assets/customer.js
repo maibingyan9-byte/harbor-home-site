@@ -1109,10 +1109,15 @@
       .filter((link) => String(link.progress_update_id) === String(update.id))
       .map((link) => String(link.order_item_id));
     if (itemIds.length) {
+      // 每个型号带上所属工厂的专属订单编号，客户才知道是哪个工厂做的。
       const models = detail.items
         .filter((item) => itemIds.includes(String(item.id)))
-        .map((item) => item.model)
-        .filter(Boolean);
+        .filter((item) => item.model)
+        .map((item) => {
+          const batch = detail.batches.find((candidate) => String(candidate.id) === String(item.factory_batch_id));
+          const code = batch ? factoryLabel(batch) : '';
+          return code ? `${code} · ${item.model}` : item.model;
+        });
       if (models.length) {
         const related = node('p', 'timeline-entry__items');
         append(related, node('strong', '', `${t('relatedItems')}: `), document.createTextNode(models.join(', ')));

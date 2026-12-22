@@ -10,6 +10,7 @@ window.SITE_AR = {
   "Products": "المنتجات",
   "Sockets": "المقابس",
   "Daily updates": "تحديثات يومية",
+  "Order tracking": "تتبع الطلب",
   "How we work": "كيف نعمل",
   "About us": "من نحن",
   "Contact": "اتصل بنا",

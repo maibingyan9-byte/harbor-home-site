@@ -517,17 +517,14 @@
       const top = node('span', 'order-list__top');
       const names = node('span');
       append(names,
-        node('span', 'order-list__number', order.order_number || order.client_order_number || t('unnamedOrder')),
-        order.client_order_number && order.client_order_number !== order.order_number
-          ? node('span', 'order-list__client', `${t('clientOrder')}: ${order.client_order_number}`)
-          : null
+        node('span', 'order-list__number', orderName(order))
       );
       append(top, names, statusPill(order.status));
 
       const meta = node('span', 'order-list__meta');
       append(meta,
-        node('span', '', order.confirmed_on ? t('confirmedOn') : ''),
-        node('span', '', order.confirmed_on ? formatDate(order.confirmed_on) : t('awaitingConfirmation'))
+        node('span', '', t('orderTotal')),
+        node('span', '', formatAmount(order.total_amount, order.currency))
       );
       append(button, top, meta);
       ui.orderList.appendChild(button);
@@ -856,11 +853,9 @@
     const inspection = plannedInspection(order);
     const loading = plannedLoading(order);
     const facts = node('dl', 'detail-facts');
+    // 客户只看商务条件：订单号 / 客户 PO / PI 号不再展示，避免与工厂专属编号混淆。
     append(facts,
-      fact(t('orderNumber'), order.order_number),
       fact(t('confirmedDate'), order.confirmed_on ? formatDate(order.confirmed_on) : t('awaitingConfirmation')),
-      fact(t('clientPo'), order.client_order_number),
-      fact(t('piNumber'), order.pi_number),
       fact(t('paymentTerms'), paymentTerms(order)),
       fact(t('orderTotal'), formatAmount(order.total_amount, order.currency)),
       fact(t('plannedInspection'), inspection ? formatDate(inspection) : ''),

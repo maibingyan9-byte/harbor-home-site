@@ -1,4 +1,5 @@
 -- AOFANDISI 私密订单中心初始化脚本。
+-- VERSION 2 — 2026-12-22：已移除 storage.objects 的建桶与建策略语句，避免 42501 回滚。
 -- 本脚本可重复执行：不删除表、不清空数据，仅补齐结构并重建本脚本管理的函数、触发器和策略。
 
 begin;
@@ -528,50 +529,11 @@ create policy shipments_select_accessible
     on public.shipments for select to authenticated
     using (public.can_access_order(order_id));
 
--- 私有文件桶；重复执行时也确保不会被改为公开桶。
---
--- Supabase 新版把 storage.objects 的所有者交给了 supabase_storage_admin，
--- 普通 SQL 会话没有该表的写权限，直接执行会报 42501 并导致整段脚本回滚。
--- 因此存储层操作逐条容错：能执行就执行，权限不足只提示，不中断建表。
-do $$
-begin
-    execute $q$insert into storage.buckets (id, name, public)
-        values ('order-files', 'order-files', false)
-        on conflict (id) do update set public = excluded.public$q$;
-exception when others then
-    raise notice 'storage bucket setup skipped: %', sqlerrm;
-end $$;
-
--- 对象路径统一使用 order_id/category/uuid-filename，例如：
--- 订单UUID/pi/随机UUID-文件原名.pdf。
--- 管理员可管理本桶全部对象；客户仅能下载路径第一段属于其可访问订单的对象。
-do $$
-begin
-    execute $q$alter table storage.objects enable row level security$q$;
-exception when others then
-    raise notice 'storage rls toggle skipped: %', sqlerrm;
-end $$;
-
-do $$
-begin
-    execute $q$drop policy if exists order_files_storage_admin_all on storage.objects$q$;
-    execute $q$create policy order_files_storage_admin_all
-        on storage.objects for all to authenticated
-        using (bucket_id = 'order-files' and public.is_admin())
-        with check (bucket_id = 'order-files' and public.is_admin())$q$;
-exception when others then
-    raise notice 'storage admin policy skipped: %', sqlerrm;
-end $$;
-
-do $$
-begin
-    execute $q$drop policy if exists order_files_storage_customer_select on storage.objects$q$;
-    execute $q$create policy order_files_storage_customer_select
-        on storage.objects for select to authenticated
-        using (bucket_id = 'order-files' and public.can_access_order_file(name))$q$;
-exception when others then
-    raise notice 'storage customer policy skipped: %', sqlerrm;
-end $$;
+-- 私有文件桶 order-files、以及 storage.objects 的访问策略不在此脚本内创建。
+-- 原因：Supabase 新版把 storage.objects 的所有者交给 supabase_storage_admin，
+-- 外部 SQL 会话对其执行 DDL 会报 42501 并回滚整个事务。
+-- 请改在控制台执行：Storage → New bucket 建私有桶 order-files，
+-- 再在 Storage → Policies 为其添加访问策略（步骤见 order/README 说明）。
 
 commit;
 

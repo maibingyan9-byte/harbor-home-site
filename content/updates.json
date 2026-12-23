@@ -3,7 +3,6 @@
   {
    "id": "2026-12-23-case-05",
    "tag": "case",
-   "draft": true,
    "title_en": "Six yuan a piece, one container, thirty days — so we stopped buying the finished product",
    "client_en": "Client E · Egypt · wholesale distributor · 1 × 40HQ, mixed wattages",
    "stats": [
@@ -20,7 +19,7 @@
     "Set day 15 as a materials checkpoint, not a production checkpoint: a shortfall had to surface with two weeks left on the clock, not two days.",
     "Inspected components before assembly and sent the component test reports to the client for written approval before the line started."
    ],
-   "outcome_en": "At the day 15 checkpoint the components had still not reached the assembly plant. We negotiated two-day delivery of the missing parts on site and put the line on 24-hour shift rotation to recover the lost days. All units were loaded on day 28 with no rework, every component passed inspection before assembly, and the reports went to the client for confirmation. The same client placed a second order for two containers on the identical production requirement."
+   "outcome_en": "At the day 15 checkpoint the components had still not reached the assembly plant. We negotiated two-day delivery of the missing parts on site and put the line on 24-hour shift rotation to recover the lost days. All units were loaded on day 28 with no rework, every component passed inspection before assembly, and the reports went to the client for confirmation. The process changed afterwards: later orders of this type run to a per-component delivery date — eight parts, eight deadlines — instead of one single check on day 15. The same client placed a second order for two containers on the identical production requirement."
   },
   {
    "id": "2026-12-20-case-01",

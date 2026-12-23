@@ -585,6 +585,25 @@
     showPrimaryView('portal');
     renderAccount();
     loadOrders();
+    if (session && session.user) logAccess('sign_in', {});
+  }
+
+  // 访问记录只供管理员查看；写入失败不能影响客户正常使用。
+  function logAccess(action, options) {
+    if (!state.client || !state.session || !state.session.user) return;
+    const payload = {
+      user_id: state.session.user.id,
+      action,
+      customer_id: (options && options.customerId) || null,
+      order_id: (options && options.orderId) || null,
+      detail: (options && options.detail) || null
+    };
+    state.client
+      .from('access_logs')
+      .insert(payload)
+      .then(({ error }) => {
+        if (error) console.warn('access log skipped', error.message);
+      });
   }
 
   async function handleLogin(event) {
@@ -774,6 +793,11 @@
       state.detailStatus = 'ready';
       renderAccount();
       renderDetailState();
+      logAccess('order_view', {
+        orderId: detail.order.id,
+        customerId: detail.order.customer_id,
+        detail: detail.order.order_number
+      });
     } catch (_) {
       if (request !== state.detailRequest || state.selectedId !== id) return;
       state.detail = null;
@@ -1007,6 +1031,15 @@
     return mimePart && mimePart.length <= 8 ? mimePart : t('file');
   }
 
+  function logFileOpen(file) {
+    const order = state.detail && state.detail.order;
+    logAccess('file_open', {
+      orderId: order ? order.id : null,
+      customerId: order ? order.customer_id : null,
+      detail: file.original_name || file.kind || null
+    });
+  }
+
   function photoCard(file) {
     const figure = node('figure', 'file-photo');
     const name = file.original_name || t('photo');
@@ -1016,6 +1049,7 @@
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.setAttribute('aria-label', fill(t('openPhoto'), { name }));
+      link.addEventListener('click', () => logFileOpen(file));
       const image = node('img');
       image.src = file.signedUrl;
       image.alt = name;
@@ -1037,6 +1071,7 @@
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.setAttribute('aria-label', fill(t('openAttachment'), { name }));
+    link.addEventListener('click', () => logFileOpen(file));
     const body = node('span', 'file-link__body');
     append(body,
       node('span', 'file-link__name', name),

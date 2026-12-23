@@ -98,6 +98,13 @@
     'storage.size': { en: 'Files size', ar: 'حجم الملفات' },
     'storage.actions': { en: 'Actions', ar: 'الإجراءات' },
     'storage.due': { en: 'Ready to clear', ar: 'جاهز للمسح' },
+    'activity.when': { en: 'When', ar: 'الوقت' },
+    'activity.who': { en: 'Customer and order', ar: 'العميل والطلب' },
+    'activity.action': { en: 'Action', ar: 'الإجراء' },
+    'activity.detail': { en: 'Detail', ar: 'التفصيل' },
+    'activity.sign_in': { en: 'Signed in', ar: 'تسجيل دخول' },
+    'activity.order_view': { en: 'Opened order', ar: 'عرض الطلب' },
+    'activity.file_open': { en: 'Opened file', ar: 'فتح ملف' },
     'storage.clear': { en: 'Clear files', ar: 'مسح الملفات' },
     'storage.delete': { en: 'Delete order', ar: 'حذف الطلب' },
     'storage.confirmClear': {
@@ -177,7 +184,11 @@
     storageTotal: $('storage-total'),
     storageTableWrap: $('storage-table-wrap'),
     storageEmpty: $('storage-empty'),
-    storageMessage: $('storage-message')
+    storageMessage: $('storage-message'),
+    activityRefresh: $('activity-refresh'),
+    activityTableWrap: $('activity-table-wrap'),
+    activityEmpty: $('activity-empty'),
+    activityMessage: $('activity-message')
   };
 
   const state = {
@@ -192,6 +203,7 @@
     items: [],
     shipments: [],
     storageUsage: [],
+    activity: [],
     selectedOrderId: null
   };
 
@@ -417,15 +429,20 @@
     showStatus(els.dashboardStatus, 'loading', t('data.loading'));
 
     try {
-      const [customers, orders, batches, items, shipments, usage] = await Promise.all([
+      const [customers, orders, batches, items, shipments, usage, activity] = await Promise.all([
         state.client.from('customers').select('*').order('company_name'),
         state.client.from('orders').select('*').order('order_number'),
         state.client.from('factory_batches').select('*').order('factory_code'),
         state.client.from('order_items').select('*').order('model'),
         state.client.from('shipments').select('*').order('last_updated', { ascending: false }),
-        state.client.from('order_storage_usage').select('*').order('order_number')
+        state.client.from('order_storage_usage').select('*').order('order_number'),
+        state.client
+          .from('access_logs')
+          .select('id,action,detail,created_at,orders(order_number),customers(company_name)')
+          .order('created_at', { ascending: false })
+          .limit(60)
       ]);
-      const failure = [customers, orders, batches, items, shipments, usage].find((result) => result.error);
+      const failure = [customers, orders, batches, items, shipments, usage, activity].find((result) => result.error);
       if (failure) throw failure.error;
       if (version !== state.authVersion || !state.isAdmin) return false;
 
@@ -435,6 +452,7 @@
       state.items = items.data || [];
       state.shipments = shipments.data || [];
       state.storageUsage = usage.data || [];
+      state.activity = activity.data || [];
       if (state.selectedOrderId && !state.orders.some((order) => order.id === state.selectedOrderId)) {
         state.selectedOrderId = null;
       }
@@ -685,6 +703,43 @@
     renderOrderList();
     renderManageOrder();
     renderStorage();
+    renderActivity();
+  }
+
+  // 客户访问记录：最近 60 条，最新的在最上面。
+  function renderActivity() {
+    if (!els.activityTableWrap) return;
+    const rows = state.activity || [];
+    els.activityTableWrap.replaceChildren();
+    els.activityEmpty.hidden = rows.length !== 0;
+    els.activityTableWrap.hidden = rows.length === 0;
+    if (!rows.length) return;
+
+    const table = makeNode('table', 'order-table');
+    const thead = makeNode('thead');
+    const head = makeNode('tr');
+    ['activity.when', 'activity.who', 'activity.action', 'activity.detail'].forEach((key) => {
+      head.append(makeNode('th', '', t(key)));
+    });
+    thead.append(head);
+    table.append(thead);
+
+    const body = makeNode('tbody');
+    rows.forEach((row) => {
+      const tr = makeNode('tr');
+      const when = row.created_at ? new Date(row.created_at) : null;
+      tr.append(makeNode('td', 'admin-ltr', when ? when.toLocaleString() : '—'));
+      const company = row.customers && row.customers.company_name ? row.customers.company_name : '—';
+      const order = row.orders && row.orders.order_number ? row.orders.order_number : '';
+      tr.append(makeNode('td', '', order ? company + ' · ' + order : company));
+      const actionKey = 'activity.' + row.action;
+      const actionText = t(actionKey);
+      tr.append(makeNode('td', '', actionText === actionKey ? row.action : actionText));
+      tr.append(makeNode('td', '', row.detail || '—'));
+      body.append(tr);
+    });
+    table.append(body);
+    els.activityTableWrap.append(table);
   }
 
   function formatBytes(bytes) {
@@ -1345,6 +1400,7 @@
     els.shipmentRecord.addEventListener('change', () => fillShipmentForm(els.shipmentRecord.value));
     els.newShipment.addEventListener('click', () => resetShipmentFields());
     els.storageRefresh.addEventListener('click', () => loadDashboard());
+    if (els.activityRefresh) els.activityRefresh.addEventListener('click', () => loadDashboard());
     els.retentionDays.addEventListener('change', renderStorage);
     els.storageTableWrap.addEventListener('click', handleStorageAction);
   }

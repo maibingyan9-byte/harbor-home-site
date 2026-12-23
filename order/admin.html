@@ -8,12 +8,12 @@
   <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
   <link rel="stylesheet" href="../assets/css/style.css?v=202612230015">
   <link rel="stylesheet" href="assets/order.css">
-  <link rel="stylesheet" href="assets/admin.css?v=202612232230">
+  <link rel="stylesheet" href="assets/admin.css?v=202612240055">
   <script src="assets/config.js" defer></script>
   <script src="assets/vendor/supabase-js.js" defer></script>
   <script src="assets/vendor/xlsx.full.min.js" defer></script>
   <script src="assets/i18n.js?v=202612222355" defer></script>
-  <script src="assets/admin.js?v=202612232230" defer></script>
+  <script src="assets/admin.js?v=202612240055" defer></script>
 </head>
 <body class="order-body admin-body">
   <header class="order-header">
@@ -86,6 +86,7 @@
         <a href="#manage-orders" data-en="Manage orders" data-ar="إدارة الطلبات">Manage orders</a>
         <a href="#publish-progress" data-en="Publish progress" data-ar="نشر التقدم">Publish progress</a>
         <a href="#shipments" data-en="Shipments" data-ar="الشحنات">Shipments</a>
+        <a href="#activity" data-en="Activity" data-ar="النشاط">Activity</a>
       </nav>
 
       <p id="dashboard-status" class="order-alert order-alert--neutral" role="status" aria-live="polite" hidden></p>
@@ -475,6 +476,19 @@
         <div id="storage-table-wrap" class="order-table-wrap" hidden></div>
         <p id="storage-empty" class="order-help" data-en="No orders yet." data-ar="لا توجد طلبات بعد.">No orders yet.</p>
         <p id="storage-message" class="order-alert" role="status" aria-live="polite" hidden></p>
+      </section>
+      <section id="activity" class="order-card admin-section" aria-labelledby="activity-title">
+        <div class="order-card__head">
+          <div>
+            <p class="order-eyebrow" data-en="07 · Customer activity" data-ar="٠٧ · نشاط العملاء">07 · Customer activity</p>
+            <h2 id="activity-title" class="order-card__title" data-en="Who opened their orders" data-ar="من فتح طلباته">Who opened their orders</h2>
+            <p class="order-card__desc" data-en="Sign-ins, order views and file opens from the customer portal. Use it to judge whether a client has actually seen an update before you follow up." data-ar="عمليات تسجيل الدخول وعرض الطلبات وفتح الملفات من بوابة العميل. استخدمها لمعرفة ما إذا كان العميل قد رأى التحديث فعلاً قبل أن تتابعه.">Sign-ins, order views and file opens from the customer portal. Use it to judge whether a client has actually seen an update before you follow up.</p>
+          </div>
+          <button id="activity-refresh" class="order-button order-button--secondary order-button--small" type="button" data-en="Refresh" data-ar="تحديث">Refresh</button>
+        </div>
+        <div id="activity-table-wrap" class="order-table-wrap" hidden></div>
+        <p id="activity-empty" class="order-help" data-en="No customer activity recorded yet." data-ar="لم يُسجل أي نشاط للعميل بعد.">No customer activity recorded yet.</p>
+        <p id="activity-message" class="order-alert" role="status" aria-live="polite" hidden></p>
       </section>
     </div>
   </main>

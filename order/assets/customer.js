@@ -740,7 +740,7 @@
       state.client.from('factory_batches').select('id,order_id,factory_code').eq('order_id', orderId).order('factory_code', { ascending: true }),
       state.client.from('order_items').select('id,order_id,factory_batch_id,model,description_en,description_ar,color,wattage,size_info,quantity,completed_quantity,unit,status').eq('order_id', orderId).order('model', { ascending: true }),
       state.client.from('progress_updates').select('id,order_id,factory_batch_id,stage,title_en,title_ar,note_en,note_ar,occurred_on,published_at').eq('order_id', orderId).not('published_at', 'is', null).order('occurred_on', { ascending: true }).order('created_at', { ascending: true }),
-      state.client.from('order_files').select('id,order_id,progress_update_id,kind,storage_path,original_name,mime_type,size_bytes,created_at').eq('order_id', orderId),
+      state.client.from('order_files').select('id,order_id,progress_update_id,kind,storage_path,original_name,mime_type,size_bytes,created_at').eq('order_id', orderId).order('created_at', { ascending: true }),
       state.client.from('shipments').select('id,order_id,vessel_name,voyage,container_no,bl_no,etd,eta,current_location,carrier_tracking_url,status,last_updated').eq('order_id', orderId).order('last_updated', { ascending: false })
     ]);
 

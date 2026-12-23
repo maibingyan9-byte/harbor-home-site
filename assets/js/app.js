@@ -503,6 +503,8 @@
           items = items.map(function (item, index) {
             return { item: item, index: index };
           }).sort(function (a, b) {
+            /* pin: true 的条目固定排在最前，其余按 id 中的日期倒序。 */
+            if (!!a.item.pin !== !!b.item.pin) return a.item.pin ? -1 : 1;
             var dateA = (a.item.id || '').slice(0, 10);
             var dateB = (b.item.id || '').slice(0, 10);
             return dateB.localeCompare(dateA) || b.index - a.index;

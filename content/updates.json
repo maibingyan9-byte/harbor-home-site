@@ -46,7 +46,8 @@
     "فحصنا المكونات عند وصولها وفق AQL 2.5 وأجرينا اختبار تعتيق 4 ساعات لكل محول قبل التجميع."
    ],
    "outcome_en": "At the day 15 checkpoint the components had still not reached the assembly plant. We negotiated two-day delivery of the missing parts on site and put the line on 24-hour shift rotation to recover the lost days. All units were sealed on day 28 with no rework, every component passed inspection before assembly, and the inspection video went to the client for confirmation. The process changed afterwards: later orders of this type run to a per-component delivery date — eight parts, eight deadlines — instead of one check on day 15. The client placed a second order for two containers on the same production standard and the same component suppliers.",
-   "outcome_ar": "عند نقطة التحقق في اليوم 15 لم تكن المكونات قد وصلت إلى مصنع التجميع. تفاوضنا على تسليم القطع الناقصة خلال يومين على أرض المصنع، وشغّلنا خط الإنتاج بورديات على مدار 24 ساعة لتعويض الأيام المفقودة. أُغلقت كل الكميات في اليوم 28 دون أي إعادة تصنيع، واجتاز كل مكوّن الفحص قبل التجميع، وأُرسل فيديو الفحص إلى العميل للتأكيد. ثم تغيّرت العملية: الطلبات اللاحقة من هذا النوع تُدار بموعد تسليم لكل مكوّن — ثماني قطع، ثمانية مواعيد — بدلاً من تحقق واحد في اليوم 15. وقدّم العميل طلباً ثانياً لحاويتين بنفس معيار الإنتاج ونفس موردي المكونات."
+   "outcome_ar": "عند نقطة التحقق في اليوم 15 لم تكن المكونات قد وصلت إلى مصنع التجميع. تفاوضنا على تسليم القطع الناقصة خلال يومين على أرض المصنع، وشغّلنا خط الإنتاج بورديات على مدار 24 ساعة لتعويض الأيام المفقودة. أُغلقت كل الكميات في اليوم 28 دون أي إعادة تصنيع، واجتاز كل مكوّن الفحص قبل التجميع، وأُرسل فيديو الفحص إلى العميل للتأكيد. ثم تغيّرت العملية: الطلبات اللاحقة من هذا النوع تُدار بموعد تسليم لكل مكوّن — ثماني قطع، ثمانية مواعيد — بدلاً من تحقق واحد في اليوم 15. وقدّم العميل طلباً ثانياً لحاويتين بنفس معيار الإنتاج ونفس موردي المكونات.",
+   "pin": true
   },
   {
    "id": "2026-12-23-case-02",
@@ -93,56 +94,8 @@
     "أنتجنا 20 وحدة كعينة أولى واعتمدها العميل — قوة الشد وشكل الشعاع وحرارة اللون — قبل بدء التشغيل الكامل.",
     "أرسلنا الأنودة إلى مصنع متخصص في القطع رقيقة الجدار لتجنّب التشوه واختلاف الدرجة."
    ],
-   "outcome_en": "The first trial assembly failed on holding force: after CNC machining the channel wall was too rough and three test fixtures slid straight off. We added a brushing pass before anodising, moved to N35 magnets and rebuilt the jigs inside 48 hours. The 500 sets were sealed on day 24 and passed the 5 kg pull test. The client has since added this model to regular purchasing at two containers a month.",
-   "outcome_ar": "فشل التجميع التجريبي الأول في قوة التثبيت: بعد التشغيل بالـ CNC كان جدار القناة خشنًا جداً فانزلقت ثلاث وحدات اختبار. أضفنا مرحلة تجليخ قبل الأنودة، وانتقلنا إلى مغناطيس N35، وأعدنا بناء التجهيزات خلال 48 ساعة. أُغلقت الوحدات الخمسمائة في اليوم 24 واجتازت اختبار الشد 5 كغ. وأضاف العميل هذا الموديل إلى مشترياته المنتظمة بحاويتين شهرياً."
-  },
-  {
-   "id": "2026-12-23-case-03",
-   "tag": "case",
-   "title_en": "CMIM certification inside a 45-day lead time, without waiting for a new driver",
-   "title_ar": "شهادة CMIM داخل مهلة 45 يوماً، دون انتظار محول جديد",
-   "client_en": "Client G · Morocco · importer · 1 × 40HQ, dimmable ceiling lights",
-   "client_ar": "العميل G · المغرب · مستورد · حاوية 40HQ من إضاءة سقف قابلة للتعتيم",
-   "stats": [
-    {
-     "value": "45 days",
-     "label_en": "Certification window met",
-     "label_ar": "المهلة الزمنية للشهادة"
-    },
-    {
-     "value": "100%",
-     "label_en": "Drivers aged before assembly",
-     "label_ar": "تعتيق لكل المحولات قبل التجميع"
-    },
-    {
-     "value": "0",
-     "label_en": "Documents requested at customs",
-     "label_ar": "مستندات مطلوبة في الجمارك"
-    },
-    {
-     "value": "Day 43",
-     "label_en": "Container loaded",
-     "label_ar": "تحميل الحاوية"
-    }
-   ],
-   "brief_en": "A dimmable ceiling light order with a standard 45-day lead time, conditional on CMIM certification — without it the container would not clear at the Moroccan port. Certifying a brand-new smart driver takes 45 days on its own, which would push delivery past 70 days.",
-   "brief_ar": "طلب إضاءة سقف قابلة للتعتيم بمهلة قياسية 45 يوماً، مشروطاً بشهادة CMIM — فبدونها لا تُخلَّص الحاوية في الميناء المغربي. اعتماد محول ذكي جديد يستغرق 45 يوماً وحده، وهذا يدفع التسليم إلى ما بعد 70 يوماً.",
-   "plan_en": [
-    "Kept the certified driver platform we already hold, still inside its validity period, and changed only the fixture structure and light engine around it — no firmware change on the certified unit.",
-    "Ran certification paperwork and bulk production in parallel instead of sequentially.",
-    "Put every driver from stock through a 100-hour powered ageing test before assembly, not just a sample.",
-    "Scrapped failed units on the spot — none entered the shipping batch — and pulled a fresh production batch from the driver factory.",
-    "Shipped the certificate, packing list and a model cross-reference table with the goods so customs could check them directly."
-   ],
-   "plan_ar": [
-    "أبقينا على منصة المحول المعتمدة التي نملكها ولا تزال داخل صلاحيتها، وغيّرنا فقط هيكل الوحدة ومحرك الإضاءة حولها — دون أي تعديل في البرنامج الثابت للوحدة المعتمدة.",
-    "أجرينا ملفات الاعتماد والإنتاج الكمي بالتوازي بدلاً من التسلسل.",
-    "أخضعنا كل محول من المخزون لاختبار تعتيق مشغّل لمدة 100 ساعة قبل التجميع، لا عينة فقط.",
-    "أتلفنا الوحدات الفاشلة فوراً — ولم تدخل أي منها دفعة الشحن — وسحبنا دفعة إنتاج جديدة من مصنع المحولات.",
-    "أرسلنا الشهادة وقائمة التعبئة وجدول مطابقة الموديلات مع البضاعة ليتمكن الجمارك من التحقق مباشرة."
-   ],
-   "outcome_en": "The ageing test caught a 10% failure rate on the older stock drivers — damp storage. Three inspectors screened the whole batch, every failed unit was scrapped rather than shipped, and a fresh batch from the driver factory filled the gap. The container loaded on day 43 with the certificate inside, and cleared without a single document request. The client has since referred us to three importers in Casablanca.",
-   "outcome_ar": "كشف اختبار التعتيق نسبة فشل 10% في المحولات القديمة من المخزون — بسبب تخزين رطب. فحص ثلاثة مفتشين الدفعة كاملة، وأُتلف كل محول فاشل بدلاً من شحنه، وغطّت دفعة جديدة من مصنع المحولات النقص. حُمّلت الحاوية في اليوم 43 والشهادة بداخلها، وخُلّصت دون طلب أي مستند. وقد رشّحنا العميل لثلاثة مستوردين في الدار البيضاء."
+   "outcome_en": "The first trial assembly failed on holding force: after CNC machining the channel wall was too rough and three test fixtures slid straight off. We added a brushing pass before anodising, moved to N35 magnets and rebuilt the jigs inside 48 hours. The 500 sets were sealed on day 24 and passed the 5 kg pull test. The client has since increased the order quantity on this model.",
+   "outcome_ar": "فشل التجميع التجريبي الأول في قوة التثبيت: بعد التشغيل بالـ CNC كان جدار القناة خشنًا جداً فانزلقت ثلاث وحدات اختبار. أضفنا مرحلة تجليخ قبل الأنودة، وانتقلنا إلى مغناطيس N35، وأعدنا بناء التجهيزات خلال 48 ساعة. أُغلقت الوحدات الخمسمائة في اليوم 24 واجتازت اختبار الشد 5 كغ. وقد زاد العميل كمية الطلب على هذا الموديل لاحقاً."
   },
   {
    "id": "2026-12-23-case-04",
@@ -191,102 +144,6 @@
    ],
    "outcome_en": "The day before loading the warehouse found the custom honeycomb cartons were 2 cm too small inside — the crystal would not fit. The carton plant stopped its line for us, the crew re-packed overnight, and loading moved one day, which we confirmed with the client in writing before doing it. The container sealed on day 34. At destination the client checked 60 cartons and found nothing broken, against close to 20% on his previous batch.",
    "outcome_ar": "قبل التحميل بيوم اكتشف المخزن أن الكراتين المخصصة أصغر بمقدار 2 سم من الداخل، فلم يدخل الكريستال. أوقف مصنع الكرتون خطه من أجلنا، وأعاد الفريق التغليف ليلاً، وتأجّل التحميل يوماً واحداً بعد تأكيد كتابي من العميل قبل التنفيذ. أُغلقت الحاوية في اليوم 34. وعند الوصول فحص العميل 60 كرتونة ولم يجد أي تكسّر، مقابل نحو 20% في دفعته السابقة."
-  },
-  {
-   "id": "2026-12-23-case-05",
-   "tag": "case",
-   "title_en": "One fifth of the order changed colour at 90% completion, with seven days left",
-   "title_ar": "خُمس الطلب غيّر لونه عند إنجاز 90% وبقي سبعة أيام",
-   "client_en": "Client I · Turkey · supermarket chain · 1 × 40HQ, downlights",
-   "client_ar": "العميل I · تركيا · سلسلة أسواق · حاوية 40HQ من الإضاءة المدفونة",
-   "stats": [
-    {
-     "value": "20%",
-     "label_en": "Of the order re-specced",
-     "label_ar": "من الطلب أُعيد تحديده"
-    },
-    {
-     "value": "7 days",
-     "label_en": "To rework and re-pack",
-     "label_ar": "لإعادة التنفيذ والتغليف"
-    },
-    {
-     "value": "SDCM < 5",
-     "label_en": "Colour consistency on new boards",
-     "label_ar": "تناسق لوني للألواح الجديدة"
-    },
-    {
-     "value": "Day 6",
-     "label_en": "Ready before loading",
-     "label_ar": "جاهز قبل التحميل"
-    }
-   ],
-   "brief_en": "Production was 90% done when the buyer asked to move 20% of the order from 3000K to 6000K — same delivery date, seven days left. Re-flowing twenty percent of the boards from scratch needs at least a week, plus re-assembly and re-packing.",
-   "brief_ar": "كان الإنتاج منجزاً بنسبة 90% حين طلب المشتري تحويل 20% من الطلب من 3000K إلى 6000K — بنفس موعد التسليم وبقي سبعة أيام. إعادة إنتاج عشرين بالمئة من الألواح من الصفر تحتاج أسبوعاً على الأقل، إضافة إلى إعادة التجميع والتغليف.",
-   "plan_en": [
-    "No de-soldering. We swapped the whole light engine board on the affected 20% for a 6000K board of identical size and spec — one operation instead of a rework of every LED.",
-    "Returned the warm boards to the supplier at a discount; none went into finished goods.",
-    "Required the supplier to bin the new boards at SDCM under 5 before shipping them to us.",
-    "Ran three shifts on board swap, retest and packing only — every other process stayed untouched.",
-    "Pulled three units from every 50 for a colour retest; a failed pull sent the whole run back."
-   ],
-   "plan_ar": [
-    "بلا فك لحام. استبدلنا لوح محرك الإضاءة كاملاً في الـ20% المتأثرة بلوح 6000K بنفس المقاس والمواصفات — عملية واحدة بدلاً من إعادة تصنيع كل LED.",
-    "أعدنا الألواح الدافئة إلى المورد بخصم؛ ولم يدخل أي منها المنتج النهائي.",
-    "اشترطنا على المورد تصنيف الألواح الجديدة عند SDCM أقل من 5 قبل شحنها إلينا.",
-    "شغّلنا ثلاث ورديات على استبدال الألواح وإعادة الاختبار والتغليف فقط — دون المساس بأي عملية أخرى.",
-    "سحبنا ثلاث وحدات من كل خمسين لإعادة اختبار اللون؛ وأي سحب فاشل يُعيد الدفعة كاملة."
-   ],
-   "outcome_en": "The first 200 units came out slightly green — the new boards did not match the warm batch on colour tolerance. We sent them back for re-binning, topped up 800 more, and absorbed the cost of the returned boards. Swap, retest and packing finished on day 6, with the deviation held inside ΔE 3. The client signed an annual purchasing framework the following month.",
-   "outcome_ar": "ظهرت أول 200 وحدة بميل أخضر خفيف — فالألواح الجديدة لم تطابق الدفعة الدافئة في تحمّل اللون. أعدناها لإعادة التصنيف اللوني، وأضفنا 800 لوح، وتحملنا تكلفة الألواح المرتجعة. انتهى الاستبدال وإعادة الاختبار والتغليف في اليوم السادس، مع إبقاء الانحراف داخل ΔE 3. ووقّع العميل إطار شراء سنوي في الشهر التالي."
-  },
-  {
-   "id": "2026-12-23-case-06",
-   "tag": "case",
-   "title_en": "When the PIR chip ran out: matching a new sensor to the lens, not just the board",
-   "title_ar": "حين نفدت شريحة الاستشعار: مطابقة حساس جديد مع العدسة لا مع اللوح فقط",
-   "client_en": "Client J · India · distributor · repeat order, 30-day lead time",
-   "client_ar": "العميل J · الهند · موزع · طلب متكرر بمهلة 30 يوماً",
-   "stats": [
-    {
-     "value": "8 weeks",
-     "label_en": "Original chip lead time",
-     "label_ar": "مهلة الشريحة الأصلية"
-    },
-    {
-     "value": "3",
-     "label_en": "Lens rounds re-tested",
-     "label_ar": "جولات عدسة أُعيد اختبارها"
-    },
-    {
-     "value": "5.5 m",
-     "label_en": "Detection distance achieved",
-     "label_ar": "مسافة الكشف المحققة"
-    },
-    {
-     "value": "Day 29",
-     "label_en": "Container loaded",
-     "label_ar": "تحميل الحاوية"
-    }
-   ],
-   "brief_en": "A repeat order on a best-selling motion sensor wall light, 30-day lead time. The client was not in a hurry but had one condition: it had to be identical to the previous batch. The PIR chip in it went on global allocation, with an eight-week factory lead time — waiting was not an option.",
-   "brief_ar": "طلب متكرر لموديل إضاءة حائط بحساس حركة هو الأكثر مبيعاً، بمهلة 30 يوماً. لم يكن العميل مستعجلاً لكن لديه شرط واحد: أن يكون مطابقاً للدفعة السابقة. شريحة PIR فيه دخلت التخصيص العالمي بمهلة ثمانية أسابيع من المصنع — والانتظار لم يكن خياراً.",
-   "plan_en": [
-    "Replaced the chip with a domestic equivalent — but a chip swap alone does not hold detection range, so we re-matched the Fresnel lens at the same time.",
-    "Built three prototypes: original lens with the new chip, high-density lens with the new chip, and a dual-element sensor.",
-    "Tested each round at 5 m, 3 m and 1 m, plus false-trigger tests in a corridor, in daylight and at night.",
-    "Used the delay resistor to settle false triggering, and left sensitivity circuitry otherwise untouched.",
-    "Absorbed the development cost ourselves instead of loading it into the unit price."
-   ],
-   "plan_ar": [
-    "استبدلنا الشريحة بأخرى محلية مكافئة — لكن استبدال الشريحة وحده لا يحافظ على مسافة الكشف، فأعدنا مطابقة عدسة فريسنل في الوقت نفسه.",
-    "صنعنا ثلاثة نماذج: العدسة الأصلية مع الشريحة الجديدة، وعدسة عالية الكثافة مع الشريحة الجديدة، وحساس ثنائي العنصر.",
-    "اختبرنا كل جولة على 5 م و3 م و1 م، إضافة إلى اختبارات الإطلاق الكاذب في ممر، نهاراً وليلاً.",
-    "استخدمنا مقاومة التأخير لضبط الإطلاق الكاذب، وتركنا دائرة الحساسية دون تعديل آخر.",
-    "تحمّلنا تكلفة التطوير بأنفسنا بدلاً من تحميلها على سعر الوحدة."
-   ],
-   "outcome_en": "The new chip on the original lens only reached 3 m and triggered falsely in daylight, against a 5 m requirement. A high-density Fresnel lens plus delay tuning reached 5.5 m, and the third round passed. The container loaded on day 29, and the client's A/B test against the previous batch came back as a match. When he learned we had carried the development cost, he prepaid 30% on the next order.",
-   "outcome_ar": "بلغت الشريحة الجديدة مع العدسة الأصلية 3 أمتار فقط وأطلقت إنذارات كاذبة في النهار، مقابل متطلب 5 أمتار. وصلت عدسة فريسنل عالية الكثافة مع ضبط التأخير إلى 5.5 متر، ونجحت الجولة الثالثة. حُمّلت الحاوية في اليوم 29، وأظهر اختبار A/B الذي أجراه العميل مقابل الدفعة السابقة تطابقاً. وحين علم أننا تحمّلنا تكلفة التطوير، دفع 30% مقدماً على الطلب التالي."
   },
   {
    "id": "2026-12-23-case-07",

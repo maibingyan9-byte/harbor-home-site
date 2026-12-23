@@ -1158,6 +1158,13 @@
     }
   }
 
+  // 柜号对客户只显示前 7 位，其余打码；完整柜号只在后台可见。
+  function maskContainer(value) {
+    const text = String(value || '').trim();
+    if (text.length <= 7) return text;
+    return text.slice(0, 7) + '***';
+  }
+
   function shipmentFact(label, value) {
     if (value === null || value === undefined || String(value).trim() === '') return null;
     const wrapper = node('div');
@@ -1177,7 +1184,7 @@
 
     const facts = node('dl', 'shipment-facts');
     append(facts,
-      shipmentFact(t('containerNo'), shipment.container_no),
+      shipmentFact(t('containerNo'), maskContainer(shipment.container_no)),
       shipmentFact(t('blNo'), shipment.bl_no),
       shipmentFact(t('etd'), shipment.etd ? formatDate(shipment.etd) : ''),
       shipmentFact(t('eta'), shipment.eta ? formatDate(shipment.eta) : ''),

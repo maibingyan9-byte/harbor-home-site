@@ -1,6 +1,28 @@
 {
  "items": [
   {
+   "id": "2026-12-23-case-05",
+   "tag": "case",
+   "draft": true,
+   "title_en": "Six yuan a piece, one container, thirty days — so we stopped buying the finished product",
+   "client_en": "Client E · Egypt · wholesale distributor · 1 × 40HQ, mixed wattages",
+   "stats": [
+    { "value": "6.00 CNY", "label_en": "Target unit price" },
+    { "value": "22%", "label_en": "Below the Guzhen market price" },
+    { "value": "Day 15", "label_en": "Components still missing" },
+    { "value": "24 h", "label_en": "Shift rotation to recover" }
+   ],
+   "brief_en": "An Egyptian distributor gave us his ceiling: under 6.00 CNY per fixture, mixed wattages, one 40HQ container, thirty days. The same fixture was trading in Guzhen at around 7.70 CNY, and the cheapest finished-goods quote we could find was 6.80 — still 12% above his number. Every finished-goods factory we approached said it could not be done at that price on that volume.",
+   "plan_en": [
+    "Stopped quoting the fixture as a finished product and priced it part by part instead.",
+    "Bought each component from the factory that specialises in that component — housing, driver, light engine, diffuser, packaging — rather than paying one factory's margin across all five.",
+    "Rebuilt the quotation in 6.00 CNY by fixing every component cost separately, so any future price movement could be traced to a single part instead of the whole fixture.",
+    "Set day 15 as a materials checkpoint, not a production checkpoint: a shortfall had to surface with two weeks left on the clock, not two days.",
+    "Inspected components before assembly and sent the component test reports to the client for written approval before the line started."
+   ],
+   "outcome_en": "At the day 15 checkpoint the components had still not reached the assembly plant. We negotiated two-day delivery of the missing parts on site and put the line on 24-hour shift rotation to recover the lost days. All units were loaded on day 28 with no rework, every component passed inspection before assembly, and the reports went to the client for confirmation. The same client placed a second order for two containers on the identical production requirement."
+  },
+  {
    "id": "2026-12-20-case-01",
    "tag": "case",
    "title_en": "Ten containers in one month: one order split across three factories",

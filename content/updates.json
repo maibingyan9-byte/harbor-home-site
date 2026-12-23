@@ -869,48 +869,48 @@
    "id": "2026-12-23-case-12",
    "tag": "case",
    "order": 3,
-   "title_en": "500 kg overweight by land freight: we took the client's bill back to the factory",
-   "title_ar": "500 كجم زيادة في وزن الشحن البري: أعدنا فاتورة العميل إلى المصنع",
+   "title_en": "485 kg overweight by land freight: we took the client's bill back to the factory",
+   "title_ar": "485 كجم زيادة في وزن الشحن البري: أعدنا فاتورة العميل إلى المصنع",
    "client_en": "Client P · Kazakhstan · distributor · land freight, one truck",
    "client_ar": "العميل P · كازاخستان · موزع · شحن بري، شاحنة واحدة",
    "stats": [
     {
-     "value": "500 kg",
+     "value": "485 kg",
      "label_en": "Extra gross weight the client paid for",
      "label_ar": "وزن إجمالي زائد دفعه العميل"
     },
     {
-     "value": "100%",
-     "label_en": "Of the freight difference recovered",
-     "label_ar": "من فرق الشحن تم استرداده"
+     "value": "USD 1.40",
+     "label_en": "Freight per extra kilo",
+     "label_ar": "كلفة الشحن لكل كيلو زائد"
+    },
+    {
+     "value": "USD 679",
+     "label_en": "Freight difference, about CNY 4,481",
+     "label_ar": "فرق الشحن، نحو 4,481 يوان"
     },
     {
      "value": "1",
      "label_en": "Factory visit to settle it",
      "label_ar": "زيارة مصنع واحدة للتسوية"
-    },
-    {
-     "value": "Land",
-     "label_en": "Route billed on gross weight",
-     "label_ar": "مسار يُحتسب على الوزن الإجمالي"
     }
    ],
-   "brief_en": "This order went to Kazakhstan by land freight, which is billed on gross weight. On arrival the total came in 500 kg above the declared figure, and the client had already paid the carrier before he could query it. The cause was not the packing — the factory's own scale was off, so the outbound weight was under-recorded on the documents that set the freight.",
-   "brief_ar": "شُحن هذا الطلب إلى كازاخستان براً، ويُحتسب الشحن البري على الوزن الإجمالي. عند الوصول جاء الوزن الإجمالي أعلى من الرقم المعلن بمقدار 500 كجم، وكان العميل قد دفع لشركة النقل قبل أن يتمكن من الاعتراض. ولم يكن السبب هو التغليف — بل كان ميزان المصنع نفسه غير معاير، فسُجّل وزن الخروج أقل من الحقيقة في المستندات التي حُدد على أساسها الشحن.",
+   "brief_en": "This order went to Kazakhstan by land freight, which is billed on gross weight. On arrival the total came in 485 kg above the declared figure — at USD 1.40 a kilo, that is USD 679, about CNY 4,481 the client had already paid the carrier and could not get back. The cause was not the packing: the factory's own scale was off, so the outbound weight was under-recorded on the documents that set the freight.",
+   "brief_ar": "شُحن هذا الطلب إلى كازاخستان براً، ويُحتسب الشحن البري على الوزن الإجمالي. عند الوصول جاء الوزن الإجمالي أعلى من الرقم المعلن بمقدار 485 كجم — وبواقع 1.40 دولار للكيلو فإن ذلك يعني 679 دولاراً، نحو 4,481 يواناً، دفعها العميل لشركة النقل ولم يكن يمكن استردادها. ولم يكن السبب هو التغليف — بل كان ميزان المصنع نفسه غير معاير، فسُجّل وزن الخروج أقل من الحقيقة في المستندات التي حُدد على أساسها الشحن.",
    "plan_en": [
     "Answered the complaint with a visit, not an email. We went to the factory that shipped the goods and asked for the outbound weighbridge slips.",
     "Took a standard test weight to the factory and checked the scale on the spot. It did not read true — which moved the conversation from an opinion to a measurement.",
-    "Raised it as a freight loss rather than a product complaint. The 500 kg was paid as freight, so the compensation had to be measured in freight too.",
+    "Raised it as a freight loss rather than a product complaint, and put the arithmetic on the table: 485 kg at USD 1.40 is USD 679, not a round number to be bargained down.",
     "Settled the difference back to the client and kept the correspondence for the next order on the same route."
    ],
    "plan_ar": [
     "رددنا على الشكوى بزيارة لا برسالة. ذهبنا إلى المصنع الذي شحن البضاعة وطلبنا قسائم الوزن عند الخروج.",
     "أخذنا وزنة معيارية إلى المصنع وفحصنا الميزان في الموقع. لم يكن يقرأ بدقة — وهذا نقل النقاش من رأي إلى قياس.",
-    "طرحنا الأمر كخسارة شحن لا كشكوى على المنتج. الـ500 كجم دُفعت كشحن، لذا كان لا بد أن يُقاس التعويض بالشحن أيضاً.",
+    "طرحنا الأمر كخسارة شحن لا كشكوى على المنتج، ووضعنا الحساب على الطاولة: 485 كجم × 1.40 دولار = 679 دولاراً، وليس رقماً تقريبياً قابلاً للمساومة.",
     "أُعيد الفرق إلى العميل، واحتفظنا بالمراسلات للطلب التالي على المسار نفسه."
    ],
-   "outcome_en": "The factory agreed to cover the freight difference, credited against the client's next order. The scale itself was checked with a standard test weight before anything was agreed. The client accepted the settlement.",
-   "outcome_ar": "وافق المصنع على تغطية فرق الشحن، ورُصد المبلغ كخصم على طلب العميل التالي. وفُحص الميزان نفسه بوزنة معيارية قبل الاتفاق على أي شيء. وقبِل العميل التسوية."
+   "outcome_en": "The factory agreed to cover the full USD 679 freight difference, credited against the client's next order. The scale itself was checked with a standard test weight before anything was agreed. The client accepted the settlement.",
+   "outcome_ar": "وافق المصنع على تغطية فرق الشحن كاملاً وقدره 679 دولاراً، ورُصد المبلغ كخصم على طلب العميل التالي. وفُحص الميزان نفسه بوزنة معيارية قبل الاتفاق على أي شيء. وقبِل العميل التسوية."
   }
  ]
 }

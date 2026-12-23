@@ -6,10 +6,8 @@
   const STAGE_FILE_KIND = {
     pi_confirmed: 'production',
     day15: 'production',
-    day25: 'production',
     inspection: 'inspection',
     loading: 'loading',
-    shipment: 'other',
     other: 'other'
   };
 

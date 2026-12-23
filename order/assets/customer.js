@@ -72,11 +72,9 @@
       lastUpdated: 'Last updated {date}',
       trackShipment: 'Track with carrier',
       stage_pi_confirmed: 'PI confirmed',
-      stage_day15: 'Day 15 · Materials',
-      stage_day25: 'Day 25 · Production',
-      stage_production: 'Production',
-      stage_inspection: 'Inspection',
-      stage_loading: 'Loading',
+      stage_day15: 'Day 15 · Material check',
+      stage_inspection: 'Final inspection',
+      stage_loading: 'Container loading',
       stage_shipment: 'Shipment',
       stage_quality_control: 'Quality control',
       stage_other: 'Order update',
@@ -172,11 +170,9 @@
       lastUpdated: 'آخر تحديث {date}',
       trackShipment: 'التتبع عبر شركة الشحن',
       stage_pi_confirmed: 'تأكيد الفاتورة المبدئية',
-      stage_day15: 'اليوم 15 · المواد',
-      stage_day25: 'اليوم 25 · الإنتاج',
-      stage_production: 'الإنتاج',
-      stage_inspection: 'الفحص',
-      stage_loading: 'التحميل',
+      stage_day15: 'اليوم 15 · فحص المواد',
+      stage_inspection: 'الفحص النهائي',
+      stage_loading: 'التحميل في الحاوية',
       stage_shipment: 'الشحن',
       stage_quality_control: 'مراقبة الجودة',
       stage_other: 'تحديث الطلب',
@@ -1112,8 +1108,6 @@
       meta,
       node('h3', 'timeline-entry__title', localised(update, 'title') || translatedStage(update.stage))
     );
-    const note = localised(update, 'note');
-    if (note) body.appendChild(node('p', 'timeline-entry__note', note));
 
     const itemIds = detail.links
       .filter((link) => String(link.progress_update_id) === String(update.id))

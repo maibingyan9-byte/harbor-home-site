@@ -53,7 +53,6 @@
       relatedItems: 'Related models',
       updateFallback: 'Order progress update',
       photo: 'Progress photo',
-      video: 'Inspection video',
       openPhoto: 'Open photo in a new window: {name}',
       attachment: 'Attachment',
       openAttachment: 'Open attachment in a new window: {name}',
@@ -152,7 +151,6 @@
       relatedItems: 'الموديلات المرتبطة',
       updateFallback: 'تحديث تقدم الطلب',
       photo: 'صورة التقدم',
-      video: 'فيديو الفحص',
       openPhoto: 'فتح الصورة في نافذة جديدة: {name}',
       attachment: 'مرفق',
       openAttachment: 'فتح المرفق في نافذة جديدة: {name}',
@@ -1001,12 +999,6 @@
     return mime.startsWith('image/') || (normalise(file.kind) === 'photo' && /\.(jpe?g|png|gif|webp|avif)$/.test(name));
   }
 
-  function isVideo(file) {
-    const mime = String(file.mime_type || '').toLowerCase();
-    const name = String(file.original_name || '').toLowerCase();
-    return mime.startsWith('video/') || /\.(mp4|m4v|mov|webm)$/.test(name);
-  }
-
   function fileType(file) {
     const name = String(file.original_name || '');
     const extension = name.includes('.') ? name.split('.').pop() : '';
@@ -1037,25 +1029,6 @@
     return figure;
   }
 
-  // 视频直接在页面内播放，客户不用跳出去或下载。
-  function videoCard(file) {
-    const figure = node('figure', 'file-photo file-video');
-    const name = file.original_name || t('video');
-    if (file.signedUrl) {
-      const video = node('video');
-      video.src = file.signedUrl;
-      video.controls = true;
-      video.playsInline = true;
-      video.preload = 'metadata';
-      video.setAttribute('controlslist', 'nodownload');
-      figure.appendChild(video);
-    } else {
-      figure.appendChild(node('p', 'file-error', t('fileUnavailable')));
-    }
-    figure.appendChild(node('figcaption', '', name));
-    return figure;
-  }
-
   function attachmentLink(file) {
     if (!file.signedUrl) return node('p', 'file-error', `${file.original_name || t('attachment')}: ${t('fileUnavailable')}`);
     const name = file.original_name || t('attachment');
@@ -1078,16 +1051,10 @@
     if (!related.length) return null;
     const wrapper = node('div', 'timeline-entry__files');
     const photos = related.filter(isImage);
-    const videos = related.filter((file) => !isImage(file) && isVideo(file));
-    const attachments = related.filter((file) => !isImage(file) && !isVideo(file));
+    const attachments = related.filter((file) => !isImage(file));
     if (photos.length) {
       const gallery = node('div', 'file-gallery');
       photos.forEach((file) => gallery.appendChild(photoCard(file)));
-      wrapper.appendChild(gallery);
-    }
-    if (videos.length) {
-      const gallery = node('div', 'file-gallery file-gallery--video');
-      videos.forEach((file) => gallery.appendChild(videoCard(file)));
       wrapper.appendChild(gallery);
     }
     if (attachments.length) {

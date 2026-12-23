@@ -83,7 +83,8 @@
     'progress.success': { en: 'Progress published successfully with the selected model links and photos.', ar: 'تم نشر التقدم بنجاح مع روابط الطرازات والصور المحددة.' },
     'progress.failed': { en: 'The progress update could not be published.', ar: 'تعذر نشر تحديث التقدم.' },
     'progress.partial': { en: 'The progress record was created, but a later step failed. Check the order before publishing a duplicate update.', ar: 'تم إنشاء سجل التقدم، لكن إحدى الخطوات اللاحقة فشلت. تحقق من الطلب قبل نشر تحديث مكرر.' },
-    'progress.imagesOnly': { en: 'Every selected photo must be a browser-recognised image file.', ar: 'يجب أن تكون كل صورة محددة ملف صورة معروفاً للمتصفح.' },
+    'progress.imagesOnly': { en: 'Files must be photos or short videos (MP4, MOV, WebM).', ar: 'يجب أن تكون الملفات صوراً أو فيديوهات قصيرة (MP4 أو MOV أو WebM).' },
+    'progress.videoTooLarge': { en: 'The video {name} is larger than 45 MB. Shorten the clip or export it at a lower bitrate.', ar: 'الفيديو {name} أكبر من 45 ميجابايت. اختصر المقطع أو صدّره بمعدل بتات أقل.' },
     'progress.titlesRequired': { en: 'Enter both the English and Arabic titles.', ar: 'أدخل العنوانين الإنجليزي والعربي.' },
     'shipment.new': { en: 'New shipment', ar: 'شحنة جديدة' },
     'shipment.fallback': { en: 'Shipment', ar: 'شحنة' },
@@ -344,6 +345,13 @@
   function isPdf(file) {
     return Boolean(file) && /\.pdf$/i.test(file.name) && (!file.type || file.type === 'application/pdf');
   }
+
+  function isVideo(file) {
+    return !!(file && file.type && file.type.startsWith('video/'));
+  }
+
+  // 预览视频体积上限：Storage 单文件默认 50MB，留出余量。
+  const MAX_VIDEO_BYTES = 45 * 1024 * 1024;
 
   function isImage(file) {
     return Boolean(file) && Boolean(file.type) && file.type.indexOf('image/') === 0;
@@ -1191,8 +1199,13 @@
     event.preventDefault();
     if (!requireAdmin()) return;
     const photos = Array.from($('progress-photos').files || []);
-    if (!photos.every(isImage)) {
+    if (!photos.every((file) => isImage(file) || isVideo(file))) {
       showStatus(els.progressStatus, 'error', t('progress.imagesOnly'));
+      return;
+    }
+    const oversize = photos.find((file) => isVideo(file) && file.size > MAX_VIDEO_BYTES);
+    if (oversize) {
+      showStatus(els.progressStatus, 'error', t('progress.videoTooLarge', { name: oversize.name }));
       return;
     }
     const titleEn = trimmed(els.progressForm, 'title_en');
@@ -1233,7 +1246,7 @@
       for (let index = 0; index < photos.length; index += 1) {
         const original = photos[index];
         showStatus(els.progressStatus, 'loading', t('progress.uploading', { current: index + 1, total: photos.length }));
-        const file = await compressImage(original);
+        const file = isVideo(original) ? original : await compressImage(original);
         const storagePath = orderId + '/' + progress.id + '/' + crypto.randomUUID() + '-' + safeFileName(file.name);
         const uploaded = await state.client.storage.from(BUCKET).upload(storagePath, file, {
           cacheControl: '3600',

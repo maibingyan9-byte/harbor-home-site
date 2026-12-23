@@ -13,7 +13,7 @@
   <script src="assets/vendor/supabase-js.js" defer></script>
   <script src="assets/vendor/xlsx.full.min.js" defer></script>
   <script src="assets/i18n.js?v=202612222355" defer></script>
-  <script src="assets/admin.js?v=202612232230" defer></script>
+  <script src="assets/admin.js?v=202612232320" defer></script>
 </head>
 <body class="order-body admin-body">
   <header class="order-header">
@@ -372,9 +372,9 @@
               <textarea id="progress-note-ar" class="order-textarea" name="note_ar" dir="auto"></textarea>
             </div>
             <div class="order-field order-field--full">
-              <label for="progress-photos" data-en="Photos · optional, multiple" data-ar="الصور · اختيارية، يمكن اختيار عدة صور">Photos · optional, multiple</label>
-              <input id="progress-photos" class="order-input admin-file" name="photos" type="file" accept="image/*" multiple>
-              <p class="order-help" data-en="Only browser-recognised image files are accepted. Every photo is linked to this published update." data-ar="يتم قبول ملفات الصور المعروفة للمتصفح فقط. سيتم ربط كل صورة بهذا التحديث المنشور.">Only browser-recognised image files are accepted. Every photo is linked to this published update.</p>
+              <label for="progress-photos" data-en="Photos and videos · optional, multiple" data-ar="الصور والفيديوهات · اختيارية، يمكن اختيار عدة ملفات">Photos and videos · optional, multiple</label>
+              <input id="progress-photos" class="order-input admin-file" name="photos" type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple>
+              <p class="order-help" data-en="Photos are compressed before upload. Videos are uploaded as they are, so keep each clip under 45 MB." data-ar="تُضغط الصور قبل الرفع. أما الفيديوهات فتُرفع كما هي، لذا اجعل كل مقطع أقل من 45 ميجابايت.">Photos are compressed before upload. Videos are uploaded as they are, so keep each clip under 45 MB.</p>
             </div>
           </div>
           <button class="order-button order-button--gold admin-publish-button" type="submit" data-en="Publish now" data-ar="نشر الآن">Publish now</button>

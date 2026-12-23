@@ -484,6 +484,12 @@
       })
       .then(function (data) {
         var items = (data && data.items) || [];
+        // 草稿（draft: true）默认不展示，避免未核对的内容出现在线上；
+        // 加 ?preview=1 可在本地先看排版。
+        var showDrafts = /(^|[?&])preview=1(&|$)/.test(window.location.search);
+        if (!showDrafts) {
+          items = items.filter(function (item) { return !item.draft; });
+        }
         if (config.newestFirst) {
           items = items.map(function (item, index) {
             return { item: item, index: index };

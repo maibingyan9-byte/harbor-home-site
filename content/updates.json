@@ -22,6 +22,70 @@
    "outcome_en": "The last container was loaded on day 28, two days inside the deadline. Nothing was re-worked after inspection, because problems were caught at the day 7 and day 14 milestones rather than in the yard. The same milestone records are what this client now sees in their order portal."
   },
   {
+   "id": "2026-12-20-case-02",
+   "tag": "case",
+   "draft": true,
+   "title_en": "One 40HQ, five product families: four factories consolidated into a single container",
+   "client_en": "Client B · UAE · retail chain · {{柜量}}",
+   "stats": [
+    { "value": "{{40HQ}}", "label_en": "Single container" },
+    { "value": "{{5}}", "label_en": "Product families" },
+    { "value": "{{4}}", "label_en": "Factories consolidated" },
+    { "value": "{{天数}}", "label_en": "From PO to loading" }
+   ],
+   "brief_en": "The client ordered {{5}} product families and wanted them in one container — one bill of lading, one customs entry, no split shipments. The models came from {{4}} different factories with different lead times, and one of them was quoting {{X}} weeks longer than the rest.",
+   "plan_en": [
+    "Re-measured the container by CBM and gross weight before booking, then fixed the loading sequence by carton size — not by the order of the PO.",
+    "Placed the factory with the longest lead time first and held the faster ones back, so all four finished inside the same week.",
+    "Had three factories deliver to our consolidation warehouse and the last one truck straight to the loading point, cutting one transfer.",
+    "Gave every carton the same shipping mark numbered 1/4 to 4/4 by factory, and loaded them in reverse order so the first store was unloaded first.",
+    "Ran a joint check before closing the doors: quantity, carton count and shipping marks had to match on all four, or the container did not seal."
+   ],
+   "outcome_en": "Loaded in {{天数}} with no short shipment and no mixed cartons. The client split the container by shipping mark at the destination port and delivered straight to stores, without a second warehouse stop."
+  },
+  {
+   "id": "2026-12-20-case-03",
+   "tag": "case",
+   "draft": true,
+   "title_en": "Failed inspection three days before loading: a batch reworked instead of delayed",
+   "client_en": "Client C · Kuwait · project contractor · {{柜量}}",
+   "stats": [
+    { "value": "{{不良率}}", "label_en": "Defect rate found" },
+    { "value": "{{天数}} days", "label_en": "Rework window" },
+    { "value": "{{顺延数量}}", "label_en": "Units moved to next sailing" },
+    { "value": "0", "label_en": "Days the site stood still" }
+   ],
+   "brief_en": "Pre-shipment inspection on {{日期}} came back with a {{不良率}} defect rate — {{问题描述}}. Loading was booked for three days later and the client already had the installation crew scheduled on site.",
+   "plan_en": [
+    "Sent an inspector to the factory the same day to grade the whole batch, separating units that could be reworked from units that needed new components, and gave the client an exact count the same evening.",
+    "Reworked one process only — {{返工工序}} — instead of rebuilding the batch, which kept the work inside {{天数}} days.",
+    "Agreed a split shipment with the client in writing: the good units sailed on the booked vessel, the rest moved to the next sailing.",
+    "Re-inspected the reworked units against the original AQL and issued a second report with photos before the container was sealed."
+   ],
+   "outcome_en": "The main batch loaded on schedule and passed re-inspection. Only {{顺延数量}} units moved to the next sailing, and the installation on site never stopped."
+  },
+  {
+   "id": "2026-12-20-case-04",
+   "tag": "case",
+   "draft": true,
+   "title_en": "First shipment into Saudi Arabia: certification and Arabic packaging handled before the deposit",
+   "client_en": "Client D · Saudi Arabia · first order · {{柜量}}",
+   "stats": [
+    { "value": "{{认证周期}}", "label_en": "Certification lead time" },
+    { "value": "{{SKU}}", "label_en": "SKUs covered" },
+    { "value": "{{并行天数}}", "label_en": "Production run in parallel" },
+    { "value": "0", "label_en": "Documents requested at customs" }
+   ],
+   "brief_en": "A first order from a Saudi importer, needing {{认证名称}} certification and Arabic labelling on every retail box. The client had never imported lighting before and was mainly worried about the container being held at the port.",
+   "plan_en": [
+    "Put the certification cost and lead time into the PI at quotation stage, so the client saw the full landed cost before paying a deposit.",
+    "Ran certification and production in parallel: samples went to the lab while bulk production started on the same models.",
+    "Sent the Arabic label artwork to the client for written approval before printing — model, wattage, country of origin and importer name on every box.",
+    "Checked every outer carton against the certified model list before loading; any mismatch stayed in the warehouse."
+   ],
+   "outcome_en": "Shipped on the booked vessel and cleared customs without a single document request. The client reused the same label template for the second order without changes."
+  },
+  {
    "id": "2026-12-19-loading-01",
    "tag": "loading",
    "image": "assets/uploads/updates/loading-01.jpg",

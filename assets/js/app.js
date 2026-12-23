@@ -503,8 +503,15 @@
           items = items.map(function (item, index) {
             return { item: item, index: index };
           }).sort(function (a, b) {
-            /* pin: true 的条目固定排在最前，其余按 id 中的日期倒序。 */
+            /* pin: true 固定排在最前；order 为人工指定顺序，小的在前；其余按 id 中的日期倒序。 */
             if (!!a.item.pin !== !!b.item.pin) return a.item.pin ? -1 : 1;
+            var orderA = a.item.order;
+            var orderB = b.item.order;
+            if (orderA != null || orderB != null) {
+              if (orderA == null) return 1;
+              if (orderB == null) return -1;
+              if (orderA !== orderB) return orderA - orderB;
+            }
             var dateA = (a.item.id || '').slice(0, 10);
             var dateB = (b.item.id || '').slice(0, 10);
             return dateB.localeCompare(dateA) || b.index - a.index;

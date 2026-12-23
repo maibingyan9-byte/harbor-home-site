@@ -47,7 +47,56 @@
    ],
    "outcome_en": "At the day 15 checkpoint the components had still not reached the assembly plant. We negotiated two-day delivery of the missing parts on site and put the line on 24-hour shift rotation to recover the lost days. All units were sealed on day 28 with no rework, every component passed inspection before assembly, and the inspection video went to the client for confirmation. The process changed afterwards: later orders of this type run to a per-component delivery date — eight parts, eight deadlines — instead of one check on day 15. The client placed a second order for two containers on the same production standard and the same component suppliers.",
    "outcome_ar": "عند نقطة التحقق في اليوم 15 لم تكن المكونات قد وصلت إلى مصنع التجميع. تفاوضنا على تسليم القطع الناقصة خلال يومين على أرض المصنع، وشغّلنا خط الإنتاج بورديات على مدار 24 ساعة لتعويض الأيام المفقودة. أُغلقت كل الكميات في اليوم 28 دون أي إعادة تصنيع، واجتاز كل مكوّن الفحص قبل التجميع، وأُرسل فيديو الفحص إلى العميل للتأكيد. ثم تغيّرت العملية: الطلبات اللاحقة من هذا النوع تُدار بموعد تسليم لكل مكوّن — ثماني قطع، ثمانية مواعيد — بدلاً من تحقق واحد في اليوم 15. وقدّم العميل طلباً ثانياً لحاويتين بنفس معيار الإنتاج ونفس موردي المكونات.",
-   "pin": true
+   "order": 1
+  },
+  {
+   "id": "2026-12-23-case-11",
+   "tag": "case",
+   "order": 2,
+   "title_en": "Four yuan a set, forty thousand of them in four colours: we opened our own mould",
+   "title_ar": "أربعة يوانات للوحدة، أربعون ألف قطعة بأربعة ألوان: فتحنا قالبنا الخاص",
+   "client_en": "Client O · Kazakhstan · distributor · 40,000 sets, four colours, 35 days",
+   "client_ar": "العميل O · كازاخستان · موزع · 40,000 وحدة، أربعة ألوان، 35 يوماً",
+   "stats": [
+    {
+     "value": "4.00 CNY",
+     "label_en": "Target unit price",
+     "label_ar": "سعر الوحدة المستهدف"
+    },
+    {
+     "value": "40,000",
+     "label_en": "Sets in four colours",
+     "label_ar": "وحدة بأربعة ألوان"
+    },
+    {
+     "value": "5,000",
+     "label_en": "Parts off the machine per day",
+     "label_ar": "قطعة من الماكينة يومياً"
+    },
+    {
+     "value": "Day 31",
+     "label_en": "Container sealed",
+     "label_ar": "إغلاق الحاوية"
+    }
+   ],
+   "brief_en": "A Kazakh distributor shipped us his own sample and set the ceiling at 4.00 CNY per unit for 40,000 sets in four colours, delivered in 35 days. The same product trades in Guzhen at around 6.50 CNY, and the cheapest finished-goods quote we could find was 6.00 — half again above his number. No finished-goods factory would take the order at that price.",
+   "brief_ar": "أرسل إلينا موزع كازاخي عينته الخاصة وحدّد سقفاً عند 4.00 يوان للوحدة لعدد 40,000 وحدة بأربعة ألوان، تسليم في 35 يوماً. يُتداول المنتج نفسه في قوتشن بنحو 6.50 يوان، وأرخص عرض لمنتج جاهز وجدناه كان 6.00 — أي أعلى من رقمه بمقدار النصف. ولم يقبل أي مصنع منتجات جاهزة الطلب بهذا السعر.",
+   "plan_en": [
+    "Stopped quoting finished goods and commissioned a mould instead, so the tooling is ours and the unit cost is no longer carrying a factory's margin on top.",
+    "Put the fixed 20 days on the calendar first — 15 days of mould making plus 5 days of on-machine debugging — and back-planned every later step from there, instead of planning the production run first.",
+    "Ran the machine 24 hours at 5,000 parts a day and fed the assembly line daily, so packing of yesterday's output started while today's parts were still in the press.",
+    "Sent white parts to the paint shop and gold parts to the plating plant from day 5, in batches, rather than waiting for all 40,000 to be moulded — the colour process runs in parallel with production, not after it.",
+    "Spot-checked output every day without notice, and held each colour lot for a full colour check before it was allowed into finished goods."
+   ],
+   "plan_ar": [
+    "توقفنا عن تسعير المنتج الجاهز وكلّفنا بصناعة قالب بدلاً من ذلك، فأصبحت العدة ملكنا ولم يبقَ سعر الوحدة حاملاً هامش مصنع فوقه.",
+    "ثبّتنا العشرين يوماً الثابتة في الجدول أولاً — 15 يوماً لصناعة القالب و5 أيام لضبطه على الماكينة — ثم بنينا كل خطوة لاحقة بالعد التنازلي، بدلاً من تخطيط الإنتاج أولاً.",
+    "شغّلنا الماكينة 24 ساعة بمعدل 5,000 قطعة يومياً وغذّينا خط التجميع يومياً، فبدأ تغليف إنتاج الأمس بينما قطع اليوم لا تزال في المكبس.",
+    "أرسلنا القطع البيضاء إلى مصنع الطلاء والقطع الذهبية إلى مصنع الطلي من اليوم الخامس وعلى دفعات، بدلاً من انتظار قولبة الأربعين ألفاً كاملة — عملية اللون تجري بالتوازي مع الإنتاج لا بعده.",
+    "أجرينا فحوصاً مفاجئة يومياً، وحجزنا كل دفعة لون لفحص لوني كامل قبل السماح بدخولها المنتج النهائي."
+   ],
+   "outcome_en": "The mould itself came in on time, but debugging it on the machine ate five days, and that is where the plan nearly broke: with 35 days total, the colour process could not wait for the last part. From day 5 we pushed batches out to the paint shop and the plating plant while the press kept running, so all materials were in place on day 9 with about 80% of the order already packed. Production finished in 10 days. Everything was sealed on day 31 — four days inside the deadline — with no rework, and each colour was inspected and sent to the client for confirmation before loading. The second order came in at 70,000 sets on the same production requirement.",
+   "outcome_ar": "وصل القالب في موعده، لكن ضبطه على الماكينة استهلك خمسة أيام، وهنا كادت الخطة تنكسر: فبمجموع 35 يوماً لم يكن ممكناً أن تنتظر عملية اللون آخر قطعة. من اليوم الخامس دفعنا دفعات إلى مصنع الطلاء ومصنع الطلي بينما استمر المكبس في العمل، فاكتملت كل المواد في اليوم التاسع ونحو 80% من الطلب مغلّف بالفعل. انتهى الإنتاج في عشرة أيام. وأُغلق كل شيء في اليوم 31 — أي قبل الموعد بأربعة أيام — دون أي إعادة تصنيع، وفُحص كل لون وأُرسل إلى العميل للتأكيد قبل التحميل. وجاء الطلب الثاني بسبعين ألف وحدة على نفس متطلبات الإنتاج."
   },
   {
    "id": "2026-12-23-case-02",
@@ -95,7 +144,8 @@
     "أرسلنا الأنودة إلى مصنع متخصص في القطع رقيقة الجدار لتجنّب التشوه واختلاف الدرجة."
    ],
    "outcome_en": "The first trial assembly failed on holding force: after CNC machining the channel wall was too rough and three test fixtures slid straight off. We added a brushing pass before anodising, moved to N35 magnets and rebuilt the jigs inside 48 hours. The 500 sets were sealed on day 24 and passed the 5 kg pull test. The client has since increased the order quantity on this model.",
-   "outcome_ar": "فشل التجميع التجريبي الأول في قوة التثبيت: بعد التشغيل بالـ CNC كان جدار القناة خشنًا جداً فانزلقت ثلاث وحدات اختبار. أضفنا مرحلة تجليخ قبل الأنودة، وانتقلنا إلى مغناطيس N35، وأعدنا بناء التجهيزات خلال 48 ساعة. أُغلقت الوحدات الخمسمائة في اليوم 24 واجتازت اختبار الشد 5 كغ. وقد زاد العميل كمية الطلب على هذا الموديل لاحقاً."
+   "outcome_ar": "فشل التجميع التجريبي الأول في قوة التثبيت: بعد التشغيل بالـ CNC كان جدار القناة خشنًا جداً فانزلقت ثلاث وحدات اختبار. أضفنا مرحلة تجليخ قبل الأنودة، وانتقلنا إلى مغناطيس N35، وأعدنا بناء التجهيزات خلال 48 ساعة. أُغلقت الوحدات الخمسمائة في اليوم 24 واجتازت اختبار الشد 5 كغ. وقد زاد العميل كمية الطلب على هذا الموديل لاحقاً.",
+   "order": 3
   },
   {
    "id": "2026-12-23-case-04",
@@ -143,7 +193,8 @@
     "حمّلنا الحاوية بترتيب عكسي لأرقام الإطارات الخشبية حتى لا يحمل أي كرتون وزناً لم يُصمّم له."
    ],
    "outcome_en": "The day before loading the warehouse found the custom honeycomb cartons were 2 cm too small inside — the crystal would not fit. The carton plant stopped its line for us, the crew re-packed overnight, and loading moved one day, which we confirmed with the client in writing before doing it. The container sealed on day 34. At destination the client checked 60 cartons and found nothing broken, against close to 20% on his previous batch.",
-   "outcome_ar": "قبل التحميل بيوم اكتشف المخزن أن الكراتين المخصصة أصغر بمقدار 2 سم من الداخل، فلم يدخل الكريستال. أوقف مصنع الكرتون خطه من أجلنا، وأعاد الفريق التغليف ليلاً، وتأجّل التحميل يوماً واحداً بعد تأكيد كتابي من العميل قبل التنفيذ. أُغلقت الحاوية في اليوم 34. وعند الوصول فحص العميل 60 كرتونة ولم يجد أي تكسّر، مقابل نحو 20% في دفعته السابقة."
+   "outcome_ar": "قبل التحميل بيوم اكتشف المخزن أن الكراتين المخصصة أصغر بمقدار 2 سم من الداخل، فلم يدخل الكريستال. أوقف مصنع الكرتون خطه من أجلنا، وأعاد الفريق التغليف ليلاً، وتأجّل التحميل يوماً واحداً بعد تأكيد كتابي من العميل قبل التنفيذ. أُغلقت الحاوية في اليوم 34. وعند الوصول فحص العميل 60 كرتونة ولم يجد أي تكسّر، مقابل نحو 20% في دفعته السابقة.",
+   "order": 4
   },
   {
    "id": "2026-12-23-case-07",
@@ -191,7 +242,8 @@
     "أرسلنا للعميل بريد تقدم أسبوعياً حتى يكون خطر الكهرباء مسجلاً قبل أن يصبح تأخيراً."
    ],
    "outcome_en": "Generator output was not clean — six drivers burned out on the ageing rack. All six were scrapped, not reworked and not shipped. We fitted the stabilisers, retested, and shipped on day 28. The client later said he knew Guangdong was on rationing at the time, and that we were the supplier who did not use it as an excuse.",
-   "outcome_ar": "لم يكن خرج المولد نظيفاً — احترق ستة محولات على رف التعتيق. أُتلفت الستة جميعها، ولم تُعَد للتصنيع ولم تُشحن. ركّبنا مثبتات الجهد، وأعدنا الاختبار، وشحنا في اليوم 28. قال العميل لاحقاً إنه كان يعلم أن قوانغدونغ تحت الترشيد حينها، وإننا المورد الذي لم يتخذ من ذلك عذراً."
+   "outcome_ar": "لم يكن خرج المولد نظيفاً — احترق ستة محولات على رف التعتيق. أُتلفت الستة جميعها، ولم تُعَد للتصنيع ولم تُشحن. ركّبنا مثبتات الجهد، وأعدنا الاختبار، وشحنا في اليوم 28. قال العميل لاحقاً إنه كان يعلم أن قوانغدونغ تحت الترشيد حينها، وإننا المورد الذي لم يتخذ من ذلك عذراً.",
+   "order": 5
   },
   {
    "id": "2026-12-23-case-08",
@@ -239,7 +291,8 @@
     "قارنّا المجموعة كاملة في غرفة مظلمة مضبوطة على إضاءة الفندق قبل التحميل."
    ],
    "outcome_en": "The first round passed in daylight and turned red under the hotel's warm lighting. The powder plant adjusted the formula, we compared again in the dark room, and it took a third round to hold ΔE under 1.0. That cost four extra days, still inside the deadline. The container loaded on day 24, and the client wrote this colour code into the standard palette for his next two projects.",
-   "outcome_ar": "نجحت الجولة الأولى في ضوء النهار لكنها مالت إلى الحمرة تحت إضاءة الفندق الدافئة. عدّل مصنع المسحوق التركيبة، وقارنّا مجدداً في الغرفة المظلمة، واحتجنا جولة ثالثة لإبقاء ΔE تحت 1.0. كلّفنا ذلك أربعة أيام إضافية، لكن داخل المهلة. حُمّلت الحاوية في اليوم 24، وأدرج العميل رمز هذا اللون في لوحة الألوان القياسية لمشروعيه التاليين."
+   "outcome_ar": "نجحت الجولة الأولى في ضوء النهار لكنها مالت إلى الحمرة تحت إضاءة الفندق الدافئة. عدّل مصنع المسحوق التركيبة، وقارنّا مجدداً في الغرفة المظلمة، واحتجنا جولة ثالثة لإبقاء ΔE تحت 1.0. كلّفنا ذلك أربعة أيام إضافية، لكن داخل المهلة. حُمّلت الحاوية في اليوم 24، وأدرج العميل رمز هذا اللون في لوحة الألوان القياسية لمشروعيه التاليين.",
+   "order": 6
   },
   {
    "id": "2026-12-23-case-09",
@@ -287,7 +340,8 @@
     "تحمّلنا أجرة النقل الداخلي الإضافية بأنفسنا بدلاً من إضافتها إلى الفاتورة المبدئية."
    ],
    "outcome_en": "Space out of Nansha was almost as tight and at one point no booking existed. On the thirty-sixth hour an emergency slot came through, the trucks moved overnight, and the container made the vessel with half a day to spare. The client caught the season. We did not invoice the difference in inland freight.",
-   "outcome_ar": "كانت المساحات من نانشا ضيقة تقريباً بالقدر نفسه، وفي لحظة لم يكن هناك أي حجز. في الساعة السادسة والثلاثين ظهرت مساحة طارئة، وتحركت الشاحنات ليلاً، ولحقت الحاوية بالباخرة بنصف يوم. أدرك العميل الموسم. ولم نُصدر فاتورة بفرق النقل الداخلي."
+   "outcome_ar": "كانت المساحات من نانشا ضيقة تقريباً بالقدر نفسه، وفي لحظة لم يكن هناك أي حجز. في الساعة السادسة والثلاثين ظهرت مساحة طارئة، وتحركت الشاحنات ليلاً، ولحقت الحاوية بالباخرة بنصف يوم. أدرك العميل الموسم. ولم نُصدر فاتورة بفرق النقل الداخلي.",
+   "order": 7
   },
   {
    "id": "2026-12-23-case-10",
@@ -335,7 +389,8 @@
     "لا تغليف كمي قبل اجتياز العينة الأولى للمراحل الثلاث كاملة."
    ],
    "outcome_en": "On the last check before packing, QC found a tiny bubble inside one crystal pendant — almost invisible by eye. We reopened all 50 cartons already packed, found that one piece, replaced it and re-packed. Loading moved one day, which the client accepted. The container sealed on day 38. He has since written our inspection standard into his purchasing contract.",
-   "outcome_ar": "في الفحص الأخير قبل التغليف وجدفحص الجودة فقاعة صغيرة داخل ثرية كريستالية — تكاد لا تُرى بالعين. أعدنا فتح الخمسين كرتونة المغلقة، ووجدنا القطعة، واستبدلناها وأعدنا التغليف. تأجّل التحميل يوماً واحداً وقبِل العميل ذلك. أُغلقت الحاوية في اليوم 38. وقد أدرج معيار الفحص لدينا في عقد الشراء الخاص به."
+   "outcome_ar": "في الفحص الأخير قبل التغليف وجدفحص الجودة فقاعة صغيرة داخل ثرية كريستالية — تكاد لا تُرى بالعين. أعدنا فتح الخمسين كرتونة المغلقة، ووجدنا القطعة، واستبدلناها وأعدنا التغليف. تأجّل التحميل يوماً واحداً وقبِل العميل ذلك. أُغلقت الحاوية في اليوم 38. وقد أدرج معيار الفحص لدينا في عقد الشراء الخاص به.",
+   "order": 8
   },
   {
    "id": "2026-12-19-loading-01",

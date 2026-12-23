@@ -66,7 +66,9 @@
 
     doc.querySelectorAll('[data-en]').forEach(function (el) {
       var text = el.getAttribute('data-en');
-      el.textContent = isAr ? t(text) : text;
+      /* 内容型长文本（如客户案例）不走词典，直接读 data-ar 里的阿拉伯语原文。 */
+      var ar = el.getAttribute('data-ar');
+      el.textContent = isAr ? (ar || t(text)) : text;
     });
 
     doc.querySelectorAll('[data-date]').forEach(function (el) {
@@ -261,41 +263,48 @@
   }
 
   /* 客户案例分析：横跨整行的版式，结构为「需求 → 计划 → 结果」，右侧一组关键数据。
-     内容全部来自 content/updates.json 中 tag 为 case 的条目。 */
+     内容全部来自 content/updates.json 中 tag 为 case 的条目。
+     每个可见文本都成对渲染 data-en / data-ar，切换语言时整块换成对应语言。 */
   function caseCard(item) {
+    function pair(en, arValue) {
+      return ' data-en="' + esc(en) + '"' + (arValue ? ' data-ar="' + esc(arValue) + '"' : '');
+    }
+
     var stats = (item.stats || []).map(function (stat) {
       return (
         '<div class="ccard__stat">' +
           '<b>' + esc(stat.value) + '</b>' +
-          '<small data-en="' + esc(stat.label_en) + '">' + esc(stat.label_en) + '</small>' +
+          '<small' + pair(stat.label_en, stat.label_ar) + '>' + esc(stat.label_en) + '</small>' +
         '</div>'
       );
     }).join('');
 
-    var plan = (item.plan_en || []).map(function (step) {
-      return '<li data-en="' + esc(step) + '">' + esc(step) + '</li>';
+    var planEn = item.plan_en || [];
+    var planAr = item.plan_ar || [];
+    var plan = planEn.map(function (step, i) {
+      return '<li' + pair(step, planAr[i]) + '>' + esc(step) + '</li>';
     }).join('');
 
     return (
       '<article class="ccard reveal" data-tags="case">' +
         '<header class="ccard__head">' +
           '<span class="tag tag--case" data-en="Client case study">Client case study</span>' +
-          '<h3>' + esc(item.title_en) + '</h3>' +
-          '<p class="ccard__client">' + esc(item.client_en) + '</p>' +
+          '<h3' + pair(item.title_en, item.title_ar) + '>' + esc(item.title_en) + '</h3>' +
+          '<p class="ccard__client"' + pair(item.client_en, item.client_ar) + '>' + esc(item.client_en) + '</p>' +
         '</header>' +
         (stats ? '<div class="ccard__stats">' + stats + '</div>' : '') +
         '<div class="ccard__cols">' +
           '<div>' +
-            '<h4 data-en="The brief">The brief</h4>' +
-            '<p>' + esc(item.brief_en) + '</p>' +
+            '<h4 data-en="The brief" data-ar="المتطلبات">The brief</h4>' +
+            '<p' + pair(item.brief_en, item.brief_ar) + '>' + esc(item.brief_en) + '</p>' +
           '</div>' +
           '<div>' +
-            '<h4 data-en="Our plan">Our plan</h4>' +
+            '<h4 data-en="Our plan" data-ar="خطتنا">Our plan</h4>' +
             (plan ? '<ol class="ccard__plan">' + plan + '</ol>' : '') +
           '</div>' +
           '<div>' +
-            '<h4 data-en="Outcome">Outcome</h4>' +
-            '<p>' + esc(item.outcome_en) + '</p>' +
+            '<h4 data-en="Outcome" data-ar="النتيجة">Outcome</h4>' +
+            '<p' + pair(item.outcome_en, item.outcome_ar) + '>' + esc(item.outcome_en) + '</p>' +
           '</div>' +
         '</div>' +
       '</article>'

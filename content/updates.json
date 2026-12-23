@@ -4,14 +4,17 @@
    "id": "2026-12-23-case-05",
    "tag": "case",
    "title_en": "Six yuan a piece, one container, thirty days — so we stopped buying the finished product",
+   "title_ar": "ستة يوانات للقطعة، حاوية واحدة، ثلاثون يوماً — فتوقفنا عن شراء المنتج الجاهز",
    "client_en": "Client E · Egypt · wholesale distributor · 1 × 40HQ, mixed wattages",
+   "client_ar": "العميل E · مصر · موزع بالجملة · حاوية 40HQ واحدة، قدرات مختلفة",
    "stats": [
-    { "value": "6.00 CNY", "label_en": "Target unit price" },
-    { "value": "22%", "label_en": "Below the Guzhen market price" },
-    { "value": "Day 15", "label_en": "Components still missing" },
-    { "value": "24 h", "label_en": "Shift rotation to recover" }
+    { "value": "6.00 CNY", "label_en": "Target unit price", "label_ar": "سعر الوحدة المستهدف" },
+    { "value": "22%", "label_en": "Below the Guzhen market price", "label_ar": "أقل من سعر سوق قوتشن" },
+    { "value": "Day 15", "label_en": "Components still missing", "label_ar": "اليوم 15: المكونات لم تصل" },
+    { "value": "24 h", "label_en": "Shift rotation to recover", "label_ar": "ورديات متواصلة لتعويض التأخير" }
    ],
    "brief_en": "An Egyptian distributor gave us his ceiling: under 6.00 CNY per fixture, mixed wattages, one 40HQ container, thirty days. The same fixture was trading in Guzhen at around 7.70 CNY, and the cheapest finished-goods quote we could find was 6.80 — still 12% above his number. Every finished-goods factory we approached said it could not be done at that price on that volume.",
+   "brief_ar": "أعطانا الموزع المصري سقفه السعري: أقل من 6.00 يوان للوحدة، بقدرات مختلفة، حاوية 40HQ واحدة، وفي ثلاثين يوماً. كان المنتج نفسه يُتداول في قوتشن بسعر يقارب 7.70 يوان، وأرخص عرض لمنتج جاهز وجدناه كان 6.80 — أي أعلى من رقمه بنسبة 12%. وكل مصنع منتجات جاهزة تواصلنا معه أكّد أن هذا السعر غير ممكن بهذه الكمية.",
    "plan_en": [
     "Stopped quoting the fixture as a finished product and priced it part by part instead.",
     "Bought the eight components from eight different source factories: acrylic shade, base plate, mounting bracket, LED light engine, driver, mounting plate and screws, spring clips, and the 20 cm pre-soldered connecting wire.",
@@ -19,20 +22,31 @@
     "Set day 15 as a materials checkpoint, not a production checkpoint: a shortfall had to surface with two weeks left on the clock, not two days.",
     "Inspected components before assembly and sent the component test reports to the client for written approval before the line started."
    ],
-   "outcome_en": "At the day 15 checkpoint the components had still not reached the assembly plant. We negotiated two-day delivery of the missing parts on site and put the line on 24-hour shift rotation to recover the lost days. All units were loaded on day 28 with no rework, every component passed inspection before assembly, and the reports went to the client for confirmation. The process changed afterwards: later orders of this type run to a per-component delivery date — eight parts, eight deadlines — instead of one single check on day 15. The same client placed a second order for two containers on the identical production requirement."
+   "plan_ar": [
+    "توقفنا عن تسعير الوحدة كمنتج جاهز، وسعّرناها قطعةً قطعة.",
+    "اشترينا المكونات الثمانية من ثمانية مصانع متخصصة: غطاء أكريليك، قاعدة، حامل تثبيت، محرك إضاءة LED، محول طاقة، لوح تثبيت وبراغي، سوستات، وسلك توصيل ملحوم بطول 20 سم.",
+    "أعدنا بناء سعر 6.00 يوان بتثبيت تكلفة كل مكوّن على حدة، فأي تغيّر في السعر يمكن تتبعه إلى قطعة واحدة بدلاً من الوحدة كاملة.",
+    "جعلنا اليوم 15 نقطة تحقق من المواد لا من الإنتاج: أي نقص يجب أن يظهر وبقي أسبوعان لا يومان.",
+    "فحصنا المكونات قبل التجميع وأرسلنا تقارير الفحص إلى العميل للحصول على موافقة خطية قبل تشغيل خط الإنتاج."
+   ],
+   "outcome_en": "At the day 15 checkpoint the components had still not reached the assembly plant. We negotiated two-day delivery of the missing parts on site and put the line on 24-hour shift rotation to recover the lost days. All units were loaded on day 28 with no rework, every component passed inspection before assembly, and the reports went to the client for confirmation. The process changed afterwards: later orders of this type run to a per-component delivery date — eight parts, eight deadlines — instead of one single check on day 15. The same client placed a second order for two containers on the identical production requirement.",
+   "outcome_ar": "عند نقطة التحقق في اليوم 15 لم تكن المكونات قد وصلت إلى مصنع التجميع. تفاوضنا على تسليم القطع الناقصة خلال يومين على أرض المصنع، وشغّلنا خط الإنتاج بورديات على مدار 24 ساعة لتعويض الأيام المفقودة. تم تحميل كل الكميات في اليوم 28 دون أي إعادة تصنيع، واجتاز كل مكوّن الفحص قبل التجميع وأُرسلت التقارير إلى العميل للتأكيد. ثم تغيّرت العملية: الطلبات اللاحقة من هذا النوع تُدار بموعد تسليم لكل مكوّن — ثماني قطع، ثمانية مواعيد — بدلاً من تحقق واحد في اليوم 15. وقدّم العميل نفسه طلباً ثانياً لحاويتين بنفس متطلبات الإنتاج."
   },
   {
    "id": "2026-12-20-case-01",
    "tag": "case",
    "title_en": "Ten containers in one month: one order split across three factories",
+   "title_ar": "عشر حاويات في شهر واحد: طلب واحد موزّع على ثلاثة مصانع",
    "client_en": "Client A · Saudi Arabia · hotel refurbishment · 10 × 45HQ",
+   "client_ar": "العميل A · السعودية · تجديد فندق · 10 × 45HQ",
    "stats": [
-    { "value": "10 × 45HQ", "label_en": "Loaded in 30 days" },
-    { "value": "3", "label_en": "Factories in parallel" },
-    { "value": "6", "label_en": "Product families" },
-    { "value": "Day 28", "label_en": "Last container loaded" }
+    { "value": "10 × 45HQ", "label_en": "Loaded in 30 days", "label_ar": "حُمّلت خلال 30 يوماً" },
+    { "value": "3", "label_en": "Factories in parallel", "label_ar": "مصانع بالتوازي" },
+    { "value": "6", "label_en": "Product families", "label_ar": "عائلات منتجات" },
+    { "value": "Day 28", "label_en": "Last container loaded", "label_ar": "تحميل الحاوية الأخيرة" }
    ],
    "brief_en": "A single purchase order covering six product families, with all ten 45HQ containers required inside thirty days. No single factory in Guzhen could carry that volume on that timeline, and the client's contractor had a fixed handover date on site.",
+   "brief_ar": "أمر شراء واحد يشمل ست عائلات منتجات، مع تسليم عشر حاويات 45HQ كاملة خلال ثلاثين يوماً. لا يوجد مصنع واحد في قوتشن قادر على تحمّل هذه الكمية بهذا الجدول، وكان لدى مقاول العميل موعد تسليم ثابت في الموقع.",
    "plan_en": [
     "Split the order by product family across three audited factories, so no factory took more than 40% of the volume.",
     "Locked materials on day 1 against the full ten-container quantity — drivers and LED chips ordered before any assembly started.",
@@ -40,7 +54,15 @@
     "Booked all ten 45HQ containers with the carrier on day 5, so sailing dates were secured before production finished.",
     "Inspected each batch as it completed, so a defect found in week two never reached the loading yard."
    ],
-   "outcome_en": "The last container was loaded on day 28, two days inside the deadline. Nothing was re-worked after inspection, because problems were caught at the day 7 and day 14 milestones rather than in the yard. The same milestone records are what this client now sees in their order portal."
+   "plan_ar": [
+    "قسّمنا الطلب حسب عائلة المنتج على ثلاثة مصانع مُعتمدة، بحيث لا يتجاوز نصيب أي مصنع 40% من الكمية.",
+    "ثبّتنا المواد في اليوم الأول على كمية الحاويات العشر كاملة — طلبنا المحولات وشرائح LED قبل بدء أي تجميع.",
+    "وضعنا محطات أسبوعية (اليوم 7 / 14 / 21 / 28) مع سجل مصوّر عند كل محطة، بدلاً من الفحص في النهاية فقط.",
+    "حجزنا الحاويات العشر جميعها مع الناقل في اليوم الخامس، فتأمّنت مواعيد الإبحار قبل انتهاء الإنتاج.",
+    "فحصنا كل دفعة عند اكتمالها، فأي عيب يظهر في الأسبوع الثاني لا يصل إلى ساحة التحميل."
+   ],
+   "outcome_en": "The last container was loaded on day 28, two days inside the deadline. Nothing was re-worked after inspection, because problems were caught at the day 7 and day 14 milestones rather than in the yard. The same milestone records are what this client now sees in their order portal.",
+   "outcome_ar": "حُمّلت الحاوية الأخيرة في اليوم 28، أي قبل الموعد بيومين. لم تُعَد أي قطعة للتصنيع بعد الفحص، لأن المشكلات ظهرت في محطتي اليوم 7 واليوم 14 لا في ساحة التحميل. وهذه السجلات نفسها هي ما يراه هذا العميل اليوم في بوابة طلباته."
   },
   {
    "id": "2026-12-20-case-02",

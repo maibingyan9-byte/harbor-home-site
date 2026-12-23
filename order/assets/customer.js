@@ -1084,6 +1084,16 @@
     return (bSecondary ? bSecondary.getTime() : 0) - (aSecondary ? aSecondary.getTime() : 0);
   }
 
+  // 时间线按生产顺序从早到晚排列，PI 确认在最前，装柜、船期在最后。
+  function earliestFirst(a, b, primary, secondary) {
+    const aTime = (parseDate(a[primary] || a[secondary]) || new Date(0)).getTime();
+    const bTime = (parseDate(b[primary] || b[secondary]) || new Date(0)).getTime();
+    if (aTime !== bTime) return aTime - bTime;
+    const aSecondary = (parseDate(a[secondary]) || new Date(0)).getTime();
+    const bSecondary = (parseDate(b[secondary]) || new Date(0)).getTime();
+    return aSecondary - bSecondary;
+  }
+
   function timelineEntry(update, detail) {
     const entry = node('article', 'timeline-entry');
     const rail = node('div', 'timeline-entry__rail');
@@ -1138,7 +1148,7 @@
     }
     const list = node('div', 'timeline-list');
     detail.updates.slice()
-      .sort((a, b) => latestFirst(a, b, 'occurred_on', 'published_at'))
+      .sort((a, b) => earliestFirst(a, b, 'occurred_on', 'published_at'))
       .forEach((update) => list.appendChild(timelineEntry(update, detail)));
     section.appendChild(list);
     return section;

@@ -53,15 +53,15 @@
    "id": "2026-12-23-case-11",
    "tag": "case",
    "order": 2,
-   "title_en": "Four yuan a set, forty thousand of them in four colours: we opened our own mould",
-   "title_ar": "أربعة يوانات للوحدة، أربعون ألف قطعة بأربعة ألوان: فتحنا قالبنا الخاص",
+   "title_en": "3.80 yuan a set, forty thousand in four colours: we had a mould opened instead of buying the finished light",
+   "title_ar": "3.80 يوان للوحدة، أربعون ألفاً بأربعة ألوان: فتحنا قالباً بدلاً من شراء المنتج الجاهز",
    "client_en": "Client O · Kazakhstan · distributor · 40,000 sets, four colours, 35 days",
    "client_ar": "العميل O · كازاخستان · موزع · 40,000 وحدة، أربعة ألوان، 35 يوماً",
    "stats": [
     {
-     "value": "4.00 CNY",
-     "label_en": "Target unit price",
-     "label_ar": "سعر الوحدة المستهدف"
+     "value": "3.80 CNY",
+     "label_en": "Final unit price agreed",
+     "label_ar": "سعر الوحدة النهائي المتفق عليه"
     },
     {
      "value": "40,000",
@@ -79,17 +79,17 @@
      "label_ar": "إغلاق الحاوية"
     }
    ],
-   "brief_en": "A Kazakh distributor shipped us his own sample and set the ceiling at 4.00 CNY per unit for 40,000 sets in four colours, delivered in 35 days. The same product trades in Guzhen at around 6.50 CNY, and the cheapest finished-goods quote we could find was 6.00 — half again above his number. No finished-goods factory would take the order at that price.",
-   "brief_ar": "أرسل إلينا موزع كازاخي عينته الخاصة وحدّد سقفاً عند 4.00 يوان للوحدة لعدد 40,000 وحدة بأربعة ألوان، تسليم في 35 يوماً. يُتداول المنتج نفسه في قوتشن بنحو 6.50 يوان، وأرخص عرض لمنتج جاهز وجدناه كان 6.00 — أي أعلى من رقمه بمقدار النصف. ولم يقبل أي مصنع منتجات جاهزة الطلب بهذا السعر.",
+   "brief_en": "A Kazakh distributor shipped us his own sample and set the ceiling at 4.00 CNY per unit for 40,000 sets in four colours, delivered in 35 days. The same product trades in Guzhen at around 6.50 CNY, and the cheapest finished-goods quote we could find was 6.00 — half again above his number. No finished-goods factory would take the order at that price. We quoted 3.80 and he accepted.",
+   "brief_ar": "أرسل إلينا موزع كازاخي عينته الخاصة وحدّد سقفاً عند 4.00 يوان للوحدة لعدد 40,000 وحدة بأربعة ألوان، تسليم في 35 يوماً. يُتداول المنتج نفسه في قوتشن بنحو 6.50 يوان، وأرخص عرض لمنتج جاهز وجدناه كان 6.00 — أي أعلى من رقمه بمقدار النصف. ولم يقبل أي مصنع منتجات جاهزة الطلب بهذا السعر. وقدّمنا 3.80 وقبِلها.",
    "plan_en": [
-    "Stopped quoting finished goods and commissioned a mould instead, so the tooling is ours and the unit cost is no longer carrying a factory's margin on top.",
+    "Stopped quoting finished goods and had a new mould opened at our partner factory instead, so the unit cost no longer carries a finished-goods factory margin on top of the tooling.",
     "Put the fixed 20 days on the calendar first — 15 days of mould making plus 5 days of on-machine debugging — and back-planned every later step from there, instead of planning the production run first.",
     "Ran the machine 24 hours at 5,000 parts a day and fed the assembly line daily, so packing of yesterday's output started while today's parts were still in the press.",
     "Sent white parts to the paint shop and gold parts to the plating plant from day 5, in batches, rather than waiting for all 40,000 to be moulded — the colour process runs in parallel with production, not after it.",
     "Spot-checked output every day without notice, and held each colour lot for a full colour check before it was allowed into finished goods."
    ],
    "plan_ar": [
-    "توقفنا عن تسعير المنتج الجاهز وكلّفنا بصناعة قالب بدلاً من ذلك، فأصبحت العدة ملكنا ولم يبقَ سعر الوحدة حاملاً هامش مصنع فوقه.",
+    "توقفنا عن تسعير المنتج الجاهز وطلبنا فتح قالب جديد في مصنع شريك لنا، فلم يبقَ سعر الوحدة حاملاً هامش مصنع منتجات جاهزة فوق تكلفة العدة.",
     "ثبّتنا العشرين يوماً الثابتة في الجدول أولاً — 15 يوماً لصناعة القالب و5 أيام لضبطه على الماكينة — ثم بنينا كل خطوة لاحقة بالعد التنازلي، بدلاً من تخطيط الإنتاج أولاً.",
     "شغّلنا الماكينة 24 ساعة بمعدل 5,000 قطعة يومياً وغذّينا خط التجميع يومياً، فبدأ تغليف إنتاج الأمس بينما قطع اليوم لا تزال في المكبس.",
     "أرسلنا القطع البيضاء إلى مصنع الطلاء والقطع الذهبية إلى مصنع الطلي من اليوم الخامس وعلى دفعات، بدلاً من انتظار قولبة الأربعين ألفاً كاملة — عملية اللون تجري بالتوازي مع الإنتاج لا بعده.",

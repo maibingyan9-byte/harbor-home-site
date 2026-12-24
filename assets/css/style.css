@@ -542,7 +542,6 @@ svg { display: block; }
 }
 .tag--inspection { background: #e7f0f8; color: #1d5c86; }
 .tag--loading { background: var(--accent-soft); color: var(--accent-dark); }
-.tag--factory { background: #e9f3ee; color: #2a6b4f; }
 .tag--production { background: #e9f3ee; color: #2a6b4f; }
 .tag--shipment { background: #edeaf5; color: #4f4386; }
 .tag--case { background: var(--navy); color: #f4ece0; }

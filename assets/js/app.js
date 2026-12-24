@@ -28,13 +28,11 @@
   }
 
   var TAG_CLASS = {
-    factory: 'tag--factory',
     inspection: 'tag--inspection',
     loading: 'tag--loading',
     case: 'tag--case'
   };
   var TAG_LABEL = {
-    factory: 'Factory audit',
     inspection: 'Inspection',
     loading: 'Container loading',
     case: 'Client case study'
@@ -540,8 +538,8 @@
   }
 
   renderList({ gridId: 'productGrid', url: 'content/products.json', template: categoryRow });
-  renderList({ gridId: 'updateGrid', url: 'content/updates.json', template: updateCard, newestFirst: true });
-  renderList({ gridId: 'latestGrid', url: 'content/updates.json', template: updateCard, limit: 3, newestFirst: true });
+  renderList({ gridId: 'updateGrid', url: 'content/updates.json?v=202612240200', template: updateCard, newestFirst: true });
+  renderList({ gridId: 'latestGrid', url: 'content/updates.json?v=202612240200', template: updateCard, limit: 3, newestFirst: true });
   renderCategoryPage();
   renderSocketPage();
 

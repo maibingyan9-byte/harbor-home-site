@@ -124,8 +124,8 @@ window.SITE_AR = {
   "Three things buyers ask us first": "ثلاثة أسئلة يبدأ بها المشترون",
   "What we sell, how we work, and what we check before it ships — no account or download required.":
     "ماذا نبيع، وكيف نعمل، وماذا نفحص قبل الشحن — دون حساب أو تحميل أي ملف.",
-  "Factory audits, inspection and loading — photographed on site, updated by batch.":
-    "تدقيق المصانع والفحص والتحميل — تصوير ميداني ويُحدَّث دفعة بدفعة.",
+  "Inspection and loading — photographed on site, updated by batch.":
+    "الفحص والتحميل — تصوير ميداني ويُحدَّث دفعة بدفعة.",
   "Six steps from inquiry to loaded container, plus MOQ, payment and certificates.":
     "ست خطوات من الاستفسار إلى تحميل الحاوية، مع الحد الأدنى والدفع والشهادات.",
 
@@ -496,9 +496,6 @@ window.SITE_AR = {
   "Inspection record No.36 — Wall Light.": "سجل فحص رقم 36 — إضاءة حائط.",
   "Inspection record No.37 — Alabaster Pendant Light.": "سجل فحص رقم 37 — ثريا معلقة من المرمر.",
   "Inspection record No.38 — Alabaster Pendant Light.": "سجل فحص رقم 38 — ثريا معلقة من المرمر.",
-  "Factory audit No.01 — Wall Light Factory: workshop, materials, assembly and packing.":
-    "تدقيق مصنع رقم 01 — مصنع إضاءة الحائط: الورشة والمواد والتجميع والتغليف.",
-  "Factory Audit No.01 · Wall Light Factory": "تدقيق المصنع رقم 01 · مصنع إضاءة الحائط",
   "Pre-shipment Inspection No.25 · Wall Light": "فحص ما قبل الشحن رقم 25 · إضاءة حائط",
   "Pre-shipment Inspection No.26 · Wall Light": "فحص ما قبل الشحن رقم 26 · إضاءة حائط",
   "Pre-shipment Inspection No.27 · Wall Light": "فحص ما قبل الشحن رقم 27 · إضاءة حائط",
@@ -539,11 +536,11 @@ window.SITE_AR = {
   "Pre-shipment Inspection No.24 · LED Driver": "فحص ما قبل الشحن رقم 24 · مشغّل LED",
 
   /* ---------- updates: body copy ---------- */
-  "Factory audit, inspection and loading — as it happens": "تدقيق المصنع والفحص والتحميل — كما يحدث",
+  "Inspection and loading — as it happens": "الفحص والتحميل — كما يحدث",
   "Three kinds of proof, kept in one place: which factory we audited, what we checked before shipment, and what actually went on the truck. Tap any photo to enlarge it.":
     "ثلاثة أنواع من الإثبات في مكان واحد: المصنع الذي دققناه، وما فحصناه قبل الشحن، وما حُمّل فعلاً. اضغط أي صورة لتكبيرها.",
-  "Every batch gets the same three records: the factory we audited, what we inspected, and the loading. Yours will look exactly like this.":
-    "كل دفعة تحصل على السجلات الثلاثة نفسها: المصنع الذي دققناه، وما فحصناه، والتحميل. سجل طلبك سيكون مثل هذا تماماً.",
+  "Every batch gets the same two records: what we inspected, and what actually went on the truck. Yours will look exactly like this.":
+    "كل دفعة تحصل على السجلين نفسيهما: ما فحصناه، وما حُمّل فعلاً في الشاحنة. سجل طلبك سيكون مثل هذا تماماً.",
   "Want this level of proof on your order?": "تريد هذا المستوى من التوثيق في طلبك؟",
   "Empty container, the loading itself and the cartons as stacked inside — shot in sequence in the yard. Container and plate numbers are left out of every photo we publish.":
     "الحاوية الفارغة والتحميل نفسه والكراتين كما تكدّست في الداخل — تصوير متتابع في الساحة. أرقام الحاوية واللوحة لا تظهر في أي صورة ننشرها.",
@@ -554,7 +551,7 @@ window.SITE_AR = {
   "Client details always concealed": "بيانات العميل تُخفى دائماً",
   "Real photos, no stock images": "صور حقيقية، لا صور جاهزة",
   "Updated batch by batch": "يُحدَّث دفعة بدفعة",
-  "Proof, kept in one place: which factory we audited, what we checked before shipment, what actually went on the truck — plus written case studies of how a tight deadline was met. Tap any photo to enlarge it.": "الأدلة في مكان واحد: أي مصنع دققناه، وما فحصناه قبل الشحن، وما دخل الحاوية فعلاً — إضافة إلى دراسات حالة مكتوبة عن كيفية إنجاز موعد تسليم ضيق. اضغط أي صورة لتكبيرها.",
+  "Proof, kept in one place: what we checked before shipment, what actually went on the truck — plus written case studies of how a tight deadline was met. Tap any photo to enlarge it.": "الأدلة في مكان واحد: ما فحصناه قبل الشحن، وما دخل الحاوية فعلاً — إضافة إلى دراسات حالة مكتوبة عن كيفية إنجاز موعد تسليم ضيق. اضغط أي صورة لتكبيرها.",
   "What inspection covers": "ما يشمله الفحص",
   "Who handles your order": "من يتولى طلبك",
   "One person quotes, audits, inspects and loads — with the same checklist every time.":
@@ -570,8 +567,6 @@ window.SITE_AR = {
   "No categories in this filter yet — ask us for the full list.":
     "لا توجد فئات في هذا التصنيف بعد — اطلب منا القائمة الكاملة.",
   "Carton count and a few photos before loading.": "عدّ الكراتين وبعض الصور قبل التحميل.",
-  "Factory audit, inspection and loading — photographed on site, updated by batch.":
-    "تدقيق المصانع والفحص والتحميل — تصوير ميداني ويُحدَّث دفعة بدفعة.",
 
   /* ---------- about / cooperation long copy ---------- */
   "Company introduction": "تعريف بالشركة",

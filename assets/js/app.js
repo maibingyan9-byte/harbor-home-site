@@ -964,25 +964,80 @@
   applyLang(lang);
 
   /* ---------------- filters ---------------- */
-  /* ---------------- footer share entry ---------------- */
+  /* ---------------- floating share entry ---------------- */
   function initShare() {
-    var bar = doc.querySelector('.footer__bottom');
-    if (!bar || bar.querySelector('.share')) return;
-
-    var wrap = doc.createElement('div');
-    wrap.className = 'share';
-    wrap.innerHTML =
-      '<span class="share__label" data-en="Share" data-ar="مشاركة" data-ru="Поделиться">Share</span>' +
-      '<a class="share__btn" data-share="wa" href="#" target="_blank" rel="noopener" data-en="WhatsApp" data-ar="واتساب" data-ru="WhatsApp">WhatsApp</a>' +
-      '<a class="share__btn" data-share="mail" href="#" data-en="Email" data-ar="البريد الإلكتروني" data-ru="Почта">Email</a>' +
-      '<button class="share__btn" type="button" data-share="copy" data-en="Copy link" data-ar="نسخ الرابط" data-ru="Копировать ссылку">Copy link</button>';
-    bar.appendChild(wrap);
+    if (doc.querySelector('.share-fab')) return;
 
     var url = location.href.split('#')[0];
     var title = doc.title || 'Aofandisi Lighting';
-    wrap.querySelector('[data-share="wa"]').href = 'https://wa.me/?text=' + encodeURIComponent(title + ' ' + url);
-    wrap.querySelector('[data-share="mail"]').href =
+    var canNative = typeof navigator.share === 'function';
+
+    var iconShare = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8 15.6 6.4M8.4 13.2l7.2 4.4"/></svg>';
+    var iconWa = '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.04 3C9.4 3 4 8.4 4 15.04c0 2.12.56 4.2 1.62 6.02L4 29l8.12-1.58a12 12 0 0 0 3.92.66C22.68 28.08 28 22.68 28 16.04 28 8.4 22.68 3 16.04 3zm0 22.6c-1.2 0-2.38-.24-3.48-.7l-.62-.26-4.82.94.96-4.7-.3-.62a9.9 9.9 0 0 1-1.14-4.66c0-5.48 4.46-9.94 9.94-9.94 5.48 0 9.94 4.46 9.94 9.94 0 5.48-4.46 9.94-9.94 9.94zm5.46-7.44c-.3-.15-1.76-.86-2.03-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.47 0 1.46 1.06 2.87 1.21 3.07.15.2 2.09 3.2 5.07 4.48.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>';
+    var iconMail = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>';
+    var iconCopy = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1 1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1-1"/></svg>';
+
+    var fab = doc.createElement('button');
+    fab.className = 'share-fab';
+    fab.type = 'button';
+    fab.setAttribute('aria-expanded', 'false');
+    fab.setAttribute('aria-controls', 'sharePanel');
+    fab.setAttribute('data-aria-en', 'Share this page');
+    fab.setAttribute('data-aria-ar', 'شارك هذه الصفحة');
+    fab.setAttribute('data-aria-ru', 'Поделиться страницей');
+    fab.innerHTML = iconShare;
+
+    var panel = doc.createElement('div');
+    panel.className = 'share-fab__panel';
+    panel.id = 'sharePanel';
+    panel.hidden = true;
+    panel.innerHTML =
+      (canNative ? '<button type="button" data-share="native">' + iconShare + '<span data-en="Share page" data-ar="شارك الصفحة" data-ru="Поделиться страницей">Share page</span></button>' : '') +
+      '<a data-share="wa" href="#" target="_blank" rel="noopener">' + iconWa + '<span data-en="WhatsApp" data-ar="واتساب" data-ru="WhatsApp">WhatsApp</span></a>' +
+      '<a data-share="mail" href="#">' + iconMail + '<span data-en="Email" data-ar="البريد الإلكتروني" data-ru="Почта">Email</span></a>' +
+      '<button type="button" data-share="copy">' + iconCopy + '<span data-en="Copy link" data-ar="نسخ الرابط" data-ru="Копировать ссылку">Copy link</span></button>';
+
+    panel.querySelector('[data-share="wa"]').href = 'https://wa.me/?text=' + encodeURIComponent(title + ' ' + url);
+    panel.querySelector('[data-share="mail"]').href =
       'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(url);
+
+    doc.body.appendChild(fab);
+    doc.body.appendChild(panel);
+
+    function close() {
+      panel.hidden = true;
+      fab.classList.remove('is-open');
+      fab.setAttribute('aria-expanded', 'false');
+    }
+
+    fab.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (panel.hidden) {
+        panel.hidden = false;
+        fab.classList.add('is-open');
+        fab.setAttribute('aria-expanded', 'true');
+      } else {
+        close();
+      }
+    });
+
+    doc.addEventListener('click', function (e) {
+      if (panel.hidden) return;
+      if (panel.contains(e.target) || fab.contains(e.target)) return;
+      close();
+    });
+
+    doc.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden) close();
+    });
+
+    var nativeBtn = panel.querySelector('[data-share="native"]');
+    if (nativeBtn) {
+      nativeBtn.addEventListener('click', function () {
+        close();
+        navigator.share({ title: title, text: title, url: url }).catch(function () {});
+      });
+    }
 
     var toast = doc.querySelector('.share-toast');
     if (!toast) {
@@ -993,7 +1048,7 @@
       doc.body.appendChild(toast);
     }
 
-    wrap.querySelector('[data-share="copy"]').addEventListener('click', function () {
+    panel.querySelector('[data-share="copy"]').addEventListener('click', function () {
       function done(ok) {
         var msg = ok
           ? { en: 'Link copied', ar: 'تم نسخ الرابط', ru: 'Ссылка скопирована' }
@@ -1003,6 +1058,7 @@
         clearTimeout(toast._timer);
         toast._timer = setTimeout(function () { toast.classList.remove('is-on'); }, 2200);
       }
+      close();
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); });
       } else {

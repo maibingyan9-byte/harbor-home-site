@@ -1,45 +1,50 @@
 {
   "meta": {
-    "updated": "2026-12-18",
-    "note": "All eleven catalogue pages are displayed in their original layout. No prices are shown."
+    "updated": "2026-12-25",
+    "note": "Socket and switch ranges shown as part of the product catalogue. Product photography only; finishes and plate options are shown without model codes. No prices are shown."
   },
   "sections": [
     {
-      "id": "d25",
-      "title_en": "D25 Series",
-      "title_zh": "D25 系列",
-      "slogan_en": "A curved frame and classic finishes bring a clean, coordinated look to every switch and socket.",
-      "slogan_zh": "弧形边框搭配经典配色，让开关与插座呈现简洁统一的空间质感。",
+      "id": "classic-curve",
+      "title_en": "Classic Curve",
+      "title_zh": "经典弧边",
+      "slogan_en": "A softly curved frame with a slim rocker, shown in white, champagne and black. Suitable for apartments, hotels and residential projects that need a quiet, coordinated finish.",
+      "slogan_zh": "柔和弧边搭配窄边按键，提供白色、香槟金与黑色等饰面，适合公寓、酒店与住宅项目需要低调统一收口的空间。",
       "pages": [
-        { "image": "assets/uploads/sockets/d25-01.jpg", "caption_en": "D25 Series · Design overview", "caption_zh": "D25 系列 · 设计概览" },
-        { "image": "assets/uploads/sockets/d25-02.jpg", "caption_en": "D25 Series · White finish", "caption_zh": "D25 系列 · 白色款" },
-        { "image": "assets/uploads/sockets/d25-03.jpg", "caption_en": "D25 Series · Grey finish", "caption_zh": "D25 系列 · 灰色款" },
-        { "image": "assets/uploads/sockets/d25-04.jpg", "caption_en": "D25 Series · Champagne finish", "caption_zh": "D25 系列 · 香槟金款" },
-        { "image": "assets/uploads/sockets/d25-05.jpg", "caption_en": "D25 Series · Black finish", "caption_zh": "D25 系列 · 黑色款" }
+        {
+          "image": "assets/uploads/sockets/classic-curve-overview.jpg",
+          "caption_en": "Classic Curve · Four finishes",
+          "caption_zh": "经典弧边 · 四种饰面"
+        },
+        {
+          "image": "assets/uploads/sockets/classic-curve-white.jpg",
+          "caption_en": "Classic Curve · White switch",
+          "caption_zh": "经典弧边 · 白色开关"
+        },
+        {
+          "image": "assets/uploads/sockets/classic-curve-champagne.jpg",
+          "caption_en": "Classic Curve · Champagne socket",
+          "caption_zh": "经典弧边 · 香槟金插座"
+        },
+        {
+          "image": "assets/uploads/sockets/classic-curve-black.jpg",
+          "caption_en": "Classic Curve · Black socket",
+          "caption_zh": "经典弧边 · 黑色插座"
+        }
       ]
     },
     {
-      "id": "wy1-d5",
-      "title_en": "WY1-D5 Series",
-      "title_zh": "WY1-D5 系列",
-      "slogan_en": "Bold geometry and contrasting finishes create a distinctive feature on the wall.",
-      "slogan_zh": "利落几何与对比配色，让墙面开关插座成为独特的装饰细节。",
+      "id": "contrast",
+      "title_en": "Contrast",
+      "title_zh": "对比几何",
+      "slogan_en": "Square plates with a strong frame line, mixing matte metal, brushed silver and deep black. A good match for commercial interiors, showrooms and feature walls.",
+      "slogan_zh": "方形面板搭配利落边框，混合哑光金属、拉丝银与深黑色，适合商业空间、展厅与背景墙。",
       "pages": [
-        { "image": "assets/uploads/sockets/wy1-d5-01.jpg", "caption_en": "WY1-D5 Series · Design overview", "caption_zh": "WY1-D5 系列 · 设计概览" }
-      ]
-    },
-    {
-      "id": "m5",
-      "title_en": "M5 Series",
-      "title_zh": "M5 系列",
-      "slogan_en": "A modular range of switches, sockets and frames for flexible combinations throughout the project.",
-      "slogan_zh": "开关、插座与组合边框灵活搭配，满足不同空间的多样化安装需求。",
-      "pages": [
-        { "image": "assets/uploads/sockets/m5-01.jpg", "caption_en": "M5 Series · White finish", "caption_zh": "M5 系列 · 白色款" },
-        { "image": "assets/uploads/sockets/m5-02.jpg", "caption_en": "M5 Series · Black finish", "caption_zh": "M5 系列 · 黑色款" },
-        { "image": "assets/uploads/sockets/m5-03.jpg", "caption_en": "M5 Series · Grey finish", "caption_zh": "M5 系列 · 灰色款" },
-        { "image": "assets/uploads/sockets/m5-04.jpg", "caption_en": "M5 Series · Champagne finish", "caption_zh": "M5 系列 · 香槟金款" },
-        { "image": "assets/uploads/sockets/m5-05.jpg", "caption_en": "M5 Series · Light grey finish", "caption_zh": "M5 系列 · 浅灰款" }
+        {
+          "image": "assets/uploads/sockets/contrast-overview.jpg",
+          "caption_en": "Contrast · Plate and finish options",
+          "caption_zh": "对比几何 · 面板与饰面选择"
+        }
       ]
     }
   ]

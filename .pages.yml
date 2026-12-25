@@ -19,7 +19,7 @@ content:
             type: string
             required: true
           - name: date
-            label: 日期
+            label: 日期（仅后台排序，不在页面显示）
             type: date
             required: true
             options:

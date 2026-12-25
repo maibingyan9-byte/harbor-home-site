@@ -1,8 +1,8 @@
 /* =========================================================
    AOFANDISI LIGHTING — site behaviour
-   Renders the category index and daily updates from
-   content/*.json, plus language switch (EN / AR), nav,
-   filters and lightbox.
+   Renders the category index, daily updates, socket range and
+   order-demo helpers from content/*.json. Language switch
+   (EN / AR / RU), inquiry modal, filters, lightbox.
    ========================================================= */
 (function () {
   'use strict';
@@ -10,21 +10,51 @@
   var doc = document;
   var root = doc.documentElement;
   var STORAGE_KEY = 'af-lang';
+  var ASSET_V = '202612250900';
   var lang = 'en';
   var activeCategory = null;
+  var rateInfo = null;
+  var productsCache = null;
 
-  try {
-    lang = localStorage.getItem(STORAGE_KEY) || 'en';
-  } catch (e) {
-    lang = 'en';
-  }
-  if (lang !== 'ar') lang = 'en';
-
+  var SUPPORTED = { en: 1, ar: 1, ru: 1 };
   var AR = window.SITE_AR || {};
+  var RU = window.SITE_RU || {};
+  var DICTS = { ar: AR, ru: RU };
 
-  function t(text) {
+  function readUrlLang() {
+    try {
+      var value = new URLSearchParams(window.location.search).get('lang');
+      return value && SUPPORTED[value] ? value : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function readStoredLang() {
+    try {
+      var value = localStorage.getItem(STORAGE_KEY);
+      return value && SUPPORTED[value] ? value : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  lang = readUrlLang() || readStoredLang() || 'en';
+  if (!SUPPORTED[lang]) lang = 'en';
+
+  function t(text, target) {
     var key = String(text == null ? '' : text).trim();
-    return AR[key] || text;
+    var dict = DICTS[target || lang] || {};
+    return dict[key] || text;
+  }
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   var TAG_CLASS = {
@@ -38,43 +68,68 @@
     case: 'Client case study'
   };
 
-  function esc(value) {
-    return String(value == null ? '' : value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+  /* Apply the requested language to one element. Content that ships its own
+     Arabic or Russian copy (data-ar / data-ru) wins over the dictionary. */
+  function localised(el, target) {
+    var en = el.getAttribute('data-en');
+    if (target === 'ar') {
+      return el.getAttribute('data-ar') || t(en, 'ar');
+    }
+    if (target === 'ru') {
+      return el.getAttribute('data-ru') || t(en, 'ru');
+    }
+    return en;
   }
 
-  function formatDate(iso) {
-    if (!iso) return '';
-    if (lang === 'ar') return iso;
-    var d = new Date(iso + 'T00:00:00');
-    if (isNaN(d.getTime())) return iso;
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  function writeUrlLang(target) {
+    try {
+      var url = new URL(window.location.href);
+      if (target === 'en') {
+        url.searchParams.delete('lang');
+      } else {
+        url.searchParams.set('lang', target);
+      }
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch (e) {
+      /* file:// or blocked history — ignore */
+    }
   }
 
-  /* ---------------- language ---------------- */
-  function applyLang(next) {
-    lang = next === 'ar' ? 'ar' : 'en';
+  function applyLang(next, options) {
+    var opts = options || {};
+    lang = next === 'ar' || next === 'ru' ? next : 'en';
     var isAr = lang === 'ar';
-    root.setAttribute('lang', isAr ? 'ar' : 'en');
+    var isRu = lang === 'ru';
+    root.setAttribute('lang', lang);
     root.setAttribute('dir', isAr ? 'rtl' : 'ltr');
+    root.classList.toggle('lang-ar', isAr);
+    root.classList.toggle('lang-ru', isRu);
 
     doc.querySelectorAll('[data-en]').forEach(function (el) {
-      var text = el.getAttribute('data-en');
-      /* 内容型长文本（如客户案例）不走词典，直接读 data-ar 里的阿拉伯语原文。 */
-      var ar = el.getAttribute('data-ar');
-      el.textContent = isAr ? (ar || t(text)) : text;
+      el.textContent = localised(el, lang);
     });
 
-    doc.querySelectorAll('[data-date]').forEach(function (el) {
-      el.textContent = formatDate(el.getAttribute('data-date'));
+    doc.querySelectorAll('[data-spec-en]').forEach(function (el) {
+      el.textContent = localiseSpec(el.getAttribute('data-spec-en'));
+    });
+
+    doc.querySelectorAll('[data-price-en]').forEach(function (el) {
+      el.textContent = usdRange(el.getAttribute('data-price-en'));
+    });
+
+    doc.querySelectorAll('[data-stat-en]').forEach(function (el) {
+      el.textContent = localiseStat(el.getAttribute('data-stat-en'));
     });
 
     doc.querySelectorAll('[data-aria-en]').forEach(function (el) {
-      el.setAttribute('aria-label', isAr ? t(el.getAttribute('data-aria-en')) : el.getAttribute('data-aria-en'));
+      var ariaEn = el.getAttribute('data-aria-en');
+      var ariaAr = el.getAttribute('data-aria-ar');
+      var ariaRu = el.getAttribute('data-aria-ru');
+      el.setAttribute('aria-label', lang === 'ar' ? (ariaAr || t(ariaEn, 'ar')) : lang === 'ru' ? (ariaRu || t(ariaEn, 'ru')) : ariaEn);
+    });
+
+    doc.querySelectorAll('[data-placeholder-en]').forEach(function (el) {
+      el.setAttribute('placeholder', t(el.getAttribute('data-placeholder-en'), lang));
     });
 
     doc.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
@@ -84,13 +139,24 @@
     });
 
     if (activeCategory) {
-      doc.title = (isAr ? t(activeCategory.name_en) : activeCategory.name_en) + ' — Aofandisi Lighting';
+      doc.title = t(activeCategory.name_en, lang) + ' — Aofandisi Lighting';
     }
 
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch (e) {
       /* storage blocked — ignore */
+    }
+
+    if (!opts.silent) writeUrlLang(lang);
+
+    var canonical = doc.querySelector('link[rel="canonical"]');
+    if (canonical) {
+      try {
+        var cu = new URL(canonical.href);
+        if (lang === 'en') cu.searchParams.delete('lang'); else cu.searchParams.set('lang', lang);
+        canonical.setAttribute('href', cu.toString());
+      } catch (e) { /* ignore */ }
     }
   }
 
@@ -219,14 +285,176 @@
     }
   }
 
+  /* ---------------- exchange rate ---------------- */
+  function fetchJson(url, options) {
+    return fetch(url, options || { cache: 'no-store' }).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    });
+  }
+
+  function loadRate() {
+    var fallbackUrl = 'content/rates.json?v=' + ASSET_V;
+    return fetchJson(fallbackUrl, { cache: 'no-store' })
+      .catch(function () {
+        return { rate: 0.1497, date: '', source: 'European Central Bank', source_url: '' };
+      })
+      .then(function (snapshot) {
+        var cached = null;
+        try {
+          cached = JSON.parse(localStorage.getItem('af-rate') || 'null');
+        } catch (e) {
+          cached = null;
+        }
+        var today = new Date().toISOString().slice(0, 10);
+        if (cached && cached.cachedOn === today && cached.rate) {
+          return cached;
+        }
+        var controller = window.AbortController ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 4000) : null;
+        return fetch('https://api.frankfurter.dev/v1/latest?from=CNY&to=USD', {
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (response) {
+            if (!response.ok) throw new Error('rate HTTP ' + response.status);
+            return response.json();
+          })
+          .then(function (live) {
+            if (!live || !live.rates || !live.rates.USD) throw new Error('rate missing');
+            var info = {
+              rate: live.rates.USD,
+              date: live.date || today,
+              source: 'European Central Bank reference rates via Frankfurter API',
+              source_url: 'https://api.frankfurter.dev/v1/latest?from=CNY&to=USD',
+              cachedOn: today
+            };
+            try { localStorage.setItem('af-rate', JSON.stringify(info)); } catch (e) { /* ignore */ }
+            return info;
+          })
+          .catch(function () {
+            var info = {
+              rate: snapshot.rate,
+              date: snapshot.date,
+              source: snapshot.source || 'European Central Bank',
+              source_url: snapshot.source_url || '',
+              cachedOn: ''
+            };
+            return info;
+          })
+          .then(function (info) {
+            if (timer) clearTimeout(timer);
+            return info;
+          });
+      });
+  }
+
+  function localiseSpec(value) {
+    var text = t(String(value == null ? '' : value));
+    if (lang === 'ru') {
+      return text
+        .replace(/\bmm\b/g, 'мм')
+        .replace(/\bcm\b/g, 'см')
+        .replace(/(\d)\s*W\b/g, '$1 Вт')
+        .replace(/(\d)\s*pcs\b/g, '$1 шт.')
+        .replace(/\b(\d+)\s*kg\b/g, '$1 кг')
+        .replace(/\bsets?\b/g, 'компл.');
+    }
+    if (lang === 'ar') {
+      return text
+        .replace(/\bmm\b/g, 'مم')
+        .replace(/\bcm\b/g, 'سم')
+        .replace(/(\d)\s*W\b/g, '$1 واط')
+        .replace(/(\d)\s*pcs\b/g, '$1 قطعة')
+        .replace(/\bsets?\b/g, 'طقم');
+    }
+    return text;
+  }
+
+  function localiseStat(value) {
+    var text = t(String(value == null ? '' : value));
+    if (lang === 'ru') {
+      return text
+        .replace(/\bDay (\d+)/g, 'День $1')
+        .replace(/\b(\d+) days\b/g, '$1 дней')
+        .replace(/\b(\d+) sets\b/g, '$1 компл.')
+        .replace(/\b(\d+) pcs\b/g, '$1 шт.')
+        .replace(/\b(\d+) kg\b/g, '$1 кг');
+    }
+    if (lang === 'ar') {
+      return text
+        .replace(/\bDay (\d+)/g, 'اليوم $1')
+        .replace(/\b(\d+) days\b/g, '$1 يوم')
+        .replace(/\b(\d+) sets\b/g, '$1 طقم')
+        .replace(/\b(\d+) pcs\b/g, '$1 قطعة');
+    }
+    return text;
+  }
+
+  function localiseUnit(unit) {
+    var value = String(unit || '').trim();
+    if (lang === 'ru') {
+      if (/^set$/i.test(value)) return 'компл.';
+      if (/^pc$/i.test(value)) return 'шт.';
+      if (/^m$/i.test(value)) return 'м';
+    }
+    if (lang === 'ar') {
+      if (/^set$/i.test(value)) return 'طقم';
+      if (/^pc$/i.test(value)) return 'قطعة';
+      if (/^m$/i.test(value)) return 'م';
+    }
+    return value;
+  }
+
+  function usdRange(priceText) {
+    if (!rateInfo || !rateInfo.rate) return '';
+    var match = String(priceText || '').match(/¥\s*([0-9]+(?:\.[0-9]+)?)(?:\s*[–—\-]\s*([0-9]+(?:\.[0-9]+)?))?/);
+    if (!match) return '';
+    var low = parseFloat(match[1]) * rateInfo.rate;
+    var high = match[2] ? parseFloat(match[2]) * rateInfo.rate : low;
+    function money(value) {
+      return value >= 100 ? value.toFixed(1) : value.toFixed(2);
+    }
+    var formatted = match[2] ? money(low) + '–' + money(high) : money(low);
+    var unitMatch = String(priceText).match(/\/\s*([^/]+)$/);
+    var unit = unitMatch ? ' / ' + localiseUnit(unitMatch[1]) : '';
+    return '≈ US$' + formatted + unit;
+  }
+
+  function renderRateNote() {
+    doc.querySelectorAll('[data-rate-note]').forEach(function (el) {
+      if (!rateInfo || !rateInfo.rate) {
+        el.hidden = true;
+        return;
+      }
+      el.hidden = false;
+      var sourceName = '<span data-en="European Central Bank reference rates via Frankfurter API">European Central Bank reference rates via Frankfurter API</span>';
+      if (rateInfo.source_url) {
+        sourceName = '<a href="' + esc(rateInfo.source_url) + '" target="_blank" rel="noopener">' + sourceName + '</a>';
+      }
+      el.innerHTML =
+        '<span data-en="USD conversion">USD conversion</span>: 1 CNY = ' + rateInfo.rate.toFixed(4) + ' USD · ' +
+        '<span data-en="Rate date">Rate date</span>: ' + (rateInfo.date || '—') + ' · ' +
+        '<span data-en="Source">Source</span>: ' + sourceName + '. ' +
+        '<span data-en="RMB prices are unchanged.">RMB prices are unchanged.</span>';
+      applyLang(lang, { silent: true });
+    });
+  }
+
   /* ---------------- content rendering ---------------- */
   function categoryRow(item) {
     var tags = Array.isArray(item.tags) ? item.tags.join(' ') : item.tags || '';
     var href = 'category.html?cat=' + encodeURIComponent(item.id || '');
+    var image = item.image || 'assets/img/hero-lighting.svg';
+    var thumb =
+      '<a class="prod-row__thumb" href="' + href + '" tabindex="-1" aria-hidden="true">' +
+        '<img src="' + esc(image) + '" alt="" loading="lazy">' +
+      '</a>';
 
     return (
       '<article class="prod-row reveal" data-tags="' + esc(tags) + '">' +
         '<span class="prod-row__num">' + esc(item.no) + '</span>' +
+        thumb +
         '<span class="prod-row__name">' +
           '<b data-en="' + esc(item.name_en) + '">' + esc(item.name_en) + '</b>' +
           '<small data-en="' + esc(item.group_en) + '">' + esc(item.group_en) + '</small>' +
@@ -271,7 +499,7 @@
     var stats = (item.stats || []).map(function (stat) {
       return (
         '<div class="ccard__stat">' +
-          '<b>' + esc(stat.value) + '</b>' +
+          '<b dir="auto" data-stat-en="' + esc(stat.value) + '">' + esc(localiseStat(stat.value)) + '</b>' +
           '<small' + pair(stat.label_en, stat.label_ar) + '>' + esc(stat.label_en) + '</small>' +
         '</div>'
       );
@@ -312,7 +540,7 @@
   function setCategoryText(selector, en) {
     doc.querySelectorAll(selector).forEach(function (el) {
       el.setAttribute('data-en', en || '');
-      el.textContent = lang === 'ar' ? t(en) : (en || '');
+      el.textContent = localised(el, lang);
     });
   }
 
@@ -320,7 +548,7 @@
     if (!value) return '';
     return (
       '<div><dt data-en="' + esc(labelEn) + '">' + esc(labelEn) + '</dt>' +
-      '<dd data-en="' + esc(value) + '">' + esc(value) + '</dd></div>'
+      '<dd data-spec-en="' + esc(value) + '">' + esc(localiseSpec(value)) + '</dd></div>'
     );
   }
 
@@ -329,6 +557,7 @@
     var nameEn = item.name_en || category.name_en;
     var image = item.image || 'assets/img/hero-lighting.svg';
     var priceEn = item.price_en || item.price || 'Price on request';
+    var priceUsd = usdRange(priceEn);
     var waText = 'Hello Aofandisi Lighting, I am interested in ' + category.name_en +
       (model ? ', model ' + model : '') + '. Please send your best price, MOQ and lead time.';
     var waHref = 'https://wa.me/8615837848108?text=' + encodeURIComponent(waText);
@@ -339,7 +568,10 @@
         '<div class="model-card__body">' +
           '<div class="model-card__top">' +
             '<span class="model-card__model">' + esc(model) + '</span>' +
-            '<span class="model-card__price" data-en="' + esc(priceEn) + '">' + esc(priceEn) + '</span>' +
+            '<span class="model-card__price">' +
+              '<span class="price-cny" dir="auto">' + esc(priceEn) + '</span>' +
+              (priceUsd ? '<span class="price-usd" dir="auto" data-price-en="' + esc(priceEn) + '">' + esc(priceUsd) + '</span>' : '') +
+            '</span>' +
           '</div>' +
           '<h3 data-en="' + esc(nameEn) + '">' + esc(nameEn) + '</h3>' +
           '<dl class="spec-list">' +
@@ -368,17 +600,15 @@
       id = '';
     }
 
-    function getJson(url) {
-      return fetch(url).then(function (response) {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.json();
-      });
-    }
-
-    Promise.all([getJson('content/products.json'), getJson('content/category-products.json')])
+    Promise.all([
+      fetchJson('content/products.json?v=' + ASSET_V),
+      fetchJson('content/category-products.json?v=' + ASSET_V),
+      loadRate()
+    ])
       .then(function (results) {
         var categories = (results[0] && results[0].items) || [];
         var details = (results[1] && results[1].categories) || {};
+        rateInfo = results[2];
         var category = categories.filter(function (item) { return item.id === id; })[0];
         if (!category) throw new Error('unknown category');
 
@@ -386,6 +616,9 @@
         setCategoryText('[data-category-name]', category.name_en);
         setCategoryText('[data-category-group]', category.group_en);
         setCategoryText('[data-category-use]', category.use_en);
+        if (doc.querySelector('[data-category-name]')) {
+          doc.title = t(category.name_en) + ' — Aofandisi Lighting';
+        }
 
         var detail = details[category.id] || {};
         var products = Array.isArray(detail.products) ? detail.products : [];
@@ -404,14 +637,15 @@
             '</div>';
         }
 
-        applyLang(lang);
+        applyLang(lang, { silent: true });
+        renderRateNote();
         refreshReveal(Array.prototype.slice.call(grid.querySelectorAll('.reveal')));
-        var note = doc.querySelector('[data-render-error]');
+        var note = grid.parentNode.querySelector('[data-render-error]');
         if (note) note.hidden = true;
       })
       .catch(function () {
         grid.innerHTML = '';
-        var note = doc.querySelector('[data-render-error]');
+        var note = grid.parentNode.querySelector('[data-render-error]');
         if (note) note.hidden = false;
       });
   }
@@ -432,7 +666,7 @@
     return (
       '<section class="socket-series reveal" id="' + esc(section.id) + '">' +
         '<div class="socket-series__head">' +
-          '<p class="eyebrow" data-en="Socket series">Socket series</p>' +
+          '<p class="eyebrow" data-en="Socket &amp; switch range">Socket &amp; switch range</p>' +
           '<h2 data-en="' + esc(section.title_en) + '">' + esc(section.title_en) + '</h2>' +
           '<p class="socket-series__slogan" data-en="' + esc(section.slogan_en) + '">' + esc(section.slogan_en) + '</p>' +
         '</div>' +
@@ -445,11 +679,7 @@
     var container = doc.getElementById('socketSections');
     if (!container) return;
 
-    fetch('content/sockets.json')
-      .then(function (response) {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.json();
-      })
+    fetchJson('content/sockets.json?v=' + ASSET_V)
       .then(function (data) {
         var sections = (data && data.sections) || [];
         if (sections.length) {
@@ -461,14 +691,14 @@
               '<h3 data-en="Socket models will be displayed here">Socket models will be displayed here</h3>' +
             '</div>';
         }
-        applyLang(lang);
+        applyLang(lang, { silent: true });
         refreshReveal(Array.prototype.slice.call(container.querySelectorAll('.reveal')));
-        var note = doc.querySelector('[data-render-error]');
+        var note = container.parentNode.querySelector('[data-render-error]');
         if (note) note.hidden = true;
       })
       .catch(function () {
         container.innerHTML = '';
-        var note = doc.querySelector('[data-render-error]');
+        var note = container.parentNode.querySelector('[data-render-error]');
         if (note) note.hidden = false;
       });
   }
@@ -484,11 +714,7 @@
     var grid = doc.getElementById(config.gridId);
     if (!grid) return;
 
-    fetch(config.url)
-      .then(function (response) {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.json();
-      })
+    fetchJson(config.url)
       .then(function (data) {
         var items = (data && data.items) || [];
         // 草稿（draft: true）默认不展示，避免未核对的内容出现在线上；
@@ -497,11 +723,12 @@
         if (!showDrafts) {
           items = items.filter(function (item) { return !item.draft; });
         }
-        if (config.newestFirst) {
+        if (config.pinnedFirst) {
           items = items.map(function (item, index) {
             return { item: item, index: index };
           }).sort(function (a, b) {
-            /* pin: true 固定排在最前；order 为人工指定顺序，小的在前；其余按 id 中的日期倒序。 */
+            /* pin: true 固定排在最前；order 为人工指定顺序，小的在前；其余保持 JSON 顺序。
+               不再按 id 中的日期排序，避免页面暴露上传时间。 */
             if (!!a.item.pin !== !!b.item.pin) return a.item.pin ? -1 : 1;
             var orderA = a.item.order;
             var orderB = b.item.order;
@@ -510,9 +737,7 @@
               if (orderB == null) return -1;
               if (orderA !== orderB) return orderA - orderB;
             }
-            var dateA = (a.item.id || '').slice(0, 10);
-            var dateB = (b.item.id || '').slice(0, 10);
-            return dateB.localeCompare(dateA) || b.index - a.index;
+            return a.index - b.index;
           }).map(function (entry) {
             return entry.item;
           });
@@ -521,9 +746,9 @@
         if (!items.length) throw new Error('empty');
 
         grid.innerHTML = items.map(config.template).join('');
-        applyLang(lang);
+        applyLang(lang, { silent: true });
         refreshReveal(Array.prototype.slice.call(grid.querySelectorAll('.reveal')));
-        var note = doc.querySelector('[data-render-error]');
+        var note = grid.parentNode.querySelector('[data-render-error]');
         if (note) note.hidden = true;
         if (pendingFilter) {
           var preset = doc.querySelector('[data-filter="' + pendingFilter + '"]');
@@ -532,16 +757,23 @@
         }
       })
       .catch(function () {
-        var note = doc.querySelector('[data-render-error]');
+        var note = grid.parentNode.querySelector('[data-render-error]');
         if (note) note.hidden = false;
       });
   }
 
-  renderList({ gridId: 'productGrid', url: 'content/products.json', template: categoryRow });
-  renderList({ gridId: 'updateGrid', url: 'content/updates.json?v=202612240200', template: updateCard, newestFirst: true });
-  renderList({ gridId: 'latestGrid', url: 'content/updates.json?v=202612240200', template: updateCard, limit: 3, newestFirst: true });
+  renderList({ gridId: 'productGrid', url: 'content/products.json?v=' + ASSET_V, template: categoryRow });
+  renderList({ gridId: 'updateGrid', url: 'content/updates.json?v=' + ASSET_V, template: updateCard, pinnedFirst: true });
+  renderList({ gridId: 'latestGrid', url: 'content/updates.json?v=' + ASSET_V, template: updateCard, limit: 3, pinnedFirst: true });
   renderCategoryPage();
   renderSocketPage();
+
+  if (doc.querySelector('[data-rate-note]') && !doc.getElementById('categoryProductGrid')) {
+    loadRate().then(function (info) {
+      rateInfo = info;
+      renderRateNote();
+    });
+  }
 
   applyLang(lang);
 
@@ -612,12 +844,343 @@
     e.preventDefault();
     var src = trigger.getAttribute('data-lightbox');
     var capEn = trigger.getAttribute('data-caption-en') || '';
-    openLightbox(src, lang === 'ar' ? t(capEn) : capEn);
+    openLightbox(src, t(capEn));
   });
 
   doc.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeLightbox();
   });
+
+  /* ---------------- inquiry modal ---------------- */
+  var inquiry = null;
+  var lastFocus = null;
+  var productOptionsLoaded = false;
+
+  function productOptions() {
+    var base = [
+      'Pendant light', 'Ceiling light', 'Office panel light', 'Downlight',
+      'Lighting bracket', 'Track light', 'Grille / flood light', 'Wall lamp',
+      'Track aluminium', 'LED strip light', 'Mirror light', 'Sockets & switches',
+      'Other / not listed'
+    ];
+    return base;
+  }
+
+  function fillProductOptions(select) {
+    var options = productOptions();
+    select.innerHTML = '<option value="" data-en="Select a product">Select a product</option>' +
+      options.map(function (name) {
+        return '<option value="' + esc(name) + '" data-en="' + esc(name) + '">' + esc(name) + '</option>';
+      }).join('');
+    if (productsCache) {
+      var names = productsCache.map(function (item) { return item.name_en; });
+      names.forEach(function (name) {
+        if (name && options.indexOf(name) === -1) {
+          var option = doc.createElement('option');
+          option.value = name;
+          option.setAttribute('data-en', name);
+          option.textContent = name;
+          select.appendChild(option);
+        }
+      });
+    }
+    applyLang(lang, { silent: true });
+    productOptionsLoaded = true;
+  }
+
+  function buildInquiry() {
+    var box = doc.createElement('div');
+    box.className = 'inquiry';
+    box.id = 'inquiryModal';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'inquiryTitle');
+    box.innerHTML =
+      '<div class="inquiry__panel" role="document">' +
+        '<button class="inquiry__close" type="button" aria-label="Close" data-aria-en="Close">✕</button>' +
+        '<p class="eyebrow" data-en="Inquiry">Inquiry</p>' +
+        '<h2 id="inquiryTitle" data-en="Tell us what you need">Tell us what you need</h2>' +
+        '<p class="inquiry__lead" data-en="Four details are enough for a quotation. We reply within one working day.">Four details are enough for a quotation. We reply within one working day.</p>' +
+        '<form class="inquiry__form" id="inquiryForm" novalidate>' +
+          '<label for="inqCountry" data-en="Country">Country</label>' +
+          '<input id="inqCountry" name="Country" type="text" autocomplete="country-name" required maxlength="80" placeholder="Egypt" data-placeholder-en="Egypt">' +
+          '<label for="inqPort" data-en="Destination port">Destination port</label>' +
+          '<input id="inqPort" name="Destination port" type="text" required maxlength="120" placeholder="Alexandria" data-placeholder-en="Alexandria">' +
+          '<label for="inqProduct" data-en="Product">Product</label>' +
+          '<select id="inqProduct" name="Product" required></select>' +
+          '<label for="inqQty" data-en="Quantity">Quantity</label>' +
+          '<input id="inqQty" name="Quantity" type="text" required maxlength="80" placeholder="e.g. 2,000 pcs / 1 × 40HQ" data-placeholder-en="e.g. 2,000 pcs / 1 × 40HQ">' +
+          '<label for="inqContact" data-en="Email or WhatsApp (optional, so we can reply)">Email or WhatsApp (optional, so we can reply)</label>' +
+          '<input id="inqContact" name="Contact" type="text" autocomplete="email" maxlength="120" placeholder="name@company.com or +20 …" data-placeholder-en="name@company.com or +20 …">' +
+          '<p class="inquiry__privacy" data-en="Your details are used only to answer this inquiry. They are not published.">Your details are used only to answer this inquiry. They are not published.</p>' +
+          '<button class="btn btn--primary btn--block" type="submit" id="inquirySubmit" data-en="Send inquiry">Send inquiry</button>' +
+          '<a class="btn btn--light btn--block" id="inquiryWhatsapp" href="https://wa.me/8615837848108" target="_blank" rel="noopener" data-en="Send on WhatsApp instead">Send on WhatsApp instead</a>' +
+          '<p class="inquiry__status" id="inquiryStatus" role="status" aria-live="polite" hidden></p>' +
+        '</form>' +
+      '</div>';
+    doc.body.appendChild(box);
+
+    box.addEventListener('click', function (e) {
+      if (e.target === box || e.target.closest('.inquiry__close')) closeInquiry();
+    });
+
+    var form = box.querySelector('#inquiryForm');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      submitInquiry(form, box);
+    });
+
+    box.querySelector('#inquiryWhatsapp').addEventListener('click', function () {
+      updateWhatsappLink(box);
+    });
+
+    box.querySelectorAll('input, select').forEach(function (field) {
+      field.addEventListener('input', function () {
+        updateWhatsappLink(box);
+      });
+      field.addEventListener('change', function () {
+        updateWhatsappLink(box);
+      });
+    });
+
+    return box;
+  }
+
+  function openInquiry(trigger) {
+    lastFocus = trigger || doc.activeElement;
+    if (!inquiry) inquiry = buildInquiry();
+    var select = inquiry.querySelector('#inqProduct');
+    if (!productOptionsLoaded) {
+      if (productsCache) {
+        fillProductOptions(select);
+      } else {
+        fetchJson('content/products.json?v=' + ASSET_V)
+          .then(function (data) {
+            productsCache = (data && data.items) || [];
+            fillProductOptions(select);
+          })
+          .catch(function () {
+            fillProductOptions(select);
+          });
+      }
+    }
+    inquiry.classList.add('is-open');
+    doc.body.style.overflow = 'hidden';
+    applyLang(lang, { silent: true });
+    setTimeout(function () {
+      var first = inquiry.querySelector('#inqCountry');
+      if (first) first.focus();
+    }, 30);
+  }
+
+  function closeInquiry() {
+    if (!inquiry) return;
+    inquiry.classList.remove('is-open');
+    doc.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function inquiryValues(box) {
+    return {
+      country: box.querySelector('#inqCountry').value.trim(),
+      port: box.querySelector('#inqPort').value.trim(),
+      product: box.querySelector('#inqProduct').value,
+      qty: box.querySelector('#inqQty').value.trim(),
+      contact: box.querySelector('#inqContact').value.trim()
+    };
+  }
+
+  function updateWhatsappLink(box) {
+    var v = inquiryValues(box);
+    var text = 'Hello Aofandisi Lighting,\n' +
+      'Country: ' + (v.country || '—') + '\n' +
+      'Destination port: ' + (v.port || '—') + '\n' +
+      'Product: ' + (v.product || '—') + '\n' +
+      'Quantity: ' + (v.qty || '—') +
+      (v.contact ? '\nContact: ' + v.contact : '');
+    var link = box.querySelector('#inquiryWhatsapp');
+    link.href = 'https://wa.me/8615837848108?text=' + encodeURIComponent(text);
+  }
+
+  function submitInquiry(form, box) {
+    var status = box.querySelector('#inquiryStatus');
+    var button = box.querySelector('#inquirySubmit');
+    var v = inquiryValues(box);
+
+    if (!v.country || !v.port || !v.product || !v.qty) {
+      status.hidden = false;
+      status.className = 'inquiry__status is-error';
+      status.textContent = t('Please fill in country, destination port, product and quantity.');
+      return;
+    }
+
+    updateWhatsappLink(box);
+    button.disabled = true;
+    button.textContent = t('Sending…');
+    status.hidden = true;
+
+    var payload = {
+      _subject: 'New inquiry from aofandisi.com',
+      _template: 'table',
+      _captcha: 'false',
+      Country: v.country,
+      'Destination port': v.port,
+      Product: v.product,
+      Quantity: v.qty,
+      Contact: v.contact || 'Not provided',
+      Page: window.location.href,
+      Language: lang
+    };
+
+    fetch('https://formsubmit.co/ajax/1170315241@qq.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json().catch(function () { return {}; });
+      })
+      .then(function (data) {
+        if (data && (data.success === false || data.success === 'false')) {
+          throw new Error(data.message || 'Form service rejected the request');
+        }
+        status.hidden = false;
+        status.className = 'inquiry__status is-success';
+        status.textContent = t('Thank you — your inquiry has been sent. We reply within one working day.');
+        form.querySelectorAll('input, select, button[type="submit"]').forEach(function (el) {
+          el.disabled = true;
+        });
+        button.textContent = t('Inquiry sent');
+      })
+      .catch(function () {
+        status.hidden = false;
+        status.className = 'inquiry__status is-error';
+        status.innerHTML = esc(t('The form could not be sent. Use WhatsApp or email — your details are already filled in.')) +
+          ' <a href="mailto:1170315241@qq.com?subject=' + encodeURIComponent('Lighting inquiry') +
+          '&body=' + encodeURIComponent('Country: ' + v.country + '\nPort: ' + v.port + '\nProduct: ' + v.product + '\nQuantity: ' + v.qty + '\nContact: ' + v.contact) +
+          '">' + esc(t('Open email')) + '</a>.';
+        button.disabled = false;
+        button.textContent = t('Send inquiry');
+      });
+  }
+
+  doc.addEventListener('click', function (e) {
+    var trigger = e.target.closest('a[href*="#inquiry"], a[href*="#contact"], [data-inquiry-open]');
+    if (!trigger) return;
+    var href = trigger.getAttribute('href') || '';
+    /* Only intercept links that lead to a contact/inquiry section, not the
+       section anchor itself when a form is already visible. */
+    if (href && href.indexOf('#') === -1 && href.indexOf('contact') === -1 && href.indexOf('inquiry') === -1) return;
+    e.preventDefault();
+    openInquiry(trigger);
+  });
+
+  doc.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeInquiry();
+  });
+
+  /* ---------------- route forms (starter / partner) ---------------- */
+  function routeFormPayload(form) {
+    var data = new FormData(form);
+    var payload = {
+      _subject: (form.querySelector('[name="_subject"]') || {}).value || 'New route inquiry — aofandisi.com',
+      _template: 'table',
+      _captcha: 'false',
+      Route: form.getAttribute('data-route-form') || '',
+      Page: window.location.href,
+      Language: lang
+    };
+    data.forEach(function (value, key) {
+      if (!key || key.charAt(0) === '_') return;
+      var text = String(value).trim();
+      if (!text) return;
+      payload[key] = payload[key] ? payload[key] + ', ' + text : text;
+    });
+    return payload;
+  }
+
+  function routeWhatsappText(payload) {
+    var lines = ['Hello Aofandisi Lighting,'];
+    Object.keys(payload).forEach(function (key) {
+      if (key.charAt(0) === '_' || key === 'Page' || key === 'Language' || key === 'Route') return;
+      lines.push(key + ': ' + payload[key]);
+    });
+    return lines.join('\n');
+  }
+
+  function bindRouteForm(form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      var status = form.querySelector('[data-form-status]');
+      var button = form.querySelector('[type="submit"]');
+      var payload = routeFormPayload(form);
+      var whatsapp = 'https://wa.me/8615837848108?text=' + encodeURIComponent(routeWhatsappText(payload));
+      var mailBody = encodeURIComponent(routeWhatsappText(payload));
+      button.disabled = true;
+      button.textContent = t('Sending…');
+      if (status) status.hidden = true;
+
+      fetch('https://formsubmit.co/ajax/1170315241@qq.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json().catch(function () { return {}; });
+        })
+        .then(function (data) {
+          if (data && (data.success === false || data.success === 'false')) {
+            throw new Error(data.message || 'Form service rejected the request');
+          }
+          if (status) {
+            status.hidden = false;
+            status.className = 'form-status is-success';
+            status.textContent = t('Thank you — your route inquiry has been sent. We reply within one working day.');
+          }
+          button.textContent = t('Inquiry sent');
+        })
+        .catch(function () {
+          if (status) {
+            status.hidden = false;
+            status.className = 'form-status is-error';
+            status.innerHTML = esc(t('The form could not be sent. Use WhatsApp or email — your details are already saved.')) +
+              ' <a href="' + whatsapp + '" target="_blank" rel="noopener">WhatsApp</a> · ' +
+              '<a href="mailto:1170315241@qq.com?subject=' + encodeURIComponent('Route inquiry') + '&body=' + mailBody + '">' +
+              esc(t('Open email')) + '</a>.';
+          }
+          button.disabled = false;
+          button.textContent = t(form.getAttribute('data-route-form') === 'partner' ? 'Send partner inquiry' : 'Send starter inquiry');
+        });
+    });
+  }
+
+  doc.querySelectorAll('form[data-route-form]').forEach(bindRouteForm);
+
+  /* FormSubmit no-JS fallback returns to ?sent=<route>#<route>-form */
+  try {
+    var sentRoute = new URLSearchParams(window.location.search).get('sent');
+    if (sentRoute === 'starter' || sentRoute === 'partner') {
+      var sentForm = doc.querySelector('form[data-route-form="' + sentRoute + '"]');
+      var sentStatus = sentForm && sentForm.querySelector('[data-form-status]');
+      if (sentStatus) {
+        sentStatus.hidden = false;
+        sentStatus.className = 'form-status is-success';
+        sentStatus.textContent = t('Thank you — your route inquiry has been sent. We reply within one working day.');
+        window.setTimeout(function () {
+          sentForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 300);
+      }
+      var cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('sent');
+      history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    }
+  } catch (e) { /* old browsers / file:// — ignore */ }
 
   /* ---------------- whatsapp prefill ---------------- */
   try {
@@ -640,6 +1203,10 @@
   doc.querySelectorAll('[data-year]').forEach(function (el) {
     el.textContent = new Date().getFullYear();
   });
+
+  if (window.location.hash === '#contact' || window.location.hash === '#inquiry') {
+    setTimeout(function () { openInquiry(doc.querySelector('[data-inquiry-open]')); }, 250);
+  }
 
   /* ---------------- floating whatsapp menu (touch) ---------------- */
   var waWrap = doc.querySelector('.wa');

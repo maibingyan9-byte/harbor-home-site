@@ -499,3 +499,7 @@ html[dir="rtl"] .customer-page .tracking-link::after { content: " ↖"; }
   .customer-spinner { animation-duration: 1.6s; }
   .file-photo img { transition: none; }
 }
+
+.customer-login__demo { margin-top: 18px; font-size: 13px; line-height: 1.7; }
+.customer-login__demo a { color: var(--accent-dark); font-weight: 700; text-decoration: underline; }
+html[dir="rtl"] .customer-login__demo { text-align: right; }

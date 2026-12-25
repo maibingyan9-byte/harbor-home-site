@@ -20,7 +20,7 @@
 <link rel="icon" href="assets/img/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
-<link rel="stylesheet" href="assets/css/style.css?v=202612252130">
+<link rel="stylesheet" href="assets/css/style.css?v=202612252300">
 <link rel="alternate" hreflang="en" href="https://aofandisi.com/order/demo.html">
 <link rel="alternate" hreflang="ar" href="https://aofandisi.com/order/demo.html?lang=ar">
 <link rel="alternate" hreflang="ru" href="https://aofandisi.com/order/demo.html?lang=ru">
@@ -70,10 +70,10 @@
       <div class="demo-badge"><i aria-hidden="true"></i><span data-en="Public case study · no login">Public case study · no login</span></div>
       <p class="eyebrow" data-en="Order tracking">Order tracking</p>
       <h1 data-en="One finished order, exactly as the buyer sees it">One finished order, exactly as the buyer sees it</h1>
-      <p data-en="A completed export order shown as a public case: order head, factory quantities and completion, inspection and loading dates. The buyer's name, prices and private documents stay behind the sign-in. Your own order opens on the same layout.">A completed export order shown as a public case: order head, factory quantities and completion, inspection and loading dates. The buyer's name, prices and private documents stay behind the sign-in. Your own order opens on the same layout.</p>
+      <p data-en="A completed export order shown as a public case: the full order details, 15-day production, inspection and loading photos, the container number and the four checkpoints the buyer follows. Private documents stay behind the sign-in, and your own order opens on exactly the same layout.">A completed export order shown as a public case: the full order details, 15-day production, inspection and loading photos, the container number and the four checkpoints the buyer follows. Private documents stay behind the sign-in, and your own order opens on exactly the same layout.</p>
       <div class="hero__actions" style="margin-top:20px">
-        <a class="btn btn--primary" href="order/index.html" data-en="Sign in to your own order">Sign in to your own order</a>
-        <a class="btn btn--ghost" href="cooperation.html#inquiry" data-en="Send an inquiry">Send an inquiry</a>
+        <a class="btn btn--primary" href="#record" data-en="See the order record">See the order record</a>
+        <a class="btn btn--ghost" href="order/index.html" data-en="Sign in to the order centre">Sign in to the order centre</a>
       </div>
     </div>
   </section>
@@ -106,6 +106,48 @@
     </div>
   </section>
 
+  <section class="section" id="details">
+    <div class="container">
+      <div class="section__head reveal">
+        <p class="eyebrow" data-en="Order details">Order details</p>
+        <h2 class="h2" data-en="What is inside this order">What is inside this order</h2>
+        <p class="section__desc" data-en="Taken from the proforma invoice: model, description, colour, size and quantity. Unit prices are not published in this public case.">Taken from the proforma invoice: model, description, colour, size and quantity. Unit prices are not published in this public case.</p>
+      </div>
+      <div class="ordtable reveal">
+        <div class="ordtable__scroll">
+          <table>
+            <colgroup>
+              <col style="width:110px">
+              <col style="width:180px">
+              <col style="width:340px">
+              <col style="width:90px">
+              <col style="width:110px">
+              <col style="width:120px">
+            </colgroup>
+            <thead>
+              <tr>
+                <th data-en="Batch">Batch</th>
+                <th data-en="Model">Model</th>
+                <th data-en="Description">Description</th>
+                <th data-en="Colour">Colour</th>
+                <th data-en="Size">Size</th>
+                <th data-en="Quantity">Quantity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="rowgroup" rowspan="4" class="ordtable__code">AFHA1801</th><td><b>AF122</b></td><td data-en="24V 2835 10mm 240 LEDs, 10 m/roll, IP20">24V 2835 10mm 240 LEDs, 10 m/roll, IP20</td><td data-en="3000K">3000K</td><td data-en="10 m roll">10 m roll</td><td data-en="6,500 m">6,500 m</td></tr>
+              <tr><td><b>AF123</b></td><td data-en="24V 2835 10mm 240 LEDs, 10 m/roll, IP20">24V 2835 10mm 240 LEDs, 10 m/roll, IP20</td><td data-en="6500K">6500K</td><td data-en="10 m roll">10 m roll</td><td data-en="3,500 m">3,500 m</td></tr>
+              <tr><td><b>AF124</b></td><td data-en="220V 2835 10mm 240 LEDs with IC, 10 m/roll, IP20">220V 2835 10mm 240 LEDs with IC, 10 m/roll, IP20</td><td data-en="3000K">3000K</td><td data-en="10 m roll">10 m roll</td><td data-en="4,000 m">4,000 m</td></tr>
+              <tr><td><b>AF125</b></td><td data-en="220V 2835 10mm 240 LEDs with IC, 10 m/roll, IP20">220V 2835 10mm 240 LEDs with IC, 10 m/roll, IP20</td><td data-en="6500K">6500K</td><td data-en="10 m roll">10 m roll</td><td data-en="3,000 m">3,000 m</td></tr>
+              <tr><th scope="rowgroup" rowspan="2" class="ordtable__code">AFHA1802</th><td><b>3010 recessed profile</b></td><td data-en="Aluminium 72 g/m, PC diffuser, two end caps, packed">Aluminium 72 g/m, PC diffuser, two end caps, packed</td><td data-en="Black">Black</td><td data-en="3 m">3 m</td><td data-en="2,000 pcs">2,000 pcs</td></tr>
+              <tr><td><b>2010 recessed profile</b></td><td data-en="Aluminium 68 g/m, PC diffuser, two end caps, packed">Aluminium 68 g/m, PC diffuser, two end caps, packed</td><td data-en="Black">Black</td><td data-en="3 m">3 m</td><td data-en="2,500 pcs">2,500 pcs</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section section--soft" id="record">
     <div class="container">
       <div class="section__head reveal">
@@ -117,6 +159,13 @@
       <div class="ordtable reveal">
         <div class="ordtable__scroll">
           <table>
+            <colgroup>
+              <col style="width:100px">
+              <col style="width:170px">
+              <col style="width:300px">
+              <col style="width:300px">
+              <col style="width:186px">
+            </colgroup>
             <thead>
               <tr>
                 <th data-en="Order code">Order code</th>
@@ -297,9 +346,9 @@
   </div>
 </footer>
 
-<script src="assets/js/i18n-ar.js?v=202612252130"></script>
-<script src="assets/js/i18n-ru.js?v=202612252130"></script>
-<script src="assets/js/app.js?v=202612252130"></script>
+<script src="assets/js/i18n-ar.js?v=202612252300"></script>
+<script src="assets/js/i18n-ru.js?v=202612252300"></script>
+<script src="assets/js/app.js?v=202612252300"></script>
 <div class="wa">
   <div class="wa__menu">
     <a href="https://wa.me/8615515445998" target="_blank" rel="noopener"><b>Mariam</b><span>+86 155 1544 5998</span></a>

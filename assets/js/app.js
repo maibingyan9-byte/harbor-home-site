@@ -1182,6 +1182,63 @@
     }
   } catch (e) { /* old browsers / file:// — ignore */ }
 
+  /* ---------------- cooperation route tabs ---------------- */
+  (function () {
+    var panels = { starter: doc.getElementById('starter'), partner: doc.getElementById('partner') };
+    var tabs = doc.querySelectorAll('[data-route-tab]');
+    if (!panels.starter || !panels.partner || !tabs.length) return;
+
+    function paint(name) {
+      Object.keys(panels).forEach(function (key) {
+        var on = key === name;
+        if (on) panels[key].removeAttribute('hidden');
+        else panels[key].setAttribute('hidden', '');
+      });
+      Array.prototype.forEach.call(tabs, function (btn) {
+        var on = btn.getAttribute('data-route-tab') === name;
+        btn.classList.toggle('is-active', on);
+        if (btn.getAttribute('role') === 'tab') btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      Array.prototype.forEach.call(doc.querySelectorAll('.route-card'), function (card) {
+        var btn = card.querySelector('[data-route-tab]');
+        card.classList.toggle('is-active', !!btn && btn.getAttribute('data-route-tab') === name);
+      });
+    }
+
+    function current() {
+      var hash = window.location.hash.replace('#', '');
+      return hash === 'partner' ? 'partner' : 'starter';
+    }
+
+    function show(name, opts) {
+      var target = panels[name] ? name : 'starter';
+      paint(target);
+      if (opts && opts.push) {
+        try { history.pushState({ route: target }, '', '#' + target); } catch (e) { /* file:// */ }
+      } else if (opts && opts.replace) {
+        try { history.replaceState({ route: target }, '', '#' + target); } catch (e) { /* ignore */ }
+      }
+      if (opts && opts.scroll) {
+        var anchor = doc.querySelector('.route-switch') || panels[target];
+        var top = anchor.getBoundingClientRect().top + window.scrollY - 80;
+        window.scrollTo({ top: top, behavior: 'smooth' });
+      }
+    }
+
+    Array.prototype.forEach.call(tabs, function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        show(btn.getAttribute('data-route-tab'), { push: true, scroll: true });
+      });
+    });
+
+    window.addEventListener('popstate', function () { show(current()); });
+    window.addEventListener('hashchange', function () { show(current()); });
+
+    var start = current();
+    show(start, start === current() && window.location.hash ? {} : { replace: true });
+  })();
+
   /* ---------------- whatsapp prefill ---------------- */
   try {
     var productParam = new URLSearchParams(window.location.search).get('product');

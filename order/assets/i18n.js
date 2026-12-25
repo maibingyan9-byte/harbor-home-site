@@ -2,11 +2,14 @@
   'use strict';
 
   const STORAGE_KEY = 'aofandisi-order-lang';
-  const dictionaries = { en: {}, ar: {} };
+  const dictionaries = { en: {}, ar: {}, ru: {} };
   const listeners = new Set();
   let lang = 'en';
   try {
-    lang = (localStorage.getItem(STORAGE_KEY) || localStorage.getItem('af-lang')) === 'ar' ? 'ar' : 'en';
+    const urlLang = new URLSearchParams(location.search).get('lang');
+    const stored = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('af-lang');
+    const candidate = urlLang || stored;
+    lang = candidate === 'ar' || candidate === 'ru' ? candidate : 'en';
   } catch (e) {
     lang = 'en';
   }
@@ -23,6 +26,7 @@
       } else {
         if (entry && entry.en) dictionaries.en[key] = entry.en;
         if (entry && entry.ar) dictionaries.ar[key] = entry.ar;
+        if (entry && entry.ru) dictionaries.ru[key] = entry.ru;
       }
     });
   }
@@ -35,18 +39,43 @@
     return text;
   }
 
+  function textValue(el) {
+    if (lang === 'ar') return el.dataset.ar !== undefined ? el.dataset.ar : el.dataset.en;
+    if (lang === 'ru') {
+      if (el.dataset.ru !== undefined) return el.dataset.ru;
+      const shared = (window.SITE_RU || {})[el.dataset.en];
+      return shared || el.dataset.en;
+    }
+    return el.dataset.en;
+  }
+
+  function attrValue(el, kind) {
+    const en = el.dataset[kind + 'En'];
+    if (lang === 'ar') {
+      const ar = el.dataset[kind + 'Ar'];
+      return ar !== undefined ? ar : en;
+    }
+    if (lang === 'ru') {
+      const ru = el.dataset[kind + 'Ru'];
+      if (ru !== undefined) return ru;
+      const shared = (window.SITE_RU || {})[en];
+      return shared || en;
+    }
+    return en;
+  }
+
   function apply(root) {
     const scope = root || document;
     scope.querySelectorAll('[data-en]').forEach((el) => {
-      const value = el.dataset[lang];
+      const value = textValue(el);
       if (value !== undefined) el.textContent = value;
     });
     scope.querySelectorAll('[data-placeholder-en]').forEach((el) => {
-      const value = el.dataset[lang === 'ar' ? 'placeholderAr' : 'placeholderEn'];
+      const value = attrValue(el, 'placeholder');
       if (value !== undefined) el.setAttribute('placeholder', value);
     });
     scope.querySelectorAll('[data-aria-en]').forEach((el) => {
-      const value = el.dataset[lang === 'ar' ? 'ariaAr' : 'ariaEn'];
+      const value = attrValue(el, 'aria');
       if (value !== undefined) el.setAttribute('aria-label', value);
     });
     document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
@@ -57,7 +86,7 @@
   }
 
   function setLang(next) {
-    lang = next === 'ar' ? 'ar' : 'en';
+    lang = next === 'ar' || next === 'ru' ? next : 'en';
     try {
       localStorage.setItem(STORAGE_KEY, lang);
       localStorage.setItem('af-lang', lang);
@@ -66,6 +95,11 @@
     }
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    try {
+      const url = new URL(location.href);
+      if (lang === 'en') url.searchParams.delete('lang'); else url.searchParams.set('lang', lang);
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch (e) { /* ignore */ }
     apply();
     listeners.forEach((listener) => listener(lang));
   }

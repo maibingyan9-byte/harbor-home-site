@@ -1,129 +1,186 @@
 {
   "meta": {
-    "updated": "2026-12-18",
+    "updated": "2026-12-25",
     "note": "Eleven lighting categories. Open a category for selected models and specifications."
   },
   "items": [
     {
       "id": "pendant-light",
       "no": "01",
-      "tags": ["indoor", "decor"],
+      "tags": [
+        "indoor",
+        "decor"
+      ],
       "group_en": "Indoor · Decorative",
       "group_zh": "室内 · 装饰",
       "name_en": "Pendant Light",
       "name_zh": "餐吊灯",
       "use_en": "Dining table, bar counter, bedside",
-      "use_zh": "餐桌、吧台、床头"
+      "use_zh": "餐桌、吧台、床头",
+      "image": "assets/uploads/lighting/afcd-01.jpg",
+      "image_alt_en": "Pendant Light — AFCD-01"
     },
     {
       "id": "ceiling-light",
       "no": "02",
-      "tags": ["indoor", "decor"],
+      "tags": [
+        "indoor",
+        "decor"
+      ],
       "group_en": "Indoor · General lighting",
       "group_zh": "室内 · 基础照明",
       "name_en": "Ceiling Light",
       "name_zh": "吸顶灯",
       "use_en": "Bedroom, living room, corridor",
-      "use_zh": "卧室、客厅、走廊"
+      "use_zh": "卧室、客厅、走廊",
+      "image": "assets/uploads/lighting/afxd-01.jpg",
+      "image_alt_en": "Ceiling Light — AFXD-01"
     },
     {
       "id": "office-light",
       "no": "03",
-      "tags": ["indoor", "commercial"],
+      "tags": [
+        "indoor",
+        "commercial"
+      ],
       "group_en": "Indoor · Commercial",
       "group_zh": "室内 · 商业",
       "name_en": "Office Panel Light",
       "name_zh": "办公灯",
       "use_en": "Office, meeting room, study",
-      "use_zh": "办公室、会议室、书房"
+      "use_zh": "办公室、会议室、书房",
+      "image": "assets/uploads/lighting/afbg-01.jpg",
+      "image_alt_en": "Office Panel Light — AFBG-01"
     },
     {
       "id": "downlight",
       "no": "04",
-      "tags": ["indoor", "commercial"],
+      "tags": [
+        "indoor",
+        "commercial"
+      ],
       "group_en": "Indoor · Commercial",
       "group_zh": "室内 · 商业",
       "name_en": "Downlight",
       "name_zh": "筒灯",
       "use_en": "General lighting in ceilings",
-      "use_zh": "吊顶基础照明"
+      "use_zh": "吊顶基础照明",
+      "image": "assets/uploads/lighting/aftd-01.jpg",
+      "image_alt_en": "Downlight — AFTD-01"
     },
     {
       "id": "lighting-bracket",
       "no": "05",
-      "tags": ["accessories", "commercial"],
+      "tags": [
+        "accessories",
+        "commercial"
+      ],
       "group_en": "Accessories · Mounting",
       "group_zh": "配件 · 安装",
       "name_en": "Lighting Bracket",
       "name_zh": "支架",
       "use_en": "GU10 and spotlight mounting brackets",
-      "use_zh": "GU10 与射灯安装支架"
+      "use_zh": "GU10 与射灯安装支架",
+      "image": "assets/uploads/lighting/afzj-01.jpg",
+      "image_alt_en": "Lighting Bracket — AFZJ-01"
     },
     {
       "id": "track-light",
       "no": "06",
-      "tags": ["indoor", "commercial"],
+      "tags": [
+        "indoor",
+        "commercial"
+      ],
       "group_en": "Indoor · Commercial",
       "group_zh": "室内 · 商业",
       "name_en": "Track Light",
       "name_zh": "轨道灯",
       "use_en": "Retail, showroom, gallery",
-      "use_zh": "店铺、展厅、画廊"
+      "use_zh": "店铺、展厅、画廊",
+      "image": "assets/uploads/lighting/afsd-01.jpg",
+      "image_alt_en": "Track Light — AFSD-01"
     },
     {
       "id": "grille-flood-light",
       "no": "07",
-      "tags": ["indoor", "outdoor", "commercial"],
+      "tags": [
+        "indoor",
+        "outdoor",
+        "commercial"
+      ],
       "group_en": "Indoor & Outdoor · Commercial",
       "group_zh": "室内与室外 · 商业",
       "name_en": "Grille Light / Flood Light",
       "name_zh": "格栅灯 / 泛光灯",
       "use_en": "Office ceilings, facades and area lighting",
-      "use_zh": "办公天花、建筑立面与区域照明"
+      "use_zh": "办公天花、建筑立面与区域照明",
+      "image": "assets/uploads/lighting/affd-01.jpg",
+      "image_alt_en": "Grille Light / Flood Light — AFFD-01"
     },
     {
       "id": "wall-lamp",
       "no": "08",
-      "tags": ["indoor", "decor"],
+      "tags": [
+        "indoor",
+        "decor"
+      ],
       "group_en": "Indoor · Decorative",
       "group_zh": "室内 · 装饰",
       "name_en": "Wall Lamp / Sconce",
       "name_zh": "壁灯",
       "use_en": "Bedside, corridor, feature wall",
-      "use_zh": "床头、过道、背景墙"
+      "use_zh": "床头、过道、背景墙",
+      "image": "assets/uploads/lighting/adbd-01.jpg",
+      "image_alt_en": "Wall Lamp / Sconce — ADBD-01"
     },
     {
       "id": "track-aluminum",
       "no": "09",
-      "tags": ["accessories", "commercial"],
+      "tags": [
+        "accessories",
+        "commercial"
+      ],
       "group_en": "Accessories · Track system",
       "group_zh": "配件 · 轨道系统",
       "name_en": "Track Aluminium Profile",
       "name_zh": "轨道铝材",
       "use_en": "Track rails and aluminium profiles for lighting installations",
-      "use_zh": "灯具安装用轨道与铝型材"
+      "use_zh": "灯具安装用轨道与铝型材",
+      "image": "assets/uploads/lighting/aflc-01.jpg",
+      "image_alt_en": "Track Aluminium Profile — AFLC-01"
     },
     {
       "id": "led-strip-light",
       "no": "10",
-      "tags": ["indoor", "decor", "commercial"],
+      "tags": [
+        "indoor",
+        "decor",
+        "commercial"
+      ],
       "group_en": "Indoor · Linear lighting",
       "group_zh": "室内 · 线条照明",
       "name_en": "LED Strip Light",
       "name_zh": "灯带",
       "use_en": "Cove lighting, cabinets and outlines",
-      "use_zh": "暗藏灯槽、柜体与轮廓照明"
+      "use_zh": "暗藏灯槽、柜体与轮廓照明",
+      "image": "assets/uploads/lighting/afdd-01.jpg",
+      "image_alt_en": "LED Strip Light — AFDD-01"
     },
     {
       "id": "mirror-light",
       "no": "11",
-      "tags": ["indoor", "decor"],
+      "tags": [
+        "indoor",
+        "decor"
+      ],
       "group_en": "Indoor · Decorative",
       "group_zh": "室内 · 装饰",
       "name_en": "Mirror Light",
       "name_zh": "镜前灯",
       "use_en": "Bathroom mirror, dressing table",
-      "use_zh": "浴室镜、化妆台"
+      "use_zh": "浴室镜、化妆台",
+      "image": "assets/uploads/lighting/afjq-01.jpg",
+      "image_alt_en": "Mirror Light — AFJQ-01"
     }
   ]
 }

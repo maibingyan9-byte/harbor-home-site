@@ -201,7 +201,105 @@
       status_cancelled: 'ملغي',
       status_on_hold: 'معلق',
       status_draft: 'مسودة'
-    }
+    },
+    ru: {
+            "customerAccount": "Аккаунт клиента",
+            "unnamedOrder": "Заказ",
+            "confirmedOn": "Подтверждён",
+            "awaitingConfirmation": "Ожидает подтверждения",
+            "notAvailable": "Недоступно",
+            "enterEmail": "Введите адрес электронной почты.",
+            "validEmail": "Введите корректный адрес электронной почты.",
+            "sending": "Отправка защищённой ссылки…",
+            "signingOut": "Выход…",
+            "magicSent": "Проверьте почту. Мы отправили защищённую ссылку для входа на {email}. Ссылка действует ограниченное время.",
+            "authSendError": "Не удалось отправить ссылку для входа. Проверьте адрес почты и подключение и повторите попытку.",
+            "sessionRestoreError": "Не удалось восстановить сеанс. Запросите новую ссылку для входа.",
+            "logoutError": "Не удалось выйти. Повторите попытку.",
+            "orderDetailsRegion": "Детали заказа",
+            "orderOverview": "Обзор заказа",
+            "clientOrder": "Заказ клиента",
+            "viewPi": "Открыть PI",
+            "piNotUploaded": "PI ещё не загружен.",
+            "piUnavailable": "Закрытая ссылка на PI временно недоступна. Обновите заказ.",
+            "confirmedDate": "Дата подтверждения",
+            "clientPo": "PO клиента / ссылка",
+            "piNumber": "Номер PI",
+            "orderNumber": "Номер заказа",
+            "paymentTerms": "Условия оплаты",
+            "paymentTermsValue": "{deposit}% предоплата · {balance}% остаток",
+            "orderTotal": "Сумма заказа",
+            "plannedInspection": "Планируемая инспекция",
+            "plannedLoading": "Планируемая погрузка",
+            "orderNotes": "Примечания к заказу",
+            "factoryItems": "Количество по фабрикам и готовность",
+            "factoryItemsDescription": "Модели сгруппированы по номеру заказа фабрики, а готовое количество обновляется по мере производства.",
+            "unassignedFactory": "Незакреплённая партия",
+            "batchTotals": "Готово {completed} из {quantity}",
+            "model": "Модель",
+            "description": "Описание",
+            "orderedQuantity": "Заказанное количество",
+            "completedQuantity": "Завершено",
+            "itemStatus": "Статус",
+            "noItems": "В этот заказ пока не добавлены модели и количества.",
+            "completionFor": "Готовность {model}",
+            "timelineTitle": "Производство, инспекция и погрузка",
+            "timelineDescription": "Обновления идут по этапам производства — от подтверждения PI до инспекции и погрузки — вместе с фотографиями и документами.",
+            "noUpdates": "Обновлений по производству, инспекции и погрузке пока нет.",
+            "relatedItems": "Связанные модели",
+            "updateFallback": "Обновление по заказу",
+            "photo": "Фото хода работ",
+            "openPhoto": "Открыть фото в новом окне: {name}",
+            "attachment": "Вложение",
+            "openAttachment": "Открыть вложение в новом окне: {name}",
+            "fileUnavailable": "Не удалось подготовить закрытую ссылку на файл. Обновите заказ и повторите попытку.",
+            "file": "ФАЙЛ",
+            "shipmentsTitle": "Данные об отгрузке",
+            "shipmentsDescription": "Актуальное расписание перевозчика и данные контейнеров по этому заказу.",
+            "noShipments": "Данные об отгрузке появятся здесь после подтверждения букинга.",
+            "shipment": "Отгрузка",
+            "vessel": "Судно",
+            "voyage": "Рейс",
+            "containerNo": "№ контейнера",
+            "blNo": "№ B/L",
+            "etd": "ETD",
+            "eta": "ETA",
+            "currentLocation": "Текущее положение",
+            "lastUpdated": "Обновлено {date}",
+            "trackShipment": "Отследить у перевозчика",
+            "stage_pi_confirmed": "PI подтверждён",
+            "stage_day15": "День 15 · Проверка материалов",
+            "stage_inspection": "Финальная инспекция",
+            "stage_loading": "Загрузка контейнера",
+            "stage_shipment": "Отгрузка",
+            "stage_quality_control": "Контроль качества",
+            "stage_other": "Обновление заказа",
+            "status_pending": "Ожидает",
+            "status_confirmed": "Подтверждён",
+            "status_in_production": "В производстве",
+            "status_production": "Производство",
+            "status_inspection": "Инспекция",
+            "status_inspection_pending": "Ожидает инспекции",
+            "status_inspected": "Проверено",
+            "status_materials_ready": "Материалы готовы",
+            "status_assembly": "Сборка",
+            "status_testing": "Тестирование",
+            "status_packing": "Упаковка",
+            "status_delayed": "Задержка",
+            "status_ready": "Готов",
+            "status_loading": "Погрузка",
+            "status_loaded": "Погружено",
+            "status_shipping": "Отгрузка",
+            "status_booked": "Забронировано",
+            "status_arrived": "Прибыло",
+            "status_shipped": "Отгружено",
+            "status_in_transit": "В пути",
+            "status_delivered": "Доставлено",
+            "status_completed": "Завершено",
+            "status_cancelled": "Отменён",
+            "status_on_hold": "Приостановлен",
+            "status_draft": "Черновик"
+      }
   };
 
   const ui = {
@@ -277,7 +375,8 @@
   const i18n = sharedI18n || fallbackI18n();
 
   function lang() {
-    return i18n.getLang() === 'ar' ? 'ar' : 'en';
+    const current = i18n.getLang();
+    return current === 'ar' ? 'ar' : current === 'ru' ? 'ru' : 'en';
   }
 
   function hasTranslation(key) {
@@ -336,7 +435,14 @@
   }
 
   function staticText(element) {
-    return element.getAttribute(`data-${lang()}`) || '';
+    const current = lang();
+    if (current === 'ru') {
+      const direct = element.getAttribute('data-ru');
+      const en = element.getAttribute('data-en');
+      const shared = window.SITE_RU || {};
+      return direct || shared[en] || en || '';
+    }
+    return element.getAttribute(`data-${current}`) || '';
   }
 
   function updateAuthControls() {
@@ -351,7 +457,8 @@
     document.documentElement.lang = current;
     document.documentElement.dir = current === 'ar' ? 'rtl' : 'ltr';
     i18n.apply(document);
-    document.title = ui.title.getAttribute(`data-${current}`) || document.title;
+    const titleRu = current === 'ru' ? ((window.SITE_RU || {})[ui.title.getAttribute('data-en')] || ui.title.getAttribute('data-en')) : null;
+    document.title = titleRu || ui.title.getAttribute(`data-${current}`) || document.title;
     document.querySelectorAll('[data-lang-btn]').forEach((button) => {
       const active = button.getAttribute('data-lang-btn') === current;
       button.classList.toggle('is-active', active);

@@ -1,0 +1,9 @@
+{
+  "base": "CNY",
+  "quote": "USD",
+  "rate": 0.14972,
+  "date": "2026-12-24",
+  "source": "European Central Bank reference rates via Frankfurter API",
+  "source_url": "https://api.frankfurter.dev/v1/latest?from=CNY&to=USD",
+  "note": "Fallback snapshot. The site refreshes this rate from the API in the browser once per day."
+}

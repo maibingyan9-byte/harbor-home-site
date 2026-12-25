@@ -1,905 +1,905 @@
 {
- "items": [
-  {
-   "id": "2026-12-23-case-01",
-   "tag": "case",
-   "title_en": "Six yuan a piece, one container, thirty days — so we stopped buying the finished product",
-   "title_ar": "ستة يوانات للقطعة، حاوية واحدة، ثلاثون يوماً — فتوقفنا عن شراء المنتج الجاهز",
-   "client_en": "Client E · Egypt · wholesale distributor · 1 × 40HQ, mixed wattages, Cairo trade fair deadline",
-   "client_ar": "العميل E · مصر · موزع بالجملة · حاوية 40HQ واحدة، قدرات مختلفة، موعد معرض القاهرة",
-   "stats": [
+  "items": [
     {
-     "value": "6.00 CNY",
-     "label_en": "Target unit price",
-     "label_ar": "سعر الوحدة المستهدف"
+      "id": "case-01",
+      "tag": "case",
+      "title_en": "Six yuan a piece, one container, thirty days — so we stopped buying the finished product",
+      "title_ar": "ستة يوانات للقطعة، حاوية واحدة، ثلاثون يوماً — فتوقفنا عن شراء المنتج الجاهز",
+      "client_en": "Client E · Egypt · wholesale distributor · 1 × 40HQ, mixed wattages, Cairo trade fair deadline",
+      "client_ar": "العميل E · مصر · موزع بالجملة · حاوية 40HQ واحدة، قدرات مختلفة، موعد معرض القاهرة",
+      "stats": [
+        {
+          "value": "6.00 CNY",
+          "label_en": "Target unit price",
+          "label_ar": "سعر الوحدة المستهدف"
+        },
+        {
+          "value": "22%",
+          "label_en": "Below the Guzhen market price",
+          "label_ar": "أقل من سعر سوق قوتشن"
+        },
+        {
+          "value": "8",
+          "label_en": "Components sourced separately",
+          "label_ar": "مكونات من موردين منفصلين"
+        },
+        {
+          "value": "Day 28",
+          "label_en": "Container sealed",
+          "label_ar": "إغلاق الحاوية"
+        }
+      ],
+      "brief_en": "An Egyptian distributor gave us a ceiling of 6.00 CNY per fixture, mixed wattages, one 40HQ, thirty days — the goods had to reach Cairo before the building materials fair. The same fixture was trading in Guzhen at around 7.70 CNY, and the cheapest finished-goods quote we found was 6.80, still 12% above his number. Every finished-goods factory we approached said that price was impossible on that volume.",
+      "brief_ar": "أعطانا الموزع المصري سقفاً عند 6.00 يوان للوحدة، بقدرات مختلفة، حاوية 40HQ واحدة، في ثلاثين يوماً — ويجب أن تصل البضاعة إلى القاهرة قبل معرض مواد البناء. كان المنتج نفسه يُتداول في قوتشن بسعر يقارب 7.70 يوان، وأرخص عرض لمنتج جاهز وجدناه كان 6.80، أي أعلى من رقمه بنسبة 12%. وكل مصنع منتجات جاهزة تواصلنا معه أكّد أن هذا السعر غير ممكن بهذه الكمية.",
+      "plan_en": [
+        "Stopped quoting the fixture as a finished product and priced it part by part instead: our assembly partner builds it, we own the bill of materials and the quality gate.",
+        "Bought the eight components from eight specialised source factories: acrylic shade, base plate, mounting bracket, LED light engine, driver, mounting plate and screws, spring clips, and the 20 cm pre-soldered wire.",
+        "Rebuilt the quotation in 6.00 CNY by fixing every component cost separately, so a price move could be traced to one part instead of the whole fixture.",
+        "Set day 15 as a materials checkpoint, not a production checkpoint — a shortfall had to surface with two weeks left, not two days.",
+        "Inspected components against AQL 2.5 on arrival and ran a 4-hour ageing test on every driver before assembly."
+      ],
+      "plan_ar": [
+        "توقفنا عن تسعير الوحدة كمنتج جاهز، وسعّرناها قطعةً قطعة: شريك التجميع لدينا هو من ينفّذ التجميع، ونحن نتحكم بقائمة المكونات وبوابة الجودة.",
+        "اشترينا المكونات الثمانية من ثمانية مصانع متخصصة: غطاء أكريليك، قاعدة، حامل تثبيت، محرك إضاءة LED، محول طاقة، لوح تثبيت وبراغي، سوستات، وسلك توصيل ملحوم بطول 20 سم.",
+        "أعدنا بناء سعر 6.00 يوان بتثبيت تكلفة كل مكوّن على حدة، فأي تغيّر في السعر يُتتبع إلى قطعة واحدة بدلاً من الوحدة كاملة.",
+        "جعلنا اليوم 15 نقطة تحقق من المواد لا من الإنتاج — أي نقص يجب أن يظهر وبقي أسبوعان لا يومان.",
+        "فحصنا المكونات عند وصولها وفق AQL 2.5 وأجرينا اختبار تعتيق 4 ساعات لكل محول قبل التجميع."
+      ],
+      "outcome_en": "At the day 15 checkpoint the components had still not reached the assembly plant. We negotiated two-day delivery of the missing parts on site and put the line on 24-hour shift rotation to recover the lost days. All units were sealed on day 28 with no rework, every component passed inspection before assembly, and the inspection video went to the client for confirmation. The process changed afterwards: later orders of this type run to a per-component delivery date — eight parts, eight deadlines — instead of one check on day 15. The client placed a second order for two containers on the same production standard and the same component suppliers.",
+      "outcome_ar": "عند نقطة التحقق في اليوم 15 لم تكن المكونات قد وصلت إلى مصنع التجميع. تفاوضنا على تسليم القطع الناقصة خلال يومين على أرض المصنع، وشغّلنا خط الإنتاج بورديات على مدار 24 ساعة لتعويض الأيام المفقودة. أُغلقت كل الكميات في اليوم 28 دون أي إعادة تصنيع، واجتاز كل مكوّن الفحص قبل التجميع، وأُرسل فيديو الفحص إلى العميل للتأكيد. ثم تغيّرت العملية: الطلبات اللاحقة من هذا النوع تُدار بموعد تسليم لكل مكوّن — ثماني قطع، ثمانية مواعيد — بدلاً من تحقق واحد في اليوم 15. وقدّم العميل طلباً ثانياً لحاويتين بنفس معيار الإنتاج ونفس موردي المكونات.",
+      "order": 1
     },
     {
-     "value": "22%",
-     "label_en": "Below the Guzhen market price",
-     "label_ar": "أقل من سعر سوق قوتشن"
+      "id": "case-11",
+      "tag": "case",
+      "order": 2,
+      "title_en": "3.80 yuan a set, forty thousand in four colours: we had a mould opened instead of buying the finished light",
+      "title_ar": "3.80 يوان للوحدة، أربعون ألفاً بأربعة ألوان: فتحنا قالباً بدلاً من شراء المنتج الجاهز",
+      "client_en": "Client O · Kazakhstan · distributor · 40,000 sets, four colours, 35 days",
+      "client_ar": "العميل O · كازاخستان · موزع · 40,000 وحدة، أربعة ألوان، 35 يوماً",
+      "stats": [
+        {
+          "value": "3.80 CNY",
+          "label_en": "Final unit price agreed",
+          "label_ar": "سعر الوحدة النهائي المتفق عليه"
+        },
+        {
+          "value": "40,000",
+          "label_en": "Sets in four colours",
+          "label_ar": "وحدة بأربعة ألوان"
+        },
+        {
+          "value": "5,000",
+          "label_en": "Parts off the machine per day",
+          "label_ar": "قطعة من الماكينة يومياً"
+        },
+        {
+          "value": "Day 31",
+          "label_en": "Container sealed",
+          "label_ar": "إغلاق الحاوية"
+        }
+      ],
+      "brief_en": "A Kazakh distributor shipped us his own sample and set the ceiling at 4.00 CNY per unit for 40,000 sets in four colours, delivered in 35 days. The same product trades in Guzhen at around 6.50 CNY, and the cheapest finished-goods quote we could find was 6.00 — half again above his number. No finished-goods factory would take the order at that price. We quoted 3.80 and he accepted.",
+      "brief_ar": "أرسل إلينا موزع كازاخي عينته الخاصة وحدّد سقفاً عند 4.00 يوان للوحدة لعدد 40,000 وحدة بأربعة ألوان، تسليم في 35 يوماً. يُتداول المنتج نفسه في قوتشن بنحو 6.50 يوان، وأرخص عرض لمنتج جاهز وجدناه كان 6.00 — أي أعلى من رقمه بمقدار النصف. ولم يقبل أي مصنع منتجات جاهزة الطلب بهذا السعر. وقدّمنا 3.80 وقبِلها.",
+      "plan_en": [
+        "Stopped quoting finished goods and had a new mould opened at our partner factory instead, so the unit cost no longer carries a finished-goods factory margin on top of the tooling.",
+        "Put the fixed 20 days on the calendar first — 15 days of mould making plus 5 days of on-machine debugging — and back-planned every later step from there, instead of planning the production run first.",
+        "Ran the machine 24 hours at 5,000 parts a day and fed the assembly line daily, so packing of yesterday's output started while today's parts were still in the press.",
+        "Sent white parts to the paint shop and gold parts to the plating plant from day 5, in batches, rather than waiting for all 40,000 to be moulded — the colour process runs in parallel with production, not after it.",
+        "Spot-checked output every day without notice, and held each colour lot for a full colour check before it was allowed into finished goods."
+      ],
+      "plan_ar": [
+        "توقفنا عن تسعير المنتج الجاهز وطلبنا فتح قالب جديد في مصنع شريك لنا، فلم يبقَ سعر الوحدة حاملاً هامش مصنع منتجات جاهزة فوق تكلفة العدة.",
+        "ثبّتنا العشرين يوماً الثابتة في الجدول أولاً — 15 يوماً لصناعة القالب و5 أيام لضبطه على الماكينة — ثم بنينا كل خطوة لاحقة بالعد التنازلي، بدلاً من تخطيط الإنتاج أولاً.",
+        "شغّلنا الماكينة 24 ساعة بمعدل 5,000 قطعة يومياً وغذّينا خط التجميع يومياً، فبدأ تغليف إنتاج الأمس بينما قطع اليوم لا تزال في المكبس.",
+        "أرسلنا القطع البيضاء إلى مصنع الطلاء والقطع الذهبية إلى مصنع الطلي من اليوم الخامس وعلى دفعات، بدلاً من انتظار قولبة الأربعين ألفاً كاملة — عملية اللون تجري بالتوازي مع الإنتاج لا بعده.",
+        "أجرينا فحوصاً مفاجئة يومياً، وحجزنا كل دفعة لون لفحص لوني كامل قبل السماح بدخولها المنتج النهائي."
+      ],
+      "outcome_en": "The mould itself came in on time, but debugging it on the machine ate five days, and that is where the plan nearly broke: with 35 days total, the colour process could not wait for the last part. From day 5 we pushed batches out to the paint shop and the plating plant while the press kept running, so all materials were in place on day 9 with about 80% of the order already packed. Production finished in 10 days. Everything was sealed on day 31 — four days inside the deadline — with no rework, and each colour was inspected and sent to the client for confirmation before loading. The second order came in at 70,000 sets on the same production requirement.",
+      "outcome_ar": "وصل القالب في موعده، لكن ضبطه على الماكينة استهلك خمسة أيام، وهنا كادت الخطة تنكسر: فبمجموع 35 يوماً لم يكن ممكناً أن تنتظر عملية اللون آخر قطعة. من اليوم الخامس دفعنا دفعات إلى مصنع الطلاء ومصنع الطلي بينما استمر المكبس في العمل، فاكتملت كل المواد في اليوم التاسع ونحو 80% من الطلب مغلّف بالفعل. انتهى الإنتاج في عشرة أيام. وأُغلق كل شيء في اليوم 31 — أي قبل الموعد بأربعة أيام — دون أي إعادة تصنيع، وفُحص كل لون وأُرسل إلى العميل للتأكيد قبل التحميل. وجاء الطلب الثاني بسبعين ألف وحدة على نفس متطلبات الإنتاج."
     },
     {
-     "value": "8",
-     "label_en": "Components sourced separately",
-     "label_ar": "مكونات من موردين منفصلين"
+      "id": "case-02",
+      "tag": "case",
+      "title_en": "A magnetic track in a non-standard size, 25 days: we skipped the extrusion die",
+      "title_ar": "مسار مغناطيسي بمقاس غير قياسي في 25 يوماً: تجاوزنا قالب البثق",
+      "client_en": "Client F · Saudi Arabia · fit-out contractor · 500 sets, Riyadh project",
+      "client_ar": "العميل F · السعودية · مقاول تجهيزات · 500 وحدة، مشروع الرياض",
+      "stats": [
+        {
+          "value": "25 days",
+          "label_en": "From PO to shipment",
+          "label_ar": "من أمر الشراء إلى الشحن"
+        },
+        {
+          "value": "0",
+          "label_en": "New extrusion dies opened",
+          "label_ar": "قوالب بثق جديدة"
+        },
+        {
+          "value": "500 sets",
+          "label_en": "Custom fixtures",
+          "label_ar": "وحدة مخصصة"
+        },
+        {
+          "value": "Day 24",
+          "label_en": "Container sealed",
+          "label_ar": "إغلاق الحاوية"
+        }
+      ],
+      "brief_en": "An ultra-thin magnetic track light in a size nobody stocked, 500 sets, 25 days, for a Riyadh project that had a fixed stand-build date. A new aluminium extrusion die is 15 to 20 days on its own, before surface treatment and assembly — 25 days was not reachable that way.",
+      "brief_ar": "إضاءة مسار مغناطيسي فائقة النحافة بمقاس غير متوفر في السوق، 500 وحدة، في 25 يوماً، لمشروع في الرياض له موعد ثابت لتركيب الجناح. قالب بثق ألمنيوم جديد يحتاج وحده من 15 إلى 20 يوماً قبل المعالجة السطحية والتجميع — أي أن 25 يوماً غير ممكن بهذا الطريق.",
+      "plan_en": [
+        "Dropped the new extrusion die and searched the existing die library for the closest aluminium profile — same width, same wall thickness, standard stock.",
+        "Machined the magnetic channel and the end-cap seat by CNC on the existing profile, and opened only one small plastic end-cap mould that needed three days.",
+        "Switched the magnets to N35 neodymium and set a 5 kg pull-force test as the acceptance gate.",
+        "Built a 20-set first article and had the client approve it — pull force, beam shape and colour temperature — before the full run.",
+        "Sent the anodising out to a plant that specialises in thin-wall parts, to avoid distortion and shade differences."
+      ],
+      "plan_ar": [
+        "تخلينا عن قالب البثق الجديد وبحثنا في مكتبة القوالب الحالية عن أقرب مقطع ألمنيوم — نفس العرض ونفس سماكة الجدار ومتوفر في المخزون.",
+        "نفّذنا قناة المغناطيس ومقعد الغطاء بالـ CNC على المقطع الموجود، وفتحنا قالباً بلاستيكياً صغيراً واحداً للأغطية استغرق ثلاثة أيام فقط.",
+        "استبدلنا المغناطيس بـ N35 نيوديميوم واعتمدنا اختبار قوة شد 5 كغ كشرط قبول.",
+        "أنتجنا 20 وحدة كعينة أولى واعتمدها العميل — قوة الشد وشكل الشعاع وحرارة اللون — قبل بدء التشغيل الكامل.",
+        "أرسلنا الأنودة إلى مصنع متخصص في القطع رقيقة الجدار لتجنّب التشوه واختلاف الدرجة."
+      ],
+      "outcome_en": "The first trial assembly failed on holding force: after CNC machining the channel wall was too rough and three test fixtures slid straight off. We added a brushing pass before anodising, moved to N35 magnets and rebuilt the jigs inside 48 hours. The 500 sets were sealed on day 24 and passed the 5 kg pull test. The client has since increased the order quantity on this model.",
+      "outcome_ar": "فشل التجميع التجريبي الأول في قوة التثبيت: بعد التشغيل بالـ CNC كان جدار القناة خشنًا جداً فانزلقت ثلاث وحدات اختبار. أضفنا مرحلة تجليخ قبل الأنودة، وانتقلنا إلى مغناطيس N35، وأعدنا بناء التجهيزات خلال 48 ساعة. أُغلقت الوحدات الخمسمائة في اليوم 24 واجتازت اختبار الشد 5 كغ. وقد زاد العميل كمية الطلب على هذا الموديل لاحقاً.",
+      "order": 4
     },
     {
-     "value": "Day 28",
-     "label_en": "Container sealed",
-     "label_ar": "إغلاق الحاوية"
+      "id": "case-04",
+      "tag": "case",
+      "title_en": "Crystal chandeliers to Iraq: rebuilding the packaging after a 20% breakage batch",
+      "title_ar": "ثريات كريستال إلى العراق: إعادة بناء التغليف بعد دفعة تكسّر بنسبة 20%",
+      "client_en": "Client H · Iraq · retailer · 1 × 40HQ, crystal pendants",
+      "client_ar": "العميل H · العراق · تجزئة · حاوية 40HQ من الثريات الكريستالية",
+      "stats": [
+        {
+          "value": "1.2 m",
+          "label_en": "Drop test on every carton design",
+          "label_ar": "اختبار سقوط لكل تصميم كرتون"
+        },
+        {
+          "value": "48 h",
+          "label_en": "Humidity test before loading",
+          "label_ar": "اختبار رطوبة قبل التحميل"
+        },
+        {
+          "value": "60",
+          "label_en": "Cartons checked at destination, none broken",
+          "label_ar": "كرتونة فُحصت عند الوصول دون تكسّر"
+        },
+        {
+          "value": "Day 34",
+          "label_en": "Loaded, one day late by agreement",
+          "label_ar": "التحميل، متأخر يومًا باتفاق"
+        }
+      ],
+      "brief_en": "Fragile crystal pendants for an Iraqi retailer, 35-day standard lead time, with one hard condition: breakage under 1%. His previous batch from another supplier arrived with close to 20% broken. Standard air-column wrapping does not hold crystal through a long sea leg in humid weather.",
+      "brief_ar": "ثريات كريستال قابلة للكسر لتاجر عراقي، بمهلة قياسية 35 يوماً، وبشرط واحد صارم: نسبة تكسّر أقل من 1%. الدفعة السابقة من مورد آخر وصلت بتكسّر يقارب 20%. التغليف العادي بالبلاستيك الهوائي لا يحمي الكريستال في رحلة بحرية طويلة بطقس رطب.",
+      "plan_en": [
+        "Kept the foam inner tray but wrapped it in honeycomb board and a fumigation-free timber frame — three layers, not a new invention, just a thicker one than the trade norm.",
+        "Ran a 1.2 m six-face drop test on each carton design before any bulk production.",
+        "Added a 48-hour constant-humidity test before loading, to simulate the sea leg.",
+        "Bagged every crystal piece separately and fixed pendants away from the body, so nothing rubs in transit.",
+        "Loaded by timber-frame number in reverse order so no carton carried weight it was not designed for."
+      ],
+      "plan_ar": [
+        "أبقينا على صينية الفوم الداخلية لكن غلّفناها بلوح العسل الخلوي وإطار خشبي معفى من التبخير — ثلاث طبقات، ليست اختراعاً جديداً بل سماكة أعلى من المعتاد في السوق.",
+        "أجرينا اختبار سقوط 1.2 م على ستة أوجه لكل تصميم كرتون قبل أي إنتاج كمي.",
+        "أضفنا اختبار رطوبة ثابتة لمدة 48 ساعة قبل التحميل لمحاكاة الرحلة البحرية.",
+        "غلفنا كل قطعة كريستال على حدة وثبّتنا الثريات بعيداً عن الجسم حتى لا يحتك شيء أثناء النقل.",
+        "حمّلنا الحاوية بترتيب عكسي لأرقام الإطارات الخشبية حتى لا يحمل أي كرتون وزناً لم يُصمّم له."
+      ],
+      "outcome_en": "The day before loading the warehouse found the custom honeycomb cartons were 2 cm too small inside — the crystal would not fit. The carton plant stopped its line for us, the crew re-packed overnight, and loading moved one day, which we confirmed with the client in writing before doing it. The container sealed on day 34. At destination the client checked 60 cartons and found nothing broken, against close to 20% on his previous batch.",
+      "outcome_ar": "قبل التحميل بيوم اكتشف المخزن أن الكراتين المخصصة أصغر بمقدار 2 سم من الداخل، فلم يدخل الكريستال. أوقف مصنع الكرتون خطه من أجلنا، وأعاد الفريق التغليف ليلاً، وتأجّل التحميل يوماً واحداً بعد تأكيد كتابي من العميل قبل التنفيذ. أُغلقت الحاوية في اليوم 34. وعند الوصول فحص العميل 60 كرتونة ولم يجد أي تكسّر، مقابل نحو 20% في دفعته السابقة.",
+      "order": 5
+    },
+    {
+      "id": "case-07",
+      "tag": "case",
+      "title_en": "Power rationing in Guzhen: running the line on rented generators",
+      "title_ar": "ترشيد الكهرباء في قوتشن: تشغيل الخط بمولدات مستأجرة",
+      "client_en": "Client K · Palestine · contractor · 1 × 40HQ, IP65 floodlights",
+      "client_ar": "العميل K · فلسطين · مقاول · حاوية 40HQ من كشافات IP65",
+      "stats": [
+        {
+          "value": "4 days",
+          "label_en": "Production days available per week",
+          "label_ar": "أيام إنتاج متاحة أسبوعياً"
+        },
+        {
+          "value": "2",
+          "label_en": "Generators rented",
+          "label_ar": "مولدان مستأجران"
+        },
+        {
+          "value": "100%",
+          "label_en": "Units aged before packing",
+          "label_ar": "وحدات معتّقة قبل التغليف"
+        },
+        {
+          "value": "Day 28",
+          "label_en": "Shipped on schedule",
+          "label_ar": "شُحنت في الموعد"
+        }
+      ],
+      "brief_en": "Outdoor IP65 floodlights, 30-day lead time, needed in port before the rainy season. Mid-order, Guzhen went onto power rationing and factories were allowed to run four days a week — a normal schedule would not have finished the batch.",
+      "brief_ar": "كشافات خارجية IP65 بمهلة 30 يوماً، مطلوبة في الميناء قبل موسم الأمطار. وفي منتصف الطلب بدأ ترشيد الكهرباء في قوتشن، وسُمح للمصانع بالعمل أربعة أيام أسبوعياً — والجدول الطبيعي لم يكن لينهي الدفعة.",
+      "plan_en": [
+        "Rented two high-capacity generators so the line kept running through the rationing days.",
+        "Bought voltage stabilisers and put one person on the meters around the clock.",
+        "Moved the ageing test to the overnight low-load window — four hours on every unit, no sampling.",
+        "Ran IP65 immersion and rain-spray tests on 5% of each batch.",
+        "Sent the client a weekly progress email so the power risk was on record before it became a delay."
+      ],
+      "plan_ar": [
+        "استأجرنا مولّدين عاليي القدرة ليبقى الخط عاملاً خلال أيام الترشيد.",
+        "اشترينا مثبتات جهد ووضعنا شخصاً على عدادات الجهد على مدار الساعة.",
+        "نقلنا اختبار التعتيق إلى نافذة الليل منخفضة الحمل — أربع ساعات لكل وحدة، دون عينات.",
+        "أجرينا اختبارات غمر ورذاذ IP65 على 5% من كل دفعة.",
+        "أرسلنا للعميل بريد تقدم أسبوعياً حتى يكون خطر الكهرباء مسجلاً قبل أن يصبح تأخيراً."
+      ],
+      "outcome_en": "Generator output was not clean — six drivers burned out on the ageing rack. All six were scrapped, not reworked and not shipped. We fitted the stabilisers, retested, and shipped on day 28. The client later said he knew Guangdong was on rationing at the time, and that we were the supplier who did not use it as an excuse.",
+      "outcome_ar": "لم يكن خرج المولد نظيفاً — احترق ستة محولات على رف التعتيق. أُتلفت الستة جميعها، ولم تُعَد للتصنيع ولم تُشحن. ركّبنا مثبتات الجهد، وأعدنا الاختبار، وشحنا في اليوم 28. قال العميل لاحقاً إنه كان يعلم أن قوانغدونغ تحت الترشيد حينها، وإننا المورد الذي لم يتخذ من ذلك عذراً.",
+      "order": 6
+    },
+    {
+      "id": "case-08",
+      "tag": "case",
+      "title_en": "A repeat batch that had to match the first one exactly: ΔE, not eyesight",
+      "title_ar": "دفعة مكررة يجب أن تطابق الأولى تماماً: ΔE لا النظر",
+      "client_en": "Client L · Saudi Arabia · hotel project · 1 × 40GP, wall lights",
+      "client_ar": "العميل L · السعودية · مشروع فندقي · حاوية 40GP من إضاءة الحائط",
+      "stats": [
+        {
+          "value": "3",
+          "label_en": "Powder rounds to match",
+          "label_ar": "جولات مسحوق للمطابقة"
+        },
+        {
+          "value": "ΔE < 1.0",
+          "label_en": "Match tolerance accepted",
+          "label_ar": "تحمّل المطابقة المعتمد"
+        },
+        {
+          "value": "3",
+          "label_en": "Light conditions checked",
+          "label_ar": "ظروف إضاءة فُحصت"
+        },
+        {
+          "value": "Day 24",
+          "label_en": "Container loaded",
+          "label_ar": "تحميل الحاوية"
+        }
+      ],
+      "brief_en": "A repeat batch of custom-colour wall lights, 25-day lead time, and one condition: no visible difference from the first batch, or the hotel's interior scheme breaks. Powder coating on aluminium shifts with weather and with powder lot, so an exact match is not something you can assume.",
+      "brief_ar": "دفعة مكررة من إضاءة حائط بلون مخصص، بمهلة 25 يوماً، وبشرط واحد: ألا يظهر أي فرق عن الدفعة الأولى وإلا انكسر التناسق الداخلي للفندق. الطلاء المسحوق على الألمنيوم يتغير مع الطقس ومع تشغيلة المسحوق، فالمطابقة التامة ليست أمراً مفترضاً.",
+      "plan_en": [
+        "Did not use stock powder. Took a retained sample from the first batch to the powder plant and re-formulated on site.",
+        "Ran three rounds of spray samples, checking each under 2700K, 3000K and 4000K.",
+        "Measured with a spectrophotometer and set ΔE under 1.0 as the release gate, not visual approval.",
+        "Coated every shade on the same day, same powder lot, same line, so nothing straddled a batch.",
+        "Compared the full set in a dark room set to the hotel's lighting before loading."
+      ],
+      "plan_ar": [
+        "لم نستخدم مسحوقاً من المخزون. أخذنا عينة محفوظة من الدفعة الأولى إلى مصنع المسحوق وأعدنا التركيب في الموقع.",
+        "نفّذنا ثلاث جولات من عينات الرش، وفحصنا كل جولة تحت 2700K و3000K و4000K.",
+        "قسنا بجهاز قياس طيفي واعتمدنا ΔE أقل من 1.0 كشرط إفراج، لا الموافقة البصرية.",
+        "طلينا كل الأغطية في اليوم نفسه وبنفس تشغيلة المسحوق وعلى نفس الخط، حتى لا يعبر شيء بين دفعتين.",
+        "قارنّا المجموعة كاملة في غرفة مظلمة مضبوطة على إضاءة الفندق قبل التحميل."
+      ],
+      "outcome_en": "The first round passed in daylight and turned red under the hotel's warm lighting. The powder plant adjusted the formula, we compared again in the dark room, and it took a third round to hold ΔE under 1.0. That cost four extra days, still inside the deadline. The container loaded on day 24, and the client wrote this colour code into the standard palette for his next two projects.",
+      "outcome_ar": "نجحت الجولة الأولى في ضوء النهار لكنها مالت إلى الحمرة تحت إضاءة الفندق الدافئة. عدّل مصنع المسحوق التركيبة، وقارنّا مجدداً في الغرفة المظلمة، واحتجنا جولة ثالثة لإبقاء ΔE تحت 1.0. كلّفنا ذلك أربعة أيام إضافية، لكن داخل المهلة. حُمّلت الحاوية في اليوم 24، وأدرج العميل رمز هذا اللون في لوحة الألوان القياسية لمشروعيه التاليين.",
+      "order": 7
+    },
+    {
+      "id": "case-09",
+      "tag": "case",
+      "title_en": "A typhoon closed Yantian: rerouting the container to Nansha in 36 hours",
+      "title_ar": "إعصار أغلق يانتشين: تحويل الحاوية إلى نانشا في 36 ساعة",
+      "client_en": "Client M · Egypt · distributor · 1 × 40HQ, Ramadan season stock",
+      "client_ar": "العميل M · مصر · موزع · حاوية 40HQ لموسم رمضان",
+      "stats": [
+        {
+          "value": "36 h",
+          "label_en": "From closure notice to new booking",
+          "label_ar": "من إشعار الإغلاق إلى الحجز الجديد"
+        },
+        {
+          "value": "3",
+          "label_en": "Forwarders worked in parallel",
+          "label_ar": "وكلاء شحن بالتوازي"
+        },
+        {
+          "value": "0",
+          "label_en": "Extra cost passed to the client",
+          "label_ar": "تكلفة إضافية على العميل"
+        },
+        {
+          "value": "½ day",
+          "label_en": "Total delay",
+          "label_ar": "إجمالي التأخير"
+        }
+      ],
+      "brief_en": "Stock needed before the Ramadan selling season, which meant catching the last sailing of the month. A typhoon closed Yantian and every booking out of it slipped — missing the vessel meant missing the season entirely.",
+      "brief_ar": "بضاعة مطلوبة قبل موسم بيع رمضان، أي يجب اللحاق بآخر إبحار في الشهر. أغلق إعصار ميناء يانتشين وتأخرت كل الحجوزات منه — وفوات الباخرة يعني فوات الموسم كله.",
+      "plan_en": [
+        "Did not wait for the port to reopen. Priced alternative sailings out of Nansha and Shekou the same day.",
+        "Ran three forwarders in parallel and took whichever space confirmed first.",
+        "On FOB terms, changing the port changes the customs declaration point and the bill of lading, so we got the client's written approval before moving anything.",
+        "Trucked the goods from Zhongshan to Nansha overnight and amended the export documents alongside.",
+        "Absorbed the extra inland freight ourselves rather than adding it to the PI."
+      ],
+      "plan_ar": [
+        "لم ننتظر إعادة فتح الميناء. سعّرنا إبحارات بديلة من نانشا وشيكو في اليوم نفسه.",
+        "شغّلنا ثلاثة وكلاء شحن بالتوازي وأخذنا أول مساحة تُؤكَّد.",
+        "بشروط FOB، تغيير الميناء يغيّر مكان التصريح الجمركي وبوليصة الشحن، لذا حصلنا على موافقة كتابية من العميل قبل تحريك أي شيء.",
+        "نقلنا البضاعة بالشاحنات من تشونغشان إلى نانشا ليلاً وعدّلنا مستندات التصدير بالتوازي.",
+        "تحمّلنا أجرة النقل الداخلي الإضافية بأنفسنا بدلاً من إضافتها إلى الفاتورة المبدئية."
+      ],
+      "outcome_en": "Space out of Nansha was almost as tight and at one point no booking existed. On the thirty-sixth hour an emergency slot came through, the trucks moved overnight, and the container made the vessel with half a day to spare. The client caught the season. We did not invoice the difference in inland freight.",
+      "outcome_ar": "كانت المساحات من نانشا ضيقة تقريباً بالقدر نفسه، وفي لحظة لم يكن هناك أي حجز. في الساعة السادسة والثلاثين ظهرت مساحة طارئة، وتحركت الشاحنات ليلاً، ولحقت الحاوية بالباخرة بنصف يوم. أدرك العميل الموسم. ولم نُصدر فاتورة بفرق النقل الداخلي.",
+      "order": 8
+    },
+    {
+      "id": "case-10",
+      "tag": "case",
+      "title_en": "100% inspection, no fingerprints: what a clean packing room actually meant",
+      "title_ar": "فحص 100% بلا بصمات: ماذا يعني غرفة تغليف نظيفة فعلاً",
+      "client_en": "Client N · Turkey · premium brand · 1 × 40HQ, crystal ceiling lights",
+      "client_ar": "العميل N · تركيا · علامة فاخرة · حاوية 40HQ من إضاءة سقف كريستالية",
+      "stats": [
+        {
+          "value": "100%",
+          "label_en": "Units inspected, not sampled",
+          "label_ar": "وحدات مفحوصة لا عينة"
+        },
+        {
+          "value": "3-stage",
+          "label_en": "Self, cross and QC check",
+          "label_ar": "فحص ذاتي وتبادلي وهندسي"
+        },
+        {
+          "value": "50",
+          "label_en": "Cartons reopened for one bubble",
+          "label_ar": "كرتونة أُعيد فتحها لفقاعة واحدة"
+        },
+        {
+          "value": "Day 38",
+          "label_en": "Container loaded",
+          "label_ar": "تحميل الحاوية"
+        }
+      ],
+      "brief_en": "Premium crystal ceiling lights, 40-day lead time, with a condition most factories refuse: 100% inspection with no fingerprints and no dust on any surface. Sampling does not get there, and crystal holds a fingerprint from the moment it is touched.",
+      "brief_ar": "إضاءة سقف كريستالية فاخرة بمهلة 40 يوماً، بشرط يرفضه معظم المصانع: فحص 100% دون أي بصمة أو غبار على أي سطح. أخذ العينات لا يحقق ذلك، والكريستال يحتفظ بالبصمة من أول لمسة.",
+      "plan_en": [
+        "Sectioned off a dedicated packing room inside the assembly plant: FFU filtration, anti-static flooring, logged temperature and humidity.",
+        "Powder-free gloves throughout, each piece in its own foam bag, and nothing touched again once bagged.",
+        "Three-stage check — operator, cross-check, dedicated QC — signed at every gate.",
+        "QC inspected under side lighting at 45 degrees, where surface marks actually show.",
+        "No bulk packing until the first article passed the full three stages."
+      ],
+      "plan_ar": [
+        "فصلنا غرفة تغليف مستقلة داخل مصنع التجميع: ترشيح FFU وأرضية مضادة للكهرباء الساكنة وسجل حرارة ورطوبة.",
+        "قفازات خالية من البودرة طوال الوقت، وكل قطعة في كيس فوم خاص بها، ولا لمس بعد التغليف.",
+        "فحص من ثلاث مراحل — المشغّل، ثم الفحص التبادلي، ثم فحص الجودة المتخصص — بتوقيع عند كل بوابة.",
+        "فحصفحص الجودة تحت إضاءة جانبية بزاوية 45 درجة، حيث تظهر آثار السطح فعلاً.",
+        "لا تغليف كمي قبل اجتياز العينة الأولى للمراحل الثلاث كاملة."
+      ],
+      "outcome_en": "On the last check before packing, QC found a tiny bubble inside one crystal pendant — almost invisible by eye. We reopened all 50 cartons already packed, found that one piece, replaced it and re-packed. Loading moved one day, which the client accepted. The container sealed on day 38. He has since written our inspection standard into his purchasing contract.",
+      "outcome_ar": "في الفحص الأخير قبل التغليف وجدفحص الجودة فقاعة صغيرة داخل ثرية كريستالية — تكاد لا تُرى بالعين. أعدنا فتح الخمسين كرتونة المغلقة، ووجدنا القطعة، واستبدلناها وأعدنا التغليف. تأجّل التحميل يوماً واحداً وقبِل العميل ذلك. أُغلقت الحاوية في اليوم 38. وقد أدرج معيار الفحص لدينا في عقد الشراء الخاص به.",
+      "order": 9
+    },
+    {
+      "id": "loading-01",
+      "tag": "loading",
+      "image": "assets/uploads/updates/loading-01.jpg",
+      "title_en": "Container Loading Record No.01 · 45HQ",
+      "title_zh": "装柜记录 01 · 45 尺高柜",
+      "body_en": "Empty container, the loading itself and the cartons as stacked inside — shot in sequence in the yard. Container and plate numbers are left out of every photo we publish.",
+      "body_zh": "装柜前的空柜状态、装箱过程与柜内堆码，在厂区按顺序拍下。我们发布的照片不含柜号与车牌。",
+      "caption_en": "Loading record No.01 — container before loading, cartons going in, and the stack inside.",
+      "caption_zh": "装柜记录 01——装柜前空柜、装箱过程与柜内堆码。"
+    },
+    {
+      "id": "loading-02",
+      "tag": "loading",
+      "image": "assets/uploads/updates/loading-02.jpg",
+      "title_en": "Container Loading Record No.02 · 45HQ",
+      "title_zh": "装柜记录 02 · 45 尺高柜",
+      "body_en": "Empty container, the loading itself and the cartons as stacked inside — shot in sequence in the yard. Container and plate numbers are left out of every photo we publish.",
+      "body_zh": "装柜前的空柜状态、装箱过程与柜内堆码，在厂区按顺序拍下。我们发布的照片不含柜号与车牌。",
+      "caption_en": "Loading record No.02 — container before loading, cartons going in, and the stack inside.",
+      "caption_zh": "装柜记录 02——装柜前空柜、装箱过程与柜内堆码。"
+    },
+    {
+      "id": "loading-03",
+      "tag": "loading",
+      "image": "assets/uploads/updates/loading-03.jpg",
+      "title_en": "Container Loading Record No.03 · 45HQ",
+      "title_zh": "装柜记录 03 · 45 尺高柜",
+      "body_en": "Empty container, the loading itself and the cartons as stacked inside — shot in sequence in the yard. Container and plate numbers are left out of every photo we publish.",
+      "body_zh": "装柜前的空柜状态、装箱过程与柜内堆码，在厂区按顺序拍下。我们发布的照片不含柜号与车牌。",
+      "caption_en": "Loading record No.03 — container before loading, cartons going in, and the stack inside.",
+      "caption_zh": "装柜记录 03——装柜前空柜、装箱过程与柜内堆码。"
+    },
+    {
+      "id": "loading-04",
+      "tag": "loading",
+      "image": "assets/uploads/updates/loading-04.jpg",
+      "title_en": "Container Loading Record No.04 · 45HQ",
+      "title_zh": "装柜记录 04 · 45 尺高柜",
+      "body_en": "Empty container, the loading itself and the cartons as stacked inside — shot in sequence in the yard. Container and plate numbers are left out of every photo we publish.",
+      "body_zh": "装柜前的空柜状态、装箱过程与柜内堆码，在厂区按顺序拍下。我们发布的照片不含柜号与车牌。",
+      "caption_en": "Loading record No.04 — container before loading, cartons going in, and the stack inside.",
+      "caption_zh": "装柜记录 04——装柜前空柜、装箱过程与柜内堆码。"
+    },
+    {
+      "id": "inspection-01",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-01.jpg",
+      "title_en": "Pre-shipment Inspection No.01 · Flood Light",
+      "title_zh": "验货记录 01 · 投光灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Gasket fit, lens clarity and housing coating checked unit by unit, then each fixture lit to confirm the beam.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。重点看密封圈配合、透镜雾化与外壳涂层，逐支点亮确认光斑。",
+      "caption_en": "Inspection record No.01 — Flood Light.",
+      "caption_zh": "验货记录 01——投光灯。"
+    },
+    {
+      "id": "inspection-02",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-02.jpg",
+      "title_en": "Pre-shipment Inspection No.02 · Office Light",
+      "title_zh": "验货记录 02 · 办公灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Seam lines, end-cap flatness and even light output checked on every unit.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。对拼接缝隙、端盖平整度与发光均匀度逐支检查。",
+      "caption_en": "Inspection record No.02 — Office Light.",
+      "caption_zh": "验货记录 02——办公灯。"
+    },
+    {
+      "id": "inspection-03",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-03.jpg",
+      "title_en": "Pre-shipment Inspection No.03 · Office Light",
+      "title_zh": "验货记录 03 · 办公灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Seam lines, end-cap flatness and even light output checked on every unit.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。对拼接缝隙、端盖平整度与发光均匀度逐支检查。",
+      "caption_en": "Inspection record No.03 — Office Light.",
+      "caption_zh": "验货记录 03——办公灯。"
+    },
+    {
+      "id": "inspection-04",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-04.jpg",
+      "title_en": "Pre-shipment Inspection No.04 · Crystal Components",
+      "title_zh": "验货记录 04 · 水晶配件",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Crystal clarity, drill accuracy and the matching hardware count verified.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。核对水晶件通透度、孔位精度与配套扣件数量。",
+      "caption_en": "Inspection record No.04 — Crystal Components.",
+      "caption_zh": "验货记录 04——水晶配件。"
+    },
+    {
+      "id": "inspection-05",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-05.jpg",
+      "title_en": "Pre-shipment Inspection No.05 · Flood Light",
+      "title_zh": "验货记录 05 · 投光灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Gasket fit, lens clarity and housing coating checked unit by unit, then each fixture lit to confirm the beam.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。重点看密封圈配合、透镜雾化与外壳涂层，逐支点亮确认光斑。",
+      "caption_en": "Inspection record No.05 — Flood Light.",
+      "caption_zh": "验货记录 05——投光灯。"
+    },
+    {
+      "id": "inspection-06",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-06.jpg",
+      "title_en": "Pre-shipment Inspection No.06 · Floor Light",
+      "title_zh": "验货记录 06 · 地插灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Spike weld strength, cable exit sealing and glass cover inspected.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。检查插地杆焊接强度、线缆出口密封与玻璃罩有无气泡。",
+      "caption_en": "Inspection record No.06 — Floor Light.",
+      "caption_zh": "验货记录 06——地插灯。"
+    },
+    {
+      "id": "inspection-07",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-07.jpg",
+      "title_en": "Pre-shipment Inspection No.07 · Flood Light",
+      "title_zh": "验货记录 07 · 投光灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Gasket fit, lens clarity and housing coating checked unit by unit, then each fixture lit to confirm the beam.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。重点看密封圈配合、透镜雾化与外壳涂层，逐支点亮确认光斑。",
+      "caption_en": "Inspection record No.07 — Flood Light.",
+      "caption_zh": "验货记录 07——投光灯。"
+    },
+    {
+      "id": "inspection-08",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-08.jpg",
+      "title_en": "Pre-shipment Inspection No.08 · Track Rail",
+      "title_zh": "验货记录 08 · 轨道铝材",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Wall thickness measured, anodising colour and cut edges checked.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。量型材壁厚、查表面氧化色差与切口毛刺。",
+      "caption_en": "Inspection record No.08 — Track Rail.",
+      "caption_zh": "验货记录 08——轨道铝材。"
+    },
+    {
+      "id": "inspection-09",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-09.jpg",
+      "title_en": "Pre-shipment Inspection No.09 · Outdoor Wall Light",
+      "title_zh": "验货记录 09 · 户外壁灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Gaskets, screw corrosion resistance and coating adhesion are the focus here.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。重点验防水胶圈、螺丝防锈与灯体喷涂附着力。",
+      "caption_en": "Inspection record No.09 — Outdoor Wall Light.",
+      "caption_zh": "验货记录 09——户外壁灯。"
+    },
+    {
+      "id": "inspection-10",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-10.jpg",
+      "title_en": "Pre-shipment Inspection No.10 · Bluetooth Speaker Light",
+      "title_zh": "验货记录 10 · 蓝牙音响灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Every unit powered and paired — Bluetooth, light sync and speaker output checked.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。逐台通电试音，确认蓝牙配对、灯效同步与喇叭无杂音。",
+      "caption_en": "Inspection record No.10 — Bluetooth Speaker Light.",
+      "caption_zh": "验货记录 10——蓝牙音响灯。"
+    },
+    {
+      "id": "inspection-11",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-11.jpg",
+      "title_en": "Pre-shipment Inspection No.11 · Flood Light",
+      "title_zh": "验货记录 11 · 投光灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Gasket fit, lens clarity and housing coating checked unit by unit, then each fixture lit to confirm the beam.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。重点看密封圈配合、透镜雾化与外壳涂层，逐支点亮确认光斑。",
+      "caption_en": "Inspection record No.11 — Flood Light.",
+      "caption_zh": "验货记录 11——投光灯。"
+    },
+    {
+      "id": "inspection-12",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-12.jpg",
+      "title_en": "Pre-shipment Inspection No.12 · Office Light",
+      "title_zh": "验货记录 12 · 办公灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Seam lines, end-cap flatness and even light output checked on every unit.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。对拼接缝隙、端盖平整度与发光均匀度逐支检查。",
+      "caption_en": "Inspection record No.12 — Office Light.",
+      "caption_zh": "验货记录 12——办公灯。"
+    },
+    {
+      "id": "inspection-13",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-13.jpg",
+      "title_en": "Pre-shipment Inspection No.13 · Office Light",
+      "title_zh": "验货记录 13 · 办公灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Seam lines, end-cap flatness and even light output checked on every unit.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。对拼接缝隙、端盖平整度与发光均匀度逐支检查。",
+      "caption_en": "Inspection record No.13 — Office Light.",
+      "caption_zh": "验货记录 13——办公灯。"
+    },
+    {
+      "id": "inspection-14",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-14.jpg",
+      "title_en": "Pre-shipment Inspection No.14 · Office Light",
+      "title_zh": "验货记录 14 · 办公灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Seam lines, end-cap flatness and even light output checked on every unit.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。对拼接缝隙、端盖平整度与发光均匀度逐支检查。",
+      "caption_en": "Inspection record No.14 — Office Light.",
+      "caption_zh": "验货记录 14——办公灯。"
+    },
+    {
+      "id": "inspection-15",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-15.jpg",
+      "title_en": "Pre-shipment Inspection No.15 · GU10 Bracket",
+      "title_zh": "验货记录 15 · GU10俄版支架",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Hole diameter, spring clip tension and mounting position checked.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。核对孔径、弹片夹持力与安装孔位一致性。",
+      "caption_en": "Inspection record No.15 — GU10 Bracket.",
+      "caption_zh": "验货记录 15——GU10俄版支架。"
+    },
+    {
+      "id": "inspection-16",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-16.jpg",
+      "title_en": "Pre-shipment Inspection No.16 · BH Bracket",
+      "title_zh": "验货记录 16 · BH俄版支架",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Hole diameter, spring clip tension and mounting position checked.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。核对孔径、弹片夹持力与安装孔位一致性。",
+      "caption_en": "Inspection record No.16 — BH Bracket.",
+      "caption_zh": "验货记录 16——BH俄版支架。"
+    },
+    {
+      "id": "inspection-17",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-17.jpg",
+      "title_en": "Pre-shipment Inspection No.17 · Magnetic Track Spotlight",
+      "title_zh": "验货记录 17 · 磁吸轨道射灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Magnetic holding force, contact pins and rotation damping tested.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。验磁吸吸力、导电铜片接触与调角阻尼。",
+      "caption_en": "Inspection record No.17 — Magnetic Track Spotlight.",
+      "caption_zh": "验货记录 17——磁吸轨道射灯。"
+    },
+    {
+      "id": "inspection-18",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-18.jpg",
+      "title_en": "Pre-shipment Inspection No.18 · GU10 Bracket",
+      "title_zh": "验货记录 18 · GU10俄版支架",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Hole diameter, spring clip tension and mounting position checked.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。核对孔径、弹片夹持力与安装孔位一致性。",
+      "caption_en": "Inspection record No.18 — GU10 Bracket.",
+      "caption_zh": "验货记录 18——GU10俄版支架。"
+    },
+    {
+      "id": "inspection-19",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-19.jpg",
+      "title_en": "Pre-shipment Inspection No.19 · DC Brushless Motor",
+      "title_zh": "验货记录 19 · DC无刷电机",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Powered to check speed and noise; lead soldering and bearing play inspected.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。通电测转速与噪音，检查出线焊接与轴承间隙。",
+      "caption_en": "Inspection record No.19 — DC Brushless Motor.",
+      "caption_zh": "验货记录 19——DC无刷电机。"
+    },
+    {
+      "id": "inspection-20",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-20.jpg",
+      "title_en": "Pre-shipment Inspection No.20 · Pendant Light",
+      "title_zh": "验货记录 20 · 吊灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Suspension length, canopy flatness and plating checked.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。核对吊线长度、吊钟平整度与底盘电镀。",
+      "caption_en": "Inspection record No.20 — Pendant Light.",
+      "caption_zh": "验货记录 20——吊灯。"
+    },
+    {
+      "id": "inspection-21",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-21.jpg",
+      "title_en": "Pre-shipment Inspection No.21 · High Bay Light",
+      "title_zh": "验货记录 21 · 工矿灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Heat sink fins, waterproof connector and eye-bolt thread checked.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。检查散热鳍片、防水接头与吊环螺纹强度。",
+      "caption_en": "Inspection record No.21 — High Bay Light.",
+      "caption_zh": "验货记录 21——工矿灯。"
+    },
+    {
+      "id": "inspection-22",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-22.jpg",
+      "title_en": "Pre-shipment Inspection No.22 · Track Rail",
+      "title_zh": "验货记录 22 · 轨道铝材",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Wall thickness measured, anodising colour and cut edges checked.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。量型材壁厚、查表面氧化色差与切口毛刺。",
+      "caption_en": "Inspection record No.22 — Track Rail.",
+      "caption_zh": "验货记录 22——轨道铝材。"
+    },
+    {
+      "id": "inspection-23",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-23.jpg",
+      "title_en": "Pre-shipment Inspection No.23 · Downlight",
+      "title_zh": "验货记录 23 · 筒灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Spring clips, trim finish and driver compartment wiring checked.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。验弹片回弹、面环喷涂与驱动仓走线。",
+      "caption_en": "Inspection record No.23 — Downlight.",
+      "caption_zh": "验货记录 23——筒灯。"
+    },
+    {
+      "id": "inspection-24",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-24.jpg",
+      "title_en": "Pre-shipment Inspection No.24 · LED Driver",
+      "title_zh": "验货记录 24 · 电源",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Input and output measured under load; label ratings and cable gauge verified.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。实测输入输出电压与负载，核对铭牌参数与线材规格。",
+      "caption_en": "Inspection record No.24 — LED Driver.",
+      "caption_zh": "验货记录 24——电源。"
+    },
+    {
+      "id": "inspection-25",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-25.jpg",
+      "title_en": "Pre-shipment Inspection No.25 · Wall Light",
+      "title_zh": "验货记录 25 · 壁灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
+      "caption_en": "Inspection record No.25 — Wall Light.",
+      "caption_zh": "验货记录 25——壁灯。"
+    },
+    {
+      "id": "inspection-26",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-26.jpg",
+      "title_en": "Pre-shipment Inspection No.26 · Wall Light",
+      "title_zh": "验货记录 26 · 壁灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
+      "caption_en": "Inspection record No.26 — Wall Light.",
+      "caption_zh": "验货记录 26——壁灯。"
+    },
+    {
+      "id": "inspection-27",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-27.jpg",
+      "title_en": "Pre-shipment Inspection No.27 · Wall Light",
+      "title_zh": "验货记录 27 · 壁灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
+      "caption_en": "Inspection record No.27 — Wall Light.",
+      "caption_zh": "验货记录 27——壁灯。"
+    },
+    {
+      "id": "inspection-28",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-28.jpg",
+      "title_en": "Pre-shipment Inspection No.28 · Alabaster Wall Light",
+      "title_zh": "验货记录 28 · 云石壁灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Alabaster shade, metal finish, wiring and light output checked on the sampled units.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检云石灯罩、金属表面、线路与点亮状态。",
+      "caption_en": "Inspection record No.28 — Alabaster Wall Light.",
+      "caption_zh": "验货记录 28——云石壁灯。"
+    },
+    {
+      "id": "inspection-29",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-29.jpg",
+      "title_en": "Pre-shipment Inspection No.29 · Wall Light",
+      "title_zh": "验货记录 29 · 壁灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
+      "caption_en": "Inspection record No.29 — Wall Light.",
+      "caption_zh": "验货记录 29——壁灯。"
+    },
+    {
+      "id": "inspection-30",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-30.jpg",
+      "title_en": "Pre-shipment Inspection No.30 · Alabaster Wall Light",
+      "title_zh": "验货记录 30 · 云石壁灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Alabaster shade, metal finish, wiring and light output checked on the sampled units.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检云石灯罩、金属表面、线路与点亮状态。",
+      "caption_en": "Inspection record No.30 — Alabaster Wall Light.",
+      "caption_zh": "验货记录 30——云石壁灯。"
+    },
+    {
+      "id": "inspection-31",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-31.jpg",
+      "title_en": "Pre-shipment Inspection No.31 · Wall Light",
+      "title_zh": "验货记录 31 · 壁灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
+      "caption_en": "Inspection record No.31 — Wall Light.",
+      "caption_zh": "验货记录 31——壁灯。"
+    },
+    {
+      "id": "inspection-32",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-32.jpg",
+      "title_en": "Pre-shipment Inspection No.32 · Wall Light",
+      "title_zh": "验货记录 32 · 壁灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
+      "caption_en": "Inspection record No.32 — Wall Light.",
+      "caption_zh": "验货记录 32——壁灯。"
+    },
+    {
+      "id": "inspection-33",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-33.jpg",
+      "title_en": "Pre-shipment Inspection No.33 · Wall Light",
+      "title_zh": "验货记录 33 · 壁灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
+      "caption_en": "Inspection record No.33 — Wall Light.",
+      "caption_zh": "验货记录 33——壁灯。"
+    },
+    {
+      "id": "inspection-34",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-34.jpg",
+      "title_en": "Pre-shipment Inspection No.34 · Alabaster Wall Light",
+      "title_zh": "验货记录 34 · 云石壁灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Alabaster shade, metal finish, wiring and light output checked on the sampled units.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检云石灯罩、金属表面、线路与点亮状态。",
+      "caption_en": "Inspection record No.34 — Alabaster Wall Light.",
+      "caption_zh": "验货记录 34——云石壁灯。"
+    },
+    {
+      "id": "inspection-35",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-35.jpg",
+      "title_en": "Pre-shipment Inspection No.35 · Alabaster Pendant Light",
+      "title_zh": "验货记录 35 · 云石吊灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Suspension parts, alabaster shade, wiring and light output checked on the sampled units.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检吊装部件、云石灯罩、线路与点亮状态。",
+      "caption_en": "Inspection record No.35 — Alabaster Pendant Light.",
+      "caption_zh": "验货记录 35——云石吊灯。"
+    },
+    {
+      "id": "inspection-36",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-36.jpg",
+      "title_en": "Pre-shipment Inspection No.36 · Wall Light",
+      "title_zh": "验货记录 36 · 壁灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
+      "caption_en": "Inspection record No.36 — Wall Light.",
+      "caption_zh": "验货记录 36——壁灯。"
+    },
+    {
+      "id": "inspection-37",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-37.jpg",
+      "title_en": "Pre-shipment Inspection No.37 · Alabaster Pendant Light",
+      "title_zh": "验货记录 37 · 云石吊灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Suspension parts, alabaster shade, wiring and light output checked on the sampled units.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检吊装部件、云石灯罩、线路与点亮状态。",
+      "caption_en": "Inspection record No.37 — Alabaster Pendant Light.",
+      "caption_zh": "验货记录 37——云石吊灯。"
+    },
+    {
+      "id": "inspection-38",
+      "tag": "inspection",
+      "image": "assets/uploads/updates/inspection-38.jpg",
+      "title_en": "Pre-shipment Inspection No.38 · Alabaster Pendant Light",
+      "title_zh": "验货记录 38 · 云石吊灯",
+      "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Suspension parts, alabaster shade, wiring and light output checked on the sampled units.",
+      "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检吊装部件、云石灯罩、线路与点亮状态。",
+      "caption_en": "Inspection record No.38 — Alabaster Pendant Light.",
+      "caption_zh": "验货记录 38——云石吊灯。"
+    },
+    {
+      "id": "case-12",
+      "tag": "case",
+      "order": 3,
+      "title_en": "485 kg overweight by land freight: we took the client's bill back to the factory",
+      "title_ar": "485 كجم زيادة في وزن الشحن البري: أعدنا فاتورة العميل إلى المصنع",
+      "client_en": "Client P · Kazakhstan · distributor · land freight, one truck",
+      "client_ar": "العميل P · كازاخستان · موزع · شحن بري، شاحنة واحدة",
+      "stats": [
+        {
+          "value": "485 kg",
+          "label_en": "Extra gross weight the client paid for",
+          "label_ar": "وزن إجمالي زائد دفعه العميل"
+        },
+        {
+          "value": "USD 1.40",
+          "label_en": "Freight per extra kilo",
+          "label_ar": "كلفة الشحن لكل كيلو زائد"
+        },
+        {
+          "value": "USD 679",
+          "label_en": "Freight difference, about CNY 4,481",
+          "label_ar": "فرق الشحن، نحو 4,481 يوان"
+        },
+        {
+          "value": "1",
+          "label_en": "Factory visit to settle it",
+          "label_ar": "زيارة مصنع واحدة للتسوية"
+        }
+      ],
+      "brief_en": "This order went to Kazakhstan by land freight, which is billed on gross weight. On arrival the total came in 485 kg above the declared figure — at USD 1.40 a kilo, that is USD 679, about CNY 4,481 the client had already paid the carrier and could not get back. The cause was not the packing: the factory's own scale was off, so the outbound weight was under-recorded on the documents that set the freight.",
+      "brief_ar": "شُحن هذا الطلب إلى كازاخستان براً، ويُحتسب الشحن البري على الوزن الإجمالي. عند الوصول جاء الوزن الإجمالي أعلى من الرقم المعلن بمقدار 485 كجم — وبواقع 1.40 دولار للكيلو فإن ذلك يعني 679 دولاراً، نحو 4,481 يواناً، دفعها العميل لشركة النقل ولم يكن يمكن استردادها. ولم يكن السبب هو التغليف — بل كان ميزان المصنع نفسه غير معاير، فسُجّل وزن الخروج أقل من الحقيقة في المستندات التي حُدد على أساسها الشحن.",
+      "plan_en": [
+        "Answered the complaint with a visit, not an email. We went to the factory that shipped the goods and asked for the outbound weighbridge slips.",
+        "Took a standard test weight to the factory and checked the scale on the spot. It did not read true — which moved the conversation from an opinion to a measurement.",
+        "Raised it as a freight loss rather than a product complaint, and put the arithmetic on the table: 485 kg at USD 1.40 is USD 679, not a round number to be bargained down.",
+        "Settled the difference back to the client and kept the correspondence for the next order on the same route."
+      ],
+      "plan_ar": [
+        "رددنا على الشكوى بزيارة لا برسالة. ذهبنا إلى المصنع الذي شحن البضاعة وطلبنا قسائم الوزن عند الخروج.",
+        "أخذنا وزنة معيارية إلى المصنع وفحصنا الميزان في الموقع. لم يكن يقرأ بدقة — وهذا نقل النقاش من رأي إلى قياس.",
+        "طرحنا الأمر كخسارة شحن لا كشكوى على المنتج، ووضعنا الحساب على الطاولة: 485 كجم × 1.40 دولار = 679 دولاراً، وليس رقماً تقريبياً قابلاً للمساومة.",
+        "أُعيد الفرق إلى العميل، واحتفظنا بالمراسلات للطلب التالي على المسار نفسه."
+      ],
+      "outcome_en": "The factory agreed to cover the full USD 679 freight difference, credited against the client's next order. The scale itself was checked with a standard test weight before anything was agreed. The client accepted the settlement.",
+      "outcome_ar": "وافق المصنع على تغطية فرق الشحن كاملاً وقدره 679 دولاراً، ورُصد المبلغ كخصم على طلب العميل التالي. وفُحص الميزان نفسه بوزنة معيارية قبل الاتفاق على أي شيء. وقبِل العميل التسوية."
     }
-   ],
-   "brief_en": "An Egyptian distributor gave us a ceiling of 6.00 CNY per fixture, mixed wattages, one 40HQ, thirty days — the goods had to reach Cairo before the building materials fair. The same fixture was trading in Guzhen at around 7.70 CNY, and the cheapest finished-goods quote we found was 6.80, still 12% above his number. Every finished-goods factory we approached said that price was impossible on that volume.",
-   "brief_ar": "أعطانا الموزع المصري سقفاً عند 6.00 يوان للوحدة، بقدرات مختلفة، حاوية 40HQ واحدة، في ثلاثين يوماً — ويجب أن تصل البضاعة إلى القاهرة قبل معرض مواد البناء. كان المنتج نفسه يُتداول في قوتشن بسعر يقارب 7.70 يوان، وأرخص عرض لمنتج جاهز وجدناه كان 6.80، أي أعلى من رقمه بنسبة 12%. وكل مصنع منتجات جاهزة تواصلنا معه أكّد أن هذا السعر غير ممكن بهذه الكمية.",
-   "plan_en": [
-    "Stopped quoting the fixture as a finished product and priced it part by part instead: our assembly partner builds it, we own the bill of materials and the quality gate.",
-    "Bought the eight components from eight specialised source factories: acrylic shade, base plate, mounting bracket, LED light engine, driver, mounting plate and screws, spring clips, and the 20 cm pre-soldered wire.",
-    "Rebuilt the quotation in 6.00 CNY by fixing every component cost separately, so a price move could be traced to one part instead of the whole fixture.",
-    "Set day 15 as a materials checkpoint, not a production checkpoint — a shortfall had to surface with two weeks left, not two days.",
-    "Inspected components against AQL 2.5 on arrival and ran a 4-hour ageing test on every driver before assembly."
-   ],
-   "plan_ar": [
-    "توقفنا عن تسعير الوحدة كمنتج جاهز، وسعّرناها قطعةً قطعة: شريك التجميع لدينا هو من ينفّذ التجميع، ونحن نتحكم بقائمة المكونات وبوابة الجودة.",
-    "اشترينا المكونات الثمانية من ثمانية مصانع متخصصة: غطاء أكريليك، قاعدة، حامل تثبيت، محرك إضاءة LED، محول طاقة، لوح تثبيت وبراغي، سوستات، وسلك توصيل ملحوم بطول 20 سم.",
-    "أعدنا بناء سعر 6.00 يوان بتثبيت تكلفة كل مكوّن على حدة، فأي تغيّر في السعر يُتتبع إلى قطعة واحدة بدلاً من الوحدة كاملة.",
-    "جعلنا اليوم 15 نقطة تحقق من المواد لا من الإنتاج — أي نقص يجب أن يظهر وبقي أسبوعان لا يومان.",
-    "فحصنا المكونات عند وصولها وفق AQL 2.5 وأجرينا اختبار تعتيق 4 ساعات لكل محول قبل التجميع."
-   ],
-   "outcome_en": "At the day 15 checkpoint the components had still not reached the assembly plant. We negotiated two-day delivery of the missing parts on site and put the line on 24-hour shift rotation to recover the lost days. All units were sealed on day 28 with no rework, every component passed inspection before assembly, and the inspection video went to the client for confirmation. The process changed afterwards: later orders of this type run to a per-component delivery date — eight parts, eight deadlines — instead of one check on day 15. The client placed a second order for two containers on the same production standard and the same component suppliers.",
-   "outcome_ar": "عند نقطة التحقق في اليوم 15 لم تكن المكونات قد وصلت إلى مصنع التجميع. تفاوضنا على تسليم القطع الناقصة خلال يومين على أرض المصنع، وشغّلنا خط الإنتاج بورديات على مدار 24 ساعة لتعويض الأيام المفقودة. أُغلقت كل الكميات في اليوم 28 دون أي إعادة تصنيع، واجتاز كل مكوّن الفحص قبل التجميع، وأُرسل فيديو الفحص إلى العميل للتأكيد. ثم تغيّرت العملية: الطلبات اللاحقة من هذا النوع تُدار بموعد تسليم لكل مكوّن — ثماني قطع، ثمانية مواعيد — بدلاً من تحقق واحد في اليوم 15. وقدّم العميل طلباً ثانياً لحاويتين بنفس معيار الإنتاج ونفس موردي المكونات.",
-   "order": 1
-  },
-  {
-   "id": "2026-12-23-case-11",
-   "tag": "case",
-   "order": 2,
-   "title_en": "3.80 yuan a set, forty thousand in four colours: we had a mould opened instead of buying the finished light",
-   "title_ar": "3.80 يوان للوحدة، أربعون ألفاً بأربعة ألوان: فتحنا قالباً بدلاً من شراء المنتج الجاهز",
-   "client_en": "Client O · Kazakhstan · distributor · 40,000 sets, four colours, 35 days",
-   "client_ar": "العميل O · كازاخستان · موزع · 40,000 وحدة، أربعة ألوان، 35 يوماً",
-   "stats": [
-    {
-     "value": "3.80 CNY",
-     "label_en": "Final unit price agreed",
-     "label_ar": "سعر الوحدة النهائي المتفق عليه"
-    },
-    {
-     "value": "40,000",
-     "label_en": "Sets in four colours",
-     "label_ar": "وحدة بأربعة ألوان"
-    },
-    {
-     "value": "5,000",
-     "label_en": "Parts off the machine per day",
-     "label_ar": "قطعة من الماكينة يومياً"
-    },
-    {
-     "value": "Day 31",
-     "label_en": "Container sealed",
-     "label_ar": "إغلاق الحاوية"
-    }
-   ],
-   "brief_en": "A Kazakh distributor shipped us his own sample and set the ceiling at 4.00 CNY per unit for 40,000 sets in four colours, delivered in 35 days. The same product trades in Guzhen at around 6.50 CNY, and the cheapest finished-goods quote we could find was 6.00 — half again above his number. No finished-goods factory would take the order at that price. We quoted 3.80 and he accepted.",
-   "brief_ar": "أرسل إلينا موزع كازاخي عينته الخاصة وحدّد سقفاً عند 4.00 يوان للوحدة لعدد 40,000 وحدة بأربعة ألوان، تسليم في 35 يوماً. يُتداول المنتج نفسه في قوتشن بنحو 6.50 يوان، وأرخص عرض لمنتج جاهز وجدناه كان 6.00 — أي أعلى من رقمه بمقدار النصف. ولم يقبل أي مصنع منتجات جاهزة الطلب بهذا السعر. وقدّمنا 3.80 وقبِلها.",
-   "plan_en": [
-    "Stopped quoting finished goods and had a new mould opened at our partner factory instead, so the unit cost no longer carries a finished-goods factory margin on top of the tooling.",
-    "Put the fixed 20 days on the calendar first — 15 days of mould making plus 5 days of on-machine debugging — and back-planned every later step from there, instead of planning the production run first.",
-    "Ran the machine 24 hours at 5,000 parts a day and fed the assembly line daily, so packing of yesterday's output started while today's parts were still in the press.",
-    "Sent white parts to the paint shop and gold parts to the plating plant from day 5, in batches, rather than waiting for all 40,000 to be moulded — the colour process runs in parallel with production, not after it.",
-    "Spot-checked output every day without notice, and held each colour lot for a full colour check before it was allowed into finished goods."
-   ],
-   "plan_ar": [
-    "توقفنا عن تسعير المنتج الجاهز وطلبنا فتح قالب جديد في مصنع شريك لنا، فلم يبقَ سعر الوحدة حاملاً هامش مصنع منتجات جاهزة فوق تكلفة العدة.",
-    "ثبّتنا العشرين يوماً الثابتة في الجدول أولاً — 15 يوماً لصناعة القالب و5 أيام لضبطه على الماكينة — ثم بنينا كل خطوة لاحقة بالعد التنازلي، بدلاً من تخطيط الإنتاج أولاً.",
-    "شغّلنا الماكينة 24 ساعة بمعدل 5,000 قطعة يومياً وغذّينا خط التجميع يومياً، فبدأ تغليف إنتاج الأمس بينما قطع اليوم لا تزال في المكبس.",
-    "أرسلنا القطع البيضاء إلى مصنع الطلاء والقطع الذهبية إلى مصنع الطلي من اليوم الخامس وعلى دفعات، بدلاً من انتظار قولبة الأربعين ألفاً كاملة — عملية اللون تجري بالتوازي مع الإنتاج لا بعده.",
-    "أجرينا فحوصاً مفاجئة يومياً، وحجزنا كل دفعة لون لفحص لوني كامل قبل السماح بدخولها المنتج النهائي."
-   ],
-   "outcome_en": "The mould itself came in on time, but debugging it on the machine ate five days, and that is where the plan nearly broke: with 35 days total, the colour process could not wait for the last part. From day 5 we pushed batches out to the paint shop and the plating plant while the press kept running, so all materials were in place on day 9 with about 80% of the order already packed. Production finished in 10 days. Everything was sealed on day 31 — four days inside the deadline — with no rework, and each colour was inspected and sent to the client for confirmation before loading. The second order came in at 70,000 sets on the same production requirement.",
-   "outcome_ar": "وصل القالب في موعده، لكن ضبطه على الماكينة استهلك خمسة أيام، وهنا كادت الخطة تنكسر: فبمجموع 35 يوماً لم يكن ممكناً أن تنتظر عملية اللون آخر قطعة. من اليوم الخامس دفعنا دفعات إلى مصنع الطلاء ومصنع الطلي بينما استمر المكبس في العمل، فاكتملت كل المواد في اليوم التاسع ونحو 80% من الطلب مغلّف بالفعل. انتهى الإنتاج في عشرة أيام. وأُغلق كل شيء في اليوم 31 — أي قبل الموعد بأربعة أيام — دون أي إعادة تصنيع، وفُحص كل لون وأُرسل إلى العميل للتأكيد قبل التحميل. وجاء الطلب الثاني بسبعين ألف وحدة على نفس متطلبات الإنتاج."
-  },
-  {
-   "id": "2026-12-23-case-02",
-   "tag": "case",
-   "title_en": "A magnetic track in a non-standard size, 25 days: we skipped the extrusion die",
-   "title_ar": "مسار مغناطيسي بمقاس غير قياسي في 25 يوماً: تجاوزنا قالب البثق",
-   "client_en": "Client F · Saudi Arabia · fit-out contractor · 500 sets, Riyadh project",
-   "client_ar": "العميل F · السعودية · مقاول تجهيزات · 500 وحدة، مشروع الرياض",
-   "stats": [
-    {
-     "value": "25 days",
-     "label_en": "From PO to shipment",
-     "label_ar": "من أمر الشراء إلى الشحن"
-    },
-    {
-     "value": "0",
-     "label_en": "New extrusion dies opened",
-     "label_ar": "قوالب بثق جديدة"
-    },
-    {
-     "value": "500 sets",
-     "label_en": "Custom fixtures",
-     "label_ar": "وحدة مخصصة"
-    },
-    {
-     "value": "Day 24",
-     "label_en": "Container sealed",
-     "label_ar": "إغلاق الحاوية"
-    }
-   ],
-   "brief_en": "An ultra-thin magnetic track light in a size nobody stocked, 500 sets, 25 days, for a Riyadh project that had a fixed stand-build date. A new aluminium extrusion die is 15 to 20 days on its own, before surface treatment and assembly — 25 days was not reachable that way.",
-   "brief_ar": "إضاءة مسار مغناطيسي فائقة النحافة بمقاس غير متوفر في السوق، 500 وحدة، في 25 يوماً، لمشروع في الرياض له موعد ثابت لتركيب الجناح. قالب بثق ألمنيوم جديد يحتاج وحده من 15 إلى 20 يوماً قبل المعالجة السطحية والتجميع — أي أن 25 يوماً غير ممكن بهذا الطريق.",
-   "plan_en": [
-    "Dropped the new extrusion die and searched the existing die library for the closest aluminium profile — same width, same wall thickness, standard stock.",
-    "Machined the magnetic channel and the end-cap seat by CNC on the existing profile, and opened only one small plastic end-cap mould that needed three days.",
-    "Switched the magnets to N35 neodymium and set a 5 kg pull-force test as the acceptance gate.",
-    "Built a 20-set first article and had the client approve it — pull force, beam shape and colour temperature — before the full run.",
-    "Sent the anodising out to a plant that specialises in thin-wall parts, to avoid distortion and shade differences."
-   ],
-   "plan_ar": [
-    "تخلينا عن قالب البثق الجديد وبحثنا في مكتبة القوالب الحالية عن أقرب مقطع ألمنيوم — نفس العرض ونفس سماكة الجدار ومتوفر في المخزون.",
-    "نفّذنا قناة المغناطيس ومقعد الغطاء بالـ CNC على المقطع الموجود، وفتحنا قالباً بلاستيكياً صغيراً واحداً للأغطية استغرق ثلاثة أيام فقط.",
-    "استبدلنا المغناطيس بـ N35 نيوديميوم واعتمدنا اختبار قوة شد 5 كغ كشرط قبول.",
-    "أنتجنا 20 وحدة كعينة أولى واعتمدها العميل — قوة الشد وشكل الشعاع وحرارة اللون — قبل بدء التشغيل الكامل.",
-    "أرسلنا الأنودة إلى مصنع متخصص في القطع رقيقة الجدار لتجنّب التشوه واختلاف الدرجة."
-   ],
-   "outcome_en": "The first trial assembly failed on holding force: after CNC machining the channel wall was too rough and three test fixtures slid straight off. We added a brushing pass before anodising, moved to N35 magnets and rebuilt the jigs inside 48 hours. The 500 sets were sealed on day 24 and passed the 5 kg pull test. The client has since increased the order quantity on this model.",
-   "outcome_ar": "فشل التجميع التجريبي الأول في قوة التثبيت: بعد التشغيل بالـ CNC كان جدار القناة خشنًا جداً فانزلقت ثلاث وحدات اختبار. أضفنا مرحلة تجليخ قبل الأنودة، وانتقلنا إلى مغناطيس N35، وأعدنا بناء التجهيزات خلال 48 ساعة. أُغلقت الوحدات الخمسمائة في اليوم 24 واجتازت اختبار الشد 5 كغ. وقد زاد العميل كمية الطلب على هذا الموديل لاحقاً.",
-   "order": 4
-  },
-  {
-   "id": "2026-12-23-case-04",
-   "tag": "case",
-   "title_en": "Crystal chandeliers to Iraq: rebuilding the packaging after a 20% breakage batch",
-   "title_ar": "ثريات كريستال إلى العراق: إعادة بناء التغليف بعد دفعة تكسّر بنسبة 20%",
-   "client_en": "Client H · Iraq · retailer · 1 × 40HQ, crystal pendants",
-   "client_ar": "العميل H · العراق · تجزئة · حاوية 40HQ من الثريات الكريستالية",
-   "stats": [
-    {
-     "value": "1.2 m",
-     "label_en": "Drop test on every carton design",
-     "label_ar": "اختبار سقوط لكل تصميم كرتون"
-    },
-    {
-     "value": "48 h",
-     "label_en": "Humidity test before loading",
-     "label_ar": "اختبار رطوبة قبل التحميل"
-    },
-    {
-     "value": "60",
-     "label_en": "Cartons checked at destination, none broken",
-     "label_ar": "كرتونة فُحصت عند الوصول دون تكسّر"
-    },
-    {
-     "value": "Day 34",
-     "label_en": "Loaded, one day late by agreement",
-     "label_ar": "التحميل، متأخر يومًا باتفاق"
-    }
-   ],
-   "brief_en": "Fragile crystal pendants for an Iraqi retailer, 35-day standard lead time, with one hard condition: breakage under 1%. His previous batch from another supplier arrived with close to 20% broken. Standard air-column wrapping does not hold crystal through a long sea leg in humid weather.",
-   "brief_ar": "ثريات كريستال قابلة للكسر لتاجر عراقي، بمهلة قياسية 35 يوماً، وبشرط واحد صارم: نسبة تكسّر أقل من 1%. الدفعة السابقة من مورد آخر وصلت بتكسّر يقارب 20%. التغليف العادي بالبلاستيك الهوائي لا يحمي الكريستال في رحلة بحرية طويلة بطقس رطب.",
-   "plan_en": [
-    "Kept the foam inner tray but wrapped it in honeycomb board and a fumigation-free timber frame — three layers, not a new invention, just a thicker one than the trade norm.",
-    "Ran a 1.2 m six-face drop test on each carton design before any bulk production.",
-    "Added a 48-hour constant-humidity test before loading, to simulate the sea leg.",
-    "Bagged every crystal piece separately and fixed pendants away from the body, so nothing rubs in transit.",
-    "Loaded by timber-frame number in reverse order so no carton carried weight it was not designed for."
-   ],
-   "plan_ar": [
-    "أبقينا على صينية الفوم الداخلية لكن غلّفناها بلوح العسل الخلوي وإطار خشبي معفى من التبخير — ثلاث طبقات، ليست اختراعاً جديداً بل سماكة أعلى من المعتاد في السوق.",
-    "أجرينا اختبار سقوط 1.2 م على ستة أوجه لكل تصميم كرتون قبل أي إنتاج كمي.",
-    "أضفنا اختبار رطوبة ثابتة لمدة 48 ساعة قبل التحميل لمحاكاة الرحلة البحرية.",
-    "غلفنا كل قطعة كريستال على حدة وثبّتنا الثريات بعيداً عن الجسم حتى لا يحتك شيء أثناء النقل.",
-    "حمّلنا الحاوية بترتيب عكسي لأرقام الإطارات الخشبية حتى لا يحمل أي كرتون وزناً لم يُصمّم له."
-   ],
-   "outcome_en": "The day before loading the warehouse found the custom honeycomb cartons were 2 cm too small inside — the crystal would not fit. The carton plant stopped its line for us, the crew re-packed overnight, and loading moved one day, which we confirmed with the client in writing before doing it. The container sealed on day 34. At destination the client checked 60 cartons and found nothing broken, against close to 20% on his previous batch.",
-   "outcome_ar": "قبل التحميل بيوم اكتشف المخزن أن الكراتين المخصصة أصغر بمقدار 2 سم من الداخل، فلم يدخل الكريستال. أوقف مصنع الكرتون خطه من أجلنا، وأعاد الفريق التغليف ليلاً، وتأجّل التحميل يوماً واحداً بعد تأكيد كتابي من العميل قبل التنفيذ. أُغلقت الحاوية في اليوم 34. وعند الوصول فحص العميل 60 كرتونة ولم يجد أي تكسّر، مقابل نحو 20% في دفعته السابقة.",
-   "order": 5
-  },
-  {
-   "id": "2026-12-23-case-07",
-   "tag": "case",
-   "title_en": "Power rationing in Guzhen: running the line on rented generators",
-   "title_ar": "ترشيد الكهرباء في قوتشن: تشغيل الخط بمولدات مستأجرة",
-   "client_en": "Client K · Palestine · contractor · 1 × 40HQ, IP65 floodlights",
-   "client_ar": "العميل K · فلسطين · مقاول · حاوية 40HQ من كشافات IP65",
-   "stats": [
-    {
-     "value": "4 days",
-     "label_en": "Production days available per week",
-     "label_ar": "أيام إنتاج متاحة أسبوعياً"
-    },
-    {
-     "value": "2",
-     "label_en": "Generators rented",
-     "label_ar": "مولدان مستأجران"
-    },
-    {
-     "value": "100%",
-     "label_en": "Units aged before packing",
-     "label_ar": "وحدات معتّقة قبل التغليف"
-    },
-    {
-     "value": "Day 28",
-     "label_en": "Shipped on schedule",
-     "label_ar": "شُحنت في الموعد"
-    }
-   ],
-   "brief_en": "Outdoor IP65 floodlights, 30-day lead time, needed in port before the rainy season. Mid-order, Guzhen went onto power rationing and factories were allowed to run four days a week — a normal schedule would not have finished the batch.",
-   "brief_ar": "كشافات خارجية IP65 بمهلة 30 يوماً، مطلوبة في الميناء قبل موسم الأمطار. وفي منتصف الطلب بدأ ترشيد الكهرباء في قوتشن، وسُمح للمصانع بالعمل أربعة أيام أسبوعياً — والجدول الطبيعي لم يكن لينهي الدفعة.",
-   "plan_en": [
-    "Rented two high-capacity generators so the line kept running through the rationing days.",
-    "Bought voltage stabilisers and put one person on the meters around the clock.",
-    "Moved the ageing test to the overnight low-load window — four hours on every unit, no sampling.",
-    "Ran IP65 immersion and rain-spray tests on 5% of each batch.",
-    "Sent the client a weekly progress email so the power risk was on record before it became a delay."
-   ],
-   "plan_ar": [
-    "استأجرنا مولّدين عاليي القدرة ليبقى الخط عاملاً خلال أيام الترشيد.",
-    "اشترينا مثبتات جهد ووضعنا شخصاً على عدادات الجهد على مدار الساعة.",
-    "نقلنا اختبار التعتيق إلى نافذة الليل منخفضة الحمل — أربع ساعات لكل وحدة، دون عينات.",
-    "أجرينا اختبارات غمر ورذاذ IP65 على 5% من كل دفعة.",
-    "أرسلنا للعميل بريد تقدم أسبوعياً حتى يكون خطر الكهرباء مسجلاً قبل أن يصبح تأخيراً."
-   ],
-   "outcome_en": "Generator output was not clean — six drivers burned out on the ageing rack. All six were scrapped, not reworked and not shipped. We fitted the stabilisers, retested, and shipped on day 28. The client later said he knew Guangdong was on rationing at the time, and that we were the supplier who did not use it as an excuse.",
-   "outcome_ar": "لم يكن خرج المولد نظيفاً — احترق ستة محولات على رف التعتيق. أُتلفت الستة جميعها، ولم تُعَد للتصنيع ولم تُشحن. ركّبنا مثبتات الجهد، وأعدنا الاختبار، وشحنا في اليوم 28. قال العميل لاحقاً إنه كان يعلم أن قوانغدونغ تحت الترشيد حينها، وإننا المورد الذي لم يتخذ من ذلك عذراً.",
-   "order": 6
-  },
-  {
-   "id": "2026-12-23-case-08",
-   "tag": "case",
-   "title_en": "A repeat batch that had to match the first one exactly: ΔE, not eyesight",
-   "title_ar": "دفعة مكررة يجب أن تطابق الأولى تماماً: ΔE لا النظر",
-   "client_en": "Client L · Saudi Arabia · hotel project · 1 × 40GP, wall lights",
-   "client_ar": "العميل L · السعودية · مشروع فندقي · حاوية 40GP من إضاءة الحائط",
-   "stats": [
-    {
-     "value": "3",
-     "label_en": "Powder rounds to match",
-     "label_ar": "جولات مسحوق للمطابقة"
-    },
-    {
-     "value": "ΔE < 1.0",
-     "label_en": "Match tolerance accepted",
-     "label_ar": "تحمّل المطابقة المعتمد"
-    },
-    {
-     "value": "3",
-     "label_en": "Light conditions checked",
-     "label_ar": "ظروف إضاءة فُحصت"
-    },
-    {
-     "value": "Day 24",
-     "label_en": "Container loaded",
-     "label_ar": "تحميل الحاوية"
-    }
-   ],
-   "brief_en": "A repeat batch of custom-colour wall lights, 25-day lead time, and one condition: no visible difference from the first batch, or the hotel's interior scheme breaks. Powder coating on aluminium shifts with weather and with powder lot, so an exact match is not something you can assume.",
-   "brief_ar": "دفعة مكررة من إضاءة حائط بلون مخصص، بمهلة 25 يوماً، وبشرط واحد: ألا يظهر أي فرق عن الدفعة الأولى وإلا انكسر التناسق الداخلي للفندق. الطلاء المسحوق على الألمنيوم يتغير مع الطقس ومع تشغيلة المسحوق، فالمطابقة التامة ليست أمراً مفترضاً.",
-   "plan_en": [
-    "Did not use stock powder. Took a retained sample from the first batch to the powder plant and re-formulated on site.",
-    "Ran three rounds of spray samples, checking each under 2700K, 3000K and 4000K.",
-    "Measured with a spectrophotometer and set ΔE under 1.0 as the release gate, not visual approval.",
-    "Coated every shade on the same day, same powder lot, same line, so nothing straddled a batch.",
-    "Compared the full set in a dark room set to the hotel's lighting before loading."
-   ],
-   "plan_ar": [
-    "لم نستخدم مسحوقاً من المخزون. أخذنا عينة محفوظة من الدفعة الأولى إلى مصنع المسحوق وأعدنا التركيب في الموقع.",
-    "نفّذنا ثلاث جولات من عينات الرش، وفحصنا كل جولة تحت 2700K و3000K و4000K.",
-    "قسنا بجهاز قياس طيفي واعتمدنا ΔE أقل من 1.0 كشرط إفراج، لا الموافقة البصرية.",
-    "طلينا كل الأغطية في اليوم نفسه وبنفس تشغيلة المسحوق وعلى نفس الخط، حتى لا يعبر شيء بين دفعتين.",
-    "قارنّا المجموعة كاملة في غرفة مظلمة مضبوطة على إضاءة الفندق قبل التحميل."
-   ],
-   "outcome_en": "The first round passed in daylight and turned red under the hotel's warm lighting. The powder plant adjusted the formula, we compared again in the dark room, and it took a third round to hold ΔE under 1.0. That cost four extra days, still inside the deadline. The container loaded on day 24, and the client wrote this colour code into the standard palette for his next two projects.",
-   "outcome_ar": "نجحت الجولة الأولى في ضوء النهار لكنها مالت إلى الحمرة تحت إضاءة الفندق الدافئة. عدّل مصنع المسحوق التركيبة، وقارنّا مجدداً في الغرفة المظلمة، واحتجنا جولة ثالثة لإبقاء ΔE تحت 1.0. كلّفنا ذلك أربعة أيام إضافية، لكن داخل المهلة. حُمّلت الحاوية في اليوم 24، وأدرج العميل رمز هذا اللون في لوحة الألوان القياسية لمشروعيه التاليين.",
-   "order": 7
-  },
-  {
-   "id": "2026-12-23-case-09",
-   "tag": "case",
-   "title_en": "A typhoon closed Yantian: rerouting the container to Nansha in 36 hours",
-   "title_ar": "إعصار أغلق يانتشين: تحويل الحاوية إلى نانشا في 36 ساعة",
-   "client_en": "Client M · Egypt · distributor · 1 × 40HQ, Ramadan season stock",
-   "client_ar": "العميل M · مصر · موزع · حاوية 40HQ لموسم رمضان",
-   "stats": [
-    {
-     "value": "36 h",
-     "label_en": "From closure notice to new booking",
-     "label_ar": "من إشعار الإغلاق إلى الحجز الجديد"
-    },
-    {
-     "value": "3",
-     "label_en": "Forwarders worked in parallel",
-     "label_ar": "وكلاء شحن بالتوازي"
-    },
-    {
-     "value": "0",
-     "label_en": "Extra cost passed to the client",
-     "label_ar": "تكلفة إضافية على العميل"
-    },
-    {
-     "value": "½ day",
-     "label_en": "Total delay",
-     "label_ar": "إجمالي التأخير"
-    }
-   ],
-   "brief_en": "Stock needed before the Ramadan selling season, which meant catching the last sailing of the month. A typhoon closed Yantian and every booking out of it slipped — missing the vessel meant missing the season entirely.",
-   "brief_ar": "بضاعة مطلوبة قبل موسم بيع رمضان، أي يجب اللحاق بآخر إبحار في الشهر. أغلق إعصار ميناء يانتشين وتأخرت كل الحجوزات منه — وفوات الباخرة يعني فوات الموسم كله.",
-   "plan_en": [
-    "Did not wait for the port to reopen. Priced alternative sailings out of Nansha and Shekou the same day.",
-    "Ran three forwarders in parallel and took whichever space confirmed first.",
-    "On FOB terms, changing the port changes the customs declaration point and the bill of lading, so we got the client's written approval before moving anything.",
-    "Trucked the goods from Zhongshan to Nansha overnight and amended the export documents alongside.",
-    "Absorbed the extra inland freight ourselves rather than adding it to the PI."
-   ],
-   "plan_ar": [
-    "لم ننتظر إعادة فتح الميناء. سعّرنا إبحارات بديلة من نانشا وشيكو في اليوم نفسه.",
-    "شغّلنا ثلاثة وكلاء شحن بالتوازي وأخذنا أول مساحة تُؤكَّد.",
-    "بشروط FOB، تغيير الميناء يغيّر مكان التصريح الجمركي وبوليصة الشحن، لذا حصلنا على موافقة كتابية من العميل قبل تحريك أي شيء.",
-    "نقلنا البضاعة بالشاحنات من تشونغشان إلى نانشا ليلاً وعدّلنا مستندات التصدير بالتوازي.",
-    "تحمّلنا أجرة النقل الداخلي الإضافية بأنفسنا بدلاً من إضافتها إلى الفاتورة المبدئية."
-   ],
-   "outcome_en": "Space out of Nansha was almost as tight and at one point no booking existed. On the thirty-sixth hour an emergency slot came through, the trucks moved overnight, and the container made the vessel with half a day to spare. The client caught the season. We did not invoice the difference in inland freight.",
-   "outcome_ar": "كانت المساحات من نانشا ضيقة تقريباً بالقدر نفسه، وفي لحظة لم يكن هناك أي حجز. في الساعة السادسة والثلاثين ظهرت مساحة طارئة، وتحركت الشاحنات ليلاً، ولحقت الحاوية بالباخرة بنصف يوم. أدرك العميل الموسم. ولم نُصدر فاتورة بفرق النقل الداخلي.",
-   "order": 8
-  },
-  {
-   "id": "2026-12-23-case-10",
-   "tag": "case",
-   "title_en": "100% inspection, no fingerprints: what a clean packing room actually meant",
-   "title_ar": "فحص 100% بلا بصمات: ماذا يعني غرفة تغليف نظيفة فعلاً",
-   "client_en": "Client N · Turkey · premium brand · 1 × 40HQ, crystal ceiling lights",
-   "client_ar": "العميل N · تركيا · علامة فاخرة · حاوية 40HQ من إضاءة سقف كريستالية",
-   "stats": [
-    {
-     "value": "100%",
-     "label_en": "Units inspected, not sampled",
-     "label_ar": "وحدات مفحوصة لا عينة"
-    },
-    {
-     "value": "3-stage",
-     "label_en": "Self, cross and QC check",
-     "label_ar": "فحص ذاتي وتبادلي وهندسي"
-    },
-    {
-     "value": "50",
-     "label_en": "Cartons reopened for one bubble",
-     "label_ar": "كرتونة أُعيد فتحها لفقاعة واحدة"
-    },
-    {
-     "value": "Day 38",
-     "label_en": "Container loaded",
-     "label_ar": "تحميل الحاوية"
-    }
-   ],
-   "brief_en": "Premium crystal ceiling lights, 40-day lead time, with a condition most factories refuse: 100% inspection with no fingerprints and no dust on any surface. Sampling does not get there, and crystal holds a fingerprint from the moment it is touched.",
-   "brief_ar": "إضاءة سقف كريستالية فاخرة بمهلة 40 يوماً، بشرط يرفضه معظم المصانع: فحص 100% دون أي بصمة أو غبار على أي سطح. أخذ العينات لا يحقق ذلك، والكريستال يحتفظ بالبصمة من أول لمسة.",
-   "plan_en": [
-    "Sectioned off a dedicated packing room inside the assembly plant: FFU filtration, anti-static flooring, logged temperature and humidity.",
-    "Powder-free gloves throughout, each piece in its own foam bag, and nothing touched again once bagged.",
-    "Three-stage check — operator, cross-check, dedicated QC — signed at every gate.",
-    "QC inspected under side lighting at 45 degrees, where surface marks actually show.",
-    "No bulk packing until the first article passed the full three stages."
-   ],
-   "plan_ar": [
-    "فصلنا غرفة تغليف مستقلة داخل مصنع التجميع: ترشيح FFU وأرضية مضادة للكهرباء الساكنة وسجل حرارة ورطوبة.",
-    "قفازات خالية من البودرة طوال الوقت، وكل قطعة في كيس فوم خاص بها، ولا لمس بعد التغليف.",
-    "فحص من ثلاث مراحل — المشغّل، ثم الفحص التبادلي، ثم فحص الجودة المتخصص — بتوقيع عند كل بوابة.",
-    "فحصفحص الجودة تحت إضاءة جانبية بزاوية 45 درجة، حيث تظهر آثار السطح فعلاً.",
-    "لا تغليف كمي قبل اجتياز العينة الأولى للمراحل الثلاث كاملة."
-   ],
-   "outcome_en": "On the last check before packing, QC found a tiny bubble inside one crystal pendant — almost invisible by eye. We reopened all 50 cartons already packed, found that one piece, replaced it and re-packed. Loading moved one day, which the client accepted. The container sealed on day 38. He has since written our inspection standard into his purchasing contract.",
-   "outcome_ar": "في الفحص الأخير قبل التغليف وجدفحص الجودة فقاعة صغيرة داخل ثرية كريستالية — تكاد لا تُرى بالعين. أعدنا فتح الخمسين كرتونة المغلقة، ووجدنا القطعة، واستبدلناها وأعدنا التغليف. تأجّل التحميل يوماً واحداً وقبِل العميل ذلك. أُغلقت الحاوية في اليوم 38. وقد أدرج معيار الفحص لدينا في عقد الشراء الخاص به.",
-   "order": 9
-  },
-  {
-   "id": "2026-12-19-loading-01",
-   "tag": "loading",
-   "image": "assets/uploads/updates/loading-01.jpg",
-   "title_en": "Container Loading Record No.01 · 45HQ",
-   "title_zh": "装柜记录 01 · 45 尺高柜",
-   "body_en": "Empty container, the loading itself and the cartons as stacked inside — shot in sequence in the yard. Container and plate numbers are left out of every photo we publish.",
-   "body_zh": "装柜前的空柜状态、装箱过程与柜内堆码，在厂区按顺序拍下。我们发布的照片不含柜号与车牌。",
-   "caption_en": "Loading record No.01 — container before loading, cartons going in, and the stack inside.",
-   "caption_zh": "装柜记录 01——装柜前空柜、装箱过程与柜内堆码。"
-  },
-  {
-   "id": "2026-12-19-loading-02",
-   "tag": "loading",
-   "image": "assets/uploads/updates/loading-02.jpg",
-   "title_en": "Container Loading Record No.02 · 45HQ",
-   "title_zh": "装柜记录 02 · 45 尺高柜",
-   "body_en": "Empty container, the loading itself and the cartons as stacked inside — shot in sequence in the yard. Container and plate numbers are left out of every photo we publish.",
-   "body_zh": "装柜前的空柜状态、装箱过程与柜内堆码，在厂区按顺序拍下。我们发布的照片不含柜号与车牌。",
-   "caption_en": "Loading record No.02 — container before loading, cartons going in, and the stack inside.",
-   "caption_zh": "装柜记录 02——装柜前空柜、装箱过程与柜内堆码。"
-  },
-  {
-   "id": "2026-12-19-loading-03",
-   "tag": "loading",
-   "image": "assets/uploads/updates/loading-03.jpg",
-   "title_en": "Container Loading Record No.03 · 45HQ",
-   "title_zh": "装柜记录 03 · 45 尺高柜",
-   "body_en": "Empty container, the loading itself and the cartons as stacked inside — shot in sequence in the yard. Container and plate numbers are left out of every photo we publish.",
-   "body_zh": "装柜前的空柜状态、装箱过程与柜内堆码，在厂区按顺序拍下。我们发布的照片不含柜号与车牌。",
-   "caption_en": "Loading record No.03 — container before loading, cartons going in, and the stack inside.",
-   "caption_zh": "装柜记录 03——装柜前空柜、装箱过程与柜内堆码。"
-  },
-  {
-   "id": "2026-12-19-loading-04",
-   "tag": "loading",
-   "image": "assets/uploads/updates/loading-04.jpg",
-   "title_en": "Container Loading Record No.04 · 45HQ",
-   "title_zh": "装柜记录 04 · 45 尺高柜",
-   "body_en": "Empty container, the loading itself and the cartons as stacked inside — shot in sequence in the yard. Container and plate numbers are left out of every photo we publish.",
-   "body_zh": "装柜前的空柜状态、装箱过程与柜内堆码，在厂区按顺序拍下。我们发布的照片不含柜号与车牌。",
-   "caption_en": "Loading record No.04 — container before loading, cartons going in, and the stack inside.",
-   "caption_zh": "装柜记录 04——装柜前空柜、装箱过程与柜内堆码。"
-  },
-  {
-   "id": "2026-12-19-inspection-01",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-01.jpg",
-   "title_en": "Pre-shipment Inspection No.01 · Flood Light",
-   "title_zh": "验货记录 01 · 投光灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Gasket fit, lens clarity and housing coating checked unit by unit, then each fixture lit to confirm the beam.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。重点看密封圈配合、透镜雾化与外壳涂层，逐支点亮确认光斑。",
-   "caption_en": "Inspection record No.01 — Flood Light.",
-   "caption_zh": "验货记录 01——投光灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-02",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-02.jpg",
-   "title_en": "Pre-shipment Inspection No.02 · Office Light",
-   "title_zh": "验货记录 02 · 办公灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Seam lines, end-cap flatness and even light output checked on every unit.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。对拼接缝隙、端盖平整度与发光均匀度逐支检查。",
-   "caption_en": "Inspection record No.02 — Office Light.",
-   "caption_zh": "验货记录 02——办公灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-03",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-03.jpg",
-   "title_en": "Pre-shipment Inspection No.03 · Office Light",
-   "title_zh": "验货记录 03 · 办公灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Seam lines, end-cap flatness and even light output checked on every unit.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。对拼接缝隙、端盖平整度与发光均匀度逐支检查。",
-   "caption_en": "Inspection record No.03 — Office Light.",
-   "caption_zh": "验货记录 03——办公灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-04",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-04.jpg",
-   "title_en": "Pre-shipment Inspection No.04 · Crystal Components",
-   "title_zh": "验货记录 04 · 水晶配件",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Crystal clarity, drill accuracy and the matching hardware count verified.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。核对水晶件通透度、孔位精度与配套扣件数量。",
-   "caption_en": "Inspection record No.04 — Crystal Components.",
-   "caption_zh": "验货记录 04——水晶配件。"
-  },
-  {
-   "id": "2026-12-19-inspection-05",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-05.jpg",
-   "title_en": "Pre-shipment Inspection No.05 · Flood Light",
-   "title_zh": "验货记录 05 · 投光灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Gasket fit, lens clarity and housing coating checked unit by unit, then each fixture lit to confirm the beam.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。重点看密封圈配合、透镜雾化与外壳涂层，逐支点亮确认光斑。",
-   "caption_en": "Inspection record No.05 — Flood Light.",
-   "caption_zh": "验货记录 05——投光灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-06",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-06.jpg",
-   "title_en": "Pre-shipment Inspection No.06 · Floor Light",
-   "title_zh": "验货记录 06 · 地插灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Spike weld strength, cable exit sealing and glass cover inspected.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。检查插地杆焊接强度、线缆出口密封与玻璃罩有无气泡。",
-   "caption_en": "Inspection record No.06 — Floor Light.",
-   "caption_zh": "验货记录 06——地插灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-07",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-07.jpg",
-   "title_en": "Pre-shipment Inspection No.07 · Flood Light",
-   "title_zh": "验货记录 07 · 投光灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Gasket fit, lens clarity and housing coating checked unit by unit, then each fixture lit to confirm the beam.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。重点看密封圈配合、透镜雾化与外壳涂层，逐支点亮确认光斑。",
-   "caption_en": "Inspection record No.07 — Flood Light.",
-   "caption_zh": "验货记录 07——投光灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-08",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-08.jpg",
-   "title_en": "Pre-shipment Inspection No.08 · Track Rail",
-   "title_zh": "验货记录 08 · 轨道铝材",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Wall thickness measured, anodising colour and cut edges checked.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。量型材壁厚、查表面氧化色差与切口毛刺。",
-   "caption_en": "Inspection record No.08 — Track Rail.",
-   "caption_zh": "验货记录 08——轨道铝材。"
-  },
-  {
-   "id": "2026-12-19-inspection-09",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-09.jpg",
-   "title_en": "Pre-shipment Inspection No.09 · Outdoor Wall Light",
-   "title_zh": "验货记录 09 · 户外壁灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Gaskets, screw corrosion resistance and coating adhesion are the focus here.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。重点验防水胶圈、螺丝防锈与灯体喷涂附着力。",
-   "caption_en": "Inspection record No.09 — Outdoor Wall Light.",
-   "caption_zh": "验货记录 09——户外壁灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-10",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-10.jpg",
-   "title_en": "Pre-shipment Inspection No.10 · Bluetooth Speaker Light",
-   "title_zh": "验货记录 10 · 蓝牙音响灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Every unit powered and paired — Bluetooth, light sync and speaker output checked.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。逐台通电试音，确认蓝牙配对、灯效同步与喇叭无杂音。",
-   "caption_en": "Inspection record No.10 — Bluetooth Speaker Light.",
-   "caption_zh": "验货记录 10——蓝牙音响灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-11",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-11.jpg",
-   "title_en": "Pre-shipment Inspection No.11 · Flood Light",
-   "title_zh": "验货记录 11 · 投光灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Gasket fit, lens clarity and housing coating checked unit by unit, then each fixture lit to confirm the beam.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。重点看密封圈配合、透镜雾化与外壳涂层，逐支点亮确认光斑。",
-   "caption_en": "Inspection record No.11 — Flood Light.",
-   "caption_zh": "验货记录 11——投光灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-12",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-12.jpg",
-   "title_en": "Pre-shipment Inspection No.12 · Office Light",
-   "title_zh": "验货记录 12 · 办公灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Seam lines, end-cap flatness and even light output checked on every unit.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。对拼接缝隙、端盖平整度与发光均匀度逐支检查。",
-   "caption_en": "Inspection record No.12 — Office Light.",
-   "caption_zh": "验货记录 12——办公灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-13",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-13.jpg",
-   "title_en": "Pre-shipment Inspection No.13 · Office Light",
-   "title_zh": "验货记录 13 · 办公灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Seam lines, end-cap flatness and even light output checked on every unit.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。对拼接缝隙、端盖平整度与发光均匀度逐支检查。",
-   "caption_en": "Inspection record No.13 — Office Light.",
-   "caption_zh": "验货记录 13——办公灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-14",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-14.jpg",
-   "title_en": "Pre-shipment Inspection No.14 · Office Light",
-   "title_zh": "验货记录 14 · 办公灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Seam lines, end-cap flatness and even light output checked on every unit.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。对拼接缝隙、端盖平整度与发光均匀度逐支检查。",
-   "caption_en": "Inspection record No.14 — Office Light.",
-   "caption_zh": "验货记录 14——办公灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-15",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-15.jpg",
-   "title_en": "Pre-shipment Inspection No.15 · GU10 Bracket",
-   "title_zh": "验货记录 15 · GU10俄版支架",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Hole diameter, spring clip tension and mounting position checked.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。核对孔径、弹片夹持力与安装孔位一致性。",
-   "caption_en": "Inspection record No.15 — GU10 Bracket.",
-   "caption_zh": "验货记录 15——GU10俄版支架。"
-  },
-  {
-   "id": "2026-12-19-inspection-16",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-16.jpg",
-   "title_en": "Pre-shipment Inspection No.16 · BH Bracket",
-   "title_zh": "验货记录 16 · BH俄版支架",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Hole diameter, spring clip tension and mounting position checked.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。核对孔径、弹片夹持力与安装孔位一致性。",
-   "caption_en": "Inspection record No.16 — BH Bracket.",
-   "caption_zh": "验货记录 16——BH俄版支架。"
-  },
-  {
-   "id": "2026-12-19-inspection-17",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-17.jpg",
-   "title_en": "Pre-shipment Inspection No.17 · Magnetic Track Spotlight",
-   "title_zh": "验货记录 17 · 磁吸轨道射灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Magnetic holding force, contact pins and rotation damping tested.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。验磁吸吸力、导电铜片接触与调角阻尼。",
-   "caption_en": "Inspection record No.17 — Magnetic Track Spotlight.",
-   "caption_zh": "验货记录 17——磁吸轨道射灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-18",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-18.jpg",
-   "title_en": "Pre-shipment Inspection No.18 · GU10 Bracket",
-   "title_zh": "验货记录 18 · GU10俄版支架",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Hole diameter, spring clip tension and mounting position checked.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。核对孔径、弹片夹持力与安装孔位一致性。",
-   "caption_en": "Inspection record No.18 — GU10 Bracket.",
-   "caption_zh": "验货记录 18——GU10俄版支架。"
-  },
-  {
-   "id": "2026-12-19-inspection-19",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-19.jpg",
-   "title_en": "Pre-shipment Inspection No.19 · DC Brushless Motor",
-   "title_zh": "验货记录 19 · DC无刷电机",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Powered to check speed and noise; lead soldering and bearing play inspected.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。通电测转速与噪音，检查出线焊接与轴承间隙。",
-   "caption_en": "Inspection record No.19 — DC Brushless Motor.",
-   "caption_zh": "验货记录 19——DC无刷电机。"
-  },
-  {
-   "id": "2026-12-19-inspection-20",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-20.jpg",
-   "title_en": "Pre-shipment Inspection No.20 · Pendant Light",
-   "title_zh": "验货记录 20 · 吊灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Suspension length, canopy flatness and plating checked.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。核对吊线长度、吊钟平整度与底盘电镀。",
-   "caption_en": "Inspection record No.20 — Pendant Light.",
-   "caption_zh": "验货记录 20——吊灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-21",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-21.jpg",
-   "title_en": "Pre-shipment Inspection No.21 · High Bay Light",
-   "title_zh": "验货记录 21 · 工矿灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Heat sink fins, waterproof connector and eye-bolt thread checked.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。检查散热鳍片、防水接头与吊环螺纹强度。",
-   "caption_en": "Inspection record No.21 — High Bay Light.",
-   "caption_zh": "验货记录 21——工矿灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-22",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-22.jpg",
-   "title_en": "Pre-shipment Inspection No.22 · Track Rail",
-   "title_zh": "验货记录 22 · 轨道铝材",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Wall thickness measured, anodising colour and cut edges checked.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。量型材壁厚、查表面氧化色差与切口毛刺。",
-   "caption_en": "Inspection record No.22 — Track Rail.",
-   "caption_zh": "验货记录 22——轨道铝材。"
-  },
-  {
-   "id": "2026-12-19-inspection-23",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-23.jpg",
-   "title_en": "Pre-shipment Inspection No.23 · Downlight",
-   "title_zh": "验货记录 23 · 筒灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Spring clips, trim finish and driver compartment wiring checked.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。验弹片回弹、面环喷涂与驱动仓走线。",
-   "caption_en": "Inspection record No.23 — Downlight.",
-   "caption_zh": "验货记录 23——筒灯。"
-  },
-  {
-   "id": "2026-12-19-inspection-24",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-24.jpg",
-   "title_en": "Pre-shipment Inspection No.24 · LED Driver",
-   "title_zh": "验货记录 24 · 电源",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Input and output measured under load; label ratings and cable gauge verified.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。实测输入输出电压与负载，核对铭牌参数与线材规格。",
-   "caption_en": "Inspection record No.24 — LED Driver.",
-   "caption_zh": "验货记录 24——电源。"
-  },
-  {
-   "id": "2026-12-20-inspection-25",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-25.jpg",
-   "title_en": "Pre-shipment Inspection No.25 · Wall Light",
-   "title_zh": "验货记录 25 · 壁灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
-   "caption_en": "Inspection record No.25 — Wall Light.",
-   "caption_zh": "验货记录 25——壁灯。"
-  },
-  {
-   "id": "2026-12-20-inspection-26",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-26.jpg",
-   "title_en": "Pre-shipment Inspection No.26 · Wall Light",
-   "title_zh": "验货记录 26 · 壁灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
-   "caption_en": "Inspection record No.26 — Wall Light.",
-   "caption_zh": "验货记录 26——壁灯。"
-  },
-  {
-   "id": "2026-12-20-inspection-27",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-27.jpg",
-   "title_en": "Pre-shipment Inspection No.27 · Wall Light",
-   "title_zh": "验货记录 27 · 壁灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
-   "caption_en": "Inspection record No.27 — Wall Light.",
-   "caption_zh": "验货记录 27——壁灯。"
-  },
-  {
-   "id": "2026-12-20-inspection-28",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-28.jpg",
-   "title_en": "Pre-shipment Inspection No.28 · Alabaster Wall Light",
-   "title_zh": "验货记录 28 · 云石壁灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Alabaster shade, metal finish, wiring and light output checked on the sampled units.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检云石灯罩、金属表面、线路与点亮状态。",
-   "caption_en": "Inspection record No.28 — Alabaster Wall Light.",
-   "caption_zh": "验货记录 28——云石壁灯。"
-  },
-  {
-   "id": "2026-12-20-inspection-29",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-29.jpg",
-   "title_en": "Pre-shipment Inspection No.29 · Wall Light",
-   "title_zh": "验货记录 29 · 壁灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
-   "caption_en": "Inspection record No.29 — Wall Light.",
-   "caption_zh": "验货记录 29——壁灯。"
-  },
-  {
-   "id": "2026-12-20-inspection-30",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-30.jpg",
-   "title_en": "Pre-shipment Inspection No.30 · Alabaster Wall Light",
-   "title_zh": "验货记录 30 · 云石壁灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Alabaster shade, metal finish, wiring and light output checked on the sampled units.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检云石灯罩、金属表面、线路与点亮状态。",
-   "caption_en": "Inspection record No.30 — Alabaster Wall Light.",
-   "caption_zh": "验货记录 30——云石壁灯。"
-  },
-  {
-   "id": "2026-12-20-inspection-31",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-31.jpg",
-   "title_en": "Pre-shipment Inspection No.31 · Wall Light",
-   "title_zh": "验货记录 31 · 壁灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
-   "caption_en": "Inspection record No.31 — Wall Light.",
-   "caption_zh": "验货记录 31——壁灯。"
-  },
-  {
-   "id": "2026-12-20-inspection-32",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-32.jpg",
-   "title_en": "Pre-shipment Inspection No.32 · Wall Light",
-   "title_zh": "验货记录 32 · 壁灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
-   "caption_en": "Inspection record No.32 — Wall Light.",
-   "caption_zh": "验货记录 32——壁灯。"
-  },
-  {
-   "id": "2026-12-20-inspection-33",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-33.jpg",
-   "title_en": "Pre-shipment Inspection No.33 · Wall Light",
-   "title_zh": "验货记录 33 · 壁灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
-   "caption_en": "Inspection record No.33 — Wall Light.",
-   "caption_zh": "验货记录 33——壁灯。"
-  },
-  {
-   "id": "2026-12-20-inspection-34",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-34.jpg",
-   "title_en": "Pre-shipment Inspection No.34 · Alabaster Wall Light",
-   "title_zh": "验货记录 34 · 云石壁灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Alabaster shade, metal finish, wiring and light output checked on the sampled units.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检云石灯罩、金属表面、线路与点亮状态。",
-   "caption_en": "Inspection record No.34 — Alabaster Wall Light.",
-   "caption_zh": "验货记录 34——云石壁灯。"
-  },
-  {
-   "id": "2026-12-20-inspection-35",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-35.jpg",
-   "title_en": "Pre-shipment Inspection No.35 · Alabaster Pendant Light",
-   "title_zh": "验货记录 35 · 云石吊灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Suspension parts, alabaster shade, wiring and light output checked on the sampled units.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检吊装部件、云石灯罩、线路与点亮状态。",
-   "caption_en": "Inspection record No.35 — Alabaster Pendant Light.",
-   "caption_zh": "验货记录 35——云石吊灯。"
-  },
-  {
-   "id": "2026-12-20-inspection-36",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-36.jpg",
-   "title_en": "Pre-shipment Inspection No.36 · Wall Light",
-   "title_zh": "验货记录 36 · 壁灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Mounting bracket, wiring terminals, finish and light output checked on the sampled units.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检安装支架、接线端子、表面工艺与点亮状态。",
-   "caption_en": "Inspection record No.36 — Wall Light.",
-   "caption_zh": "验货记录 36——壁灯。"
-  },
-  {
-   "id": "2026-12-20-inspection-37",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-37.jpg",
-   "title_en": "Pre-shipment Inspection No.37 · Alabaster Pendant Light",
-   "title_zh": "验货记录 37 · 云石吊灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Suspension parts, alabaster shade, wiring and light output checked on the sampled units.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检吊装部件、云石灯罩、线路与点亮状态。",
-   "caption_en": "Inspection record No.37 — Alabaster Pendant Light.",
-   "caption_zh": "验货记录 37——云石吊灯。"
-  },
-  {
-   "id": "2026-12-20-inspection-38",
-   "tag": "inspection",
-   "image": "assets/uploads/updates/inspection-38.jpg",
-   "title_en": "Pre-shipment Inspection No.38 · Alabaster Pendant Light",
-   "title_zh": "验货记录 38 · 云石吊灯",
-   "body_en": "Cartons, inner boxes and the fixture itself photographed before packing. Suspension parts, alabaster shade, wiring and light output checked on the sampled units.",
-   "body_zh": "包装前逐项拍下外箱、内盒与灯体状态。抽检吊装部件、云石灯罩、线路与点亮状态。",
-   "caption_en": "Inspection record No.38 — Alabaster Pendant Light.",
-   "caption_zh": "验货记录 38——云石吊灯。"
-  },
-  {
-   "id": "2026-12-23-case-12",
-   "tag": "case",
-   "order": 3,
-   "title_en": "485 kg overweight by land freight: we took the client's bill back to the factory",
-   "title_ar": "485 كجم زيادة في وزن الشحن البري: أعدنا فاتورة العميل إلى المصنع",
-   "client_en": "Client P · Kazakhstan · distributor · land freight, one truck",
-   "client_ar": "العميل P · كازاخستان · موزع · شحن بري، شاحنة واحدة",
-   "stats": [
-    {
-     "value": "485 kg",
-     "label_en": "Extra gross weight the client paid for",
-     "label_ar": "وزن إجمالي زائد دفعه العميل"
-    },
-    {
-     "value": "USD 1.40",
-     "label_en": "Freight per extra kilo",
-     "label_ar": "كلفة الشحن لكل كيلو زائد"
-    },
-    {
-     "value": "USD 679",
-     "label_en": "Freight difference, about CNY 4,481",
-     "label_ar": "فرق الشحن، نحو 4,481 يوان"
-    },
-    {
-     "value": "1",
-     "label_en": "Factory visit to settle it",
-     "label_ar": "زيارة مصنع واحدة للتسوية"
-    }
-   ],
-   "brief_en": "This order went to Kazakhstan by land freight, which is billed on gross weight. On arrival the total came in 485 kg above the declared figure — at USD 1.40 a kilo, that is USD 679, about CNY 4,481 the client had already paid the carrier and could not get back. The cause was not the packing: the factory's own scale was off, so the outbound weight was under-recorded on the documents that set the freight.",
-   "brief_ar": "شُحن هذا الطلب إلى كازاخستان براً، ويُحتسب الشحن البري على الوزن الإجمالي. عند الوصول جاء الوزن الإجمالي أعلى من الرقم المعلن بمقدار 485 كجم — وبواقع 1.40 دولار للكيلو فإن ذلك يعني 679 دولاراً، نحو 4,481 يواناً، دفعها العميل لشركة النقل ولم يكن يمكن استردادها. ولم يكن السبب هو التغليف — بل كان ميزان المصنع نفسه غير معاير، فسُجّل وزن الخروج أقل من الحقيقة في المستندات التي حُدد على أساسها الشحن.",
-   "plan_en": [
-    "Answered the complaint with a visit, not an email. We went to the factory that shipped the goods and asked for the outbound weighbridge slips.",
-    "Took a standard test weight to the factory and checked the scale on the spot. It did not read true — which moved the conversation from an opinion to a measurement.",
-    "Raised it as a freight loss rather than a product complaint, and put the arithmetic on the table: 485 kg at USD 1.40 is USD 679, not a round number to be bargained down.",
-    "Settled the difference back to the client and kept the correspondence for the next order on the same route."
-   ],
-   "plan_ar": [
-    "رددنا على الشكوى بزيارة لا برسالة. ذهبنا إلى المصنع الذي شحن البضاعة وطلبنا قسائم الوزن عند الخروج.",
-    "أخذنا وزنة معيارية إلى المصنع وفحصنا الميزان في الموقع. لم يكن يقرأ بدقة — وهذا نقل النقاش من رأي إلى قياس.",
-    "طرحنا الأمر كخسارة شحن لا كشكوى على المنتج، ووضعنا الحساب على الطاولة: 485 كجم × 1.40 دولار = 679 دولاراً، وليس رقماً تقريبياً قابلاً للمساومة.",
-    "أُعيد الفرق إلى العميل، واحتفظنا بالمراسلات للطلب التالي على المسار نفسه."
-   ],
-   "outcome_en": "The factory agreed to cover the full USD 679 freight difference, credited against the client's next order. The scale itself was checked with a standard test weight before anything was agreed. The client accepted the settlement.",
-   "outcome_ar": "وافق المصنع على تغطية فرق الشحن كاملاً وقدره 679 دولاراً، ورُصد المبلغ كخصم على طلب العميل التالي. وفُحص الميزان نفسه بوزنة معيارية قبل الاتفاق على أي شيء. وقبِل العميل التسوية."
-  }
- ]
+  ]
 }

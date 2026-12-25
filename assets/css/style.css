@@ -1226,9 +1226,9 @@ html[dir="rtl"] .ccard__plan { padding-left: 0; padding-right: 18px; }
 /* floating share entry */
 .share-fab {
   position: fixed;
-  left: 18px;
-  right: auto;
-  bottom: 88px;
+  right: 20px;
+  left: auto;
+  bottom: 84px;
   z-index: 95;
   width: 52px;
   height: 52px;
@@ -1248,9 +1248,9 @@ html[dir="rtl"] .ccard__plan { padding-left: 0; padding-right: 18px; }
 .share-fab > svg { width: 24px; height: 24px; }
 .share-fab__panel {
   position: fixed;
-  left: 18px;
-  right: auto;
-  bottom: 150px;
+  right: 18px;
+  left: auto;
+  bottom: 146px;
   z-index: 96;
   width: 214px;
   display: flex;
@@ -1283,13 +1283,13 @@ html[dir="rtl"] .ccard__plan { padding-left: 0; padding-right: 18px; }
 .share-fab__panel button:hover { background: var(--soft); }
 .share-fab__panel svg { width: 17px; height: 17px; flex: none; color: var(--accent-dark); }
 .share-fab__panel [data-share="native"] { font-weight: 600; }
-html[dir="rtl"] .share-fab { left: auto; right: 18px; }
-html[dir="rtl"] .share-fab__panel { left: auto; right: 18px; }
+html[dir="rtl"] .share-fab { right: auto; left: 20px; }
+html[dir="rtl"] .share-fab__panel { right: auto; left: 18px; }
 @media (max-width: 720px) {
-  .share-fab { left: 14px; right: auto; bottom: 76px; width: 48px; height: 48px; }
-  .share-fab__panel { left: 14px; right: auto; bottom: 132px; width: 200px; }
-  html[dir="rtl"] .share-fab,
-  html[dir="rtl"] .share-fab__panel { left: auto; right: 14px; }
+  .share-fab { right: 15px; left: auto; bottom: 74px; width: 48px; height: 48px; }
+  .share-fab__panel { right: 14px; left: auto; bottom: 130px; width: 200px; }
+  html[dir="rtl"] .share-fab { right: auto; left: 15px; }
+  html[dir="rtl"] .share-fab__panel { right: auto; left: 14px; }
 }
 .share-toast {
   position: fixed;

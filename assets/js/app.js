@@ -970,7 +970,6 @@
 
     var url = location.href.split('#')[0];
     var title = doc.title || 'Aofandisi Lighting';
-    var canNative = typeof navigator.share === 'function';
 
     var iconShare = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8 15.6 6.4M8.4 13.2l7.2 4.4"/></svg>';
     var iconWa = '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.04 3C9.4 3 4 8.4 4 15.04c0 2.12.56 4.2 1.62 6.02L4 29l8.12-1.58a12 12 0 0 0 3.92.66C22.68 28.08 28 22.68 28 16.04 28 8.4 22.68 3 16.04 3zm0 22.6c-1.2 0-2.38-.24-3.48-.7l-.62-.26-4.82.94.96-4.7-.3-.62a9.9 9.9 0 0 1-1.14-4.66c0-5.48 4.46-9.94 9.94-9.94 5.48 0 9.94 4.46 9.94 9.94 0 5.48-4.46 9.94-9.94 9.94zm5.46-7.44c-.3-.15-1.76-.86-2.03-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.47 0 1.46 1.06 2.87 1.21 3.07.15.2 2.09 3.2 5.07 4.48.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>';
@@ -992,7 +991,7 @@
     panel.id = 'sharePanel';
     panel.hidden = true;
     panel.innerHTML =
-      (canNative ? '<button type="button" data-share="native">' + iconShare + '<span data-en="Share page" data-ar="شارك الصفحة" data-ru="Поделиться страницей">Share page</span></button>' : '') +
+      '<button type="button" data-share="native">' + iconShare + '<span data-en="Share page" data-ar="شارك الصفحة" data-ru="Поделиться страницей">Share page</span></button>' +
       '<a data-share="wa" href="#" target="_blank" rel="noopener">' + iconWa + '<span data-en="WhatsApp" data-ar="واتساب" data-ru="WhatsApp">WhatsApp</span></a>' +
       '<a data-share="mail" href="#">' + iconMail + '<span data-en="Email" data-ar="البريد الإلكتروني" data-ru="Почта">Email</span></a>' +
       '<button type="button" data-share="copy">' + iconCopy + '<span data-en="Copy link" data-ar="نسخ الرابط" data-ru="Копировать ссылку">Copy link</span></button>';
@@ -1031,13 +1030,14 @@
       if (e.key === 'Escape' && !panel.hidden) close();
     });
 
-    var nativeBtn = panel.querySelector('[data-share="native"]');
-    if (nativeBtn) {
-      nativeBtn.addEventListener('click', function () {
-        close();
+    panel.querySelector('[data-share="native"]').addEventListener('click', function () {
+      close();
+      if (navigator.share) {
         navigator.share({ title: title, text: title, url: url }).catch(function () {});
-      });
-    }
+      } else {
+        copyLink();
+      }
+    });
 
     var toast = doc.querySelector('.share-toast');
     if (!toast) {
@@ -1048,7 +1048,7 @@
       doc.body.appendChild(toast);
     }
 
-    panel.querySelector('[data-share="copy"]').addEventListener('click', function () {
+    function copyLink() {
       function done(ok) {
         var msg = ok
           ? { en: 'Link copied', ar: 'تم نسخ الرابط', ru: 'Ссылка скопирована' }
@@ -1058,7 +1058,6 @@
         clearTimeout(toast._timer);
         toast._timer = setTimeout(function () { toast.classList.remove('is-on'); }, 2200);
       }
-      close();
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); });
       } else {
@@ -1076,6 +1075,11 @@
           done(false);
         }
       }
+    }
+
+    panel.querySelector('[data-share="copy"]').addEventListener('click', function () {
+      close();
+      copyLink();
     });
   }
 

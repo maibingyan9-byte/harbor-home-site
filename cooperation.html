@@ -19,7 +19,7 @@
 <link rel="icon" href="assets/img/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
-<link rel="stylesheet" href="assets/css/style.css?v=202612251800">
+<link rel="stylesheet" href="assets/css/style.css?v=202612251900">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="alternate" hreflang="en" href="https://aofandisi.com/cooperation.html">
 <link rel="alternate" hreflang="ar" href="https://aofandisi.com/cooperation.html?lang=ar">
@@ -40,9 +40,9 @@
 
     <nav class="nav" id="site-nav">
       <a class="nav__link" href="index.html" data-en="Home">Home</a>
+      <a class="nav__link" href="order/demo.html" data-en="Order tracking">Order tracking</a>
       <a class="nav__link" href="products.html" data-en="Products">Products</a>
       <a class="nav__link" href="updates.html" data-en="Daily updates">Daily updates</a>
-      <a class="nav__link" href="order/demo.html" data-en="Order tracking">Order tracking</a>
       <a class="nav__link is-active" href="cooperation.html" data-en="How we work">How we work</a>
       <a class="nav__link" href="about.html" data-en="About us">About us</a>
       <a class="nav__link" href="index.html#contact" data-en="Contact">Contact</a>
@@ -106,7 +106,7 @@
             <div><small data-en="MOQ">MOQ</small><b data-en="From 30 sets by category">From 30 sets by category</b></div>
             <div><small data-en="Best for">Best for</small><b data-en="Trial orders and first imports">Trial orders and first imports</b></div>
           </div>
-          <a class="btn btn--primary btn--block" href="#starter" data-en="See the starter route">See the starter route</a>
+          <button class="btn btn--primary btn--block" type="button" role="tab" aria-controls="starter" data-route-tab="starter" data-en="View the starter route">View the starter route</button>
         </article>
 
         <article class="route-card route-card--partner reveal">
@@ -127,14 +127,22 @@
             <div><small data-en="Credit">Credit</small><b data-en="Reviewed after 6–12 months">Reviewed after 6–12 months</b></div>
             <div><small data-en="Best for">Best for</small><b data-en="Repeat and container-volume buyers">Repeat and container-volume buyers</b></div>
           </div>
-          <a class="btn btn--dark btn--block" href="#partner" data-en="See the partner route">See the partner route</a>
+          <button class="btn btn--dark btn--block" type="button" role="tab" aria-controls="partner" data-route-tab="partner" data-en="View the partner route">View the partner route</button>
         </article>
       </div>
     </div>
   </section>
 
   <!-- starter route detail -->
-  <section class="section section--soft channel" id="starter">
+  <div class="container">
+    <div class="route-switch" role="tablist" aria-label="Customer routes">
+      <button type="button" role="tab" id="tab-starter" aria-controls="starter" aria-selected="true" data-route-tab="starter" data-en="First-time importer">First-time importer</button>
+      <button type="button" role="tab" id="tab-partner" aria-controls="partner" aria-selected="false" data-route-tab="partner" data-en="Long-term buyer">Long-term buyer</button>
+    </div>
+  </div>
+
+  <div class="route-panels">
+  <section class="section section--soft channel route-panel" id="starter" role="tabpanel" aria-labelledby="tab-starter">
     <div class="container">
       <header class="channel__head reveal">
         <span class="channel__badge" data-en="Route 01 · Starter">Route 01 · Starter</span>
@@ -364,7 +372,7 @@
   </section>
 
   <!-- partner route detail -->
-  <section class="section channel" id="partner">
+  <section class="section channel route-panel" id="partner" role="tabpanel" aria-labelledby="tab-partner" hidden>
     <div class="container">
       <header class="channel__head reveal">
         <span class="channel__badge channel__badge--dark" data-en="Route 02 · Partner">Route 02 · Partner</span>
@@ -530,6 +538,7 @@
       </div>
     </div>
   </section>
+  </div>
 
   <section class="section">
     <div class="container">
@@ -833,9 +842,9 @@
   </div>
 </footer>
 
-<script src="assets/js/i18n-ar.js?v=202612251800"></script>
-<script src="assets/js/i18n-ru.js?v=202612251800"></script>
-<script src="assets/js/app.js?v=202612251800"></script>
+<script src="assets/js/i18n-ar.js?v=202612251900"></script>
+<script src="assets/js/i18n-ru.js?v=202612251900"></script>
+<script src="assets/js/app.js?v=202612251900"></script>
 <div class="wa">
   <div class="wa__menu">
     <a href="https://wa.me/8615515445998" target="_blank" rel="noopener"><b>Mariam</b><span>+86 155 1544 5998</span></a>

@@ -1167,5 +1167,20 @@ window.SITE_RU = {
   "A complete export order, from PI confirmation to container loading and shipment — each stage with its current status. Client details and private documents stay masked.": "Полный экспортный заказ — от подтверждения PI до погрузки контейнера и отгрузки, с текущим статусом каждого этапа. Данные клиента и приватные документы скрыты.",
   "Ageing test, then final check": "Тест на старение, затем финальная проверка",
   "Carton count, container sealed": "Пересчёт коробок, контейнер опломбирован",
-  "Demo notice: buyer name, unit prices and uploaded documents are withheld. Files stay in the buyer's private account — this page shows stage status only.": "Примечание: имя покупателя, цены за единицу и загруженные документы скрыты. Файлы остаются в личном кабинете покупателя — здесь показан только статус этапов."
+  "Demo notice: buyer name, unit prices and uploaded documents are withheld. Files stay in the buyer's private account — this page shows stage status only.": "Примечание: имя покупателя, цены за единицу и загруженные документы скрыты. Файлы остаются в личном кабинете покупателя — здесь показан только статус этапов.",
+  "Sample case · not a real customer order": "Пример-кейс · не реальный заказ клиента",
+  "Sample case: one export order, from PI to shipment": "Пример-кейс: один экспортный заказ, от PI до отгрузки",
+  "How an order looks after the customer signs in: order summary, stage progress, vessel and container, documents. This example is built from an anonymised case, not a live buyer's order — names, prices and files are masked.": "Так заказ выглядит после входа клиента: сводка заказа, этапы, судно и контейнер, документы. Пример составлен по обезличенному кейсу, а не по заказу реального покупателя — имена, цены и файлы скрыты.",
+  "Viewing as": "Просмотр от имени",
+  "Demo viewer · sample data": "Демо-пользователь · демонстрационные данные",
+  "Order": "Заказ",
+  "In transit": "В пути",
+  "Sign in to track your own order": "Войдите, чтобы отслеживать свой заказ",
+  "View the starter route": "Открыть маршрут новичка",
+  "View the partner route": "Открыть маршрут партнёра",
+  "First-time importer": "Первый импорт",
+  "Long-term buyer": "Постоянный покупатель",
+  "Finished goods": "Готовая продукция",
+  "Cartons stacked on pallets before loading": "Коробки на паллетах перед погрузкой",
+  "Real photographs from our facility in Zhongshan — the warehouse, the assembly line, the office entrance and the reception lounge. No stock images.": "Настоящие фотографии нашего предприятия в Чжуншане — склад, сборочная линия, вход в офис и зона приёма гостей. Без стоковых изображений."
 };

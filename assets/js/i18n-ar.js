@@ -985,5 +985,20 @@ window.SITE_AR = {
   "A complete export order, from PI confirmation to container loading and shipment — each stage with its current status. Client details and private documents stay masked.": "طلب تصدير كامل، من تأكيد الفاتورة المبدئية حتى تحميل الحاوية والشحن — كل مرحلة بحالتها الحالية. بيانات العميل والمستندات الخاصة تبقى محجوبة.",
   "Ageing test, then final check": "اختبار التعتيق ثم الفحص النهائي",
   "Carton count, container sealed": "عدّ الكراتين وإغلاق الحاوية",
-  "Demo notice: buyer name, unit prices and uploaded documents are withheld. Files stay in the buyer's private account — this page shows stage status only.": "تنبيه: اسم المشتري وأسعار الوحدات والمستندات المرفوعة محجوبة. الملفات تبقى في حساب المشتري الخاص — تعرض هذه الصفحة حالة المراحل فقط."
+  "Demo notice: buyer name, unit prices and uploaded documents are withheld. Files stay in the buyer's private account — this page shows stage status only.": "تنبيه: اسم المشتري وأسعار الوحدات والمستندات المرفوعة محجوبة. الملفات تبقى في حساب المشتري الخاص — تعرض هذه الصفحة حالة المراحل فقط.",
+  "Sample case · not a real customer order": "حالة نموذجية · ليست طلب عميل حقيقي",
+  "Sample case: one export order, from PI to shipment": "حالة نموذجية: طلب تصدير واحد، من الفاتورة المبدئية إلى الشحن",
+  "How an order looks after the customer signs in: order summary, stage progress, vessel and container, documents. This example is built from an anonymised case, not a live buyer's order — names, prices and files are masked.": "هكذا يبدو الطلب بعد تسجيل دخول العميل: ملخص الطلب، مراحل التقدم، السفينة والحاوية، والمستندات. هذا المثال مبني على حالة مجهولة الهوية وليس طلب مشترٍ فعلي — الأسماء والأسعار والملفات محجوبة.",
+  "Viewing as": "العرض بصفتك",
+  "Demo viewer · sample data": "عارض تجريبي · بيانات نموذجية",
+  "Order": "الطلب",
+  "In transit": "في البحر",
+  "Sign in to track your own order": "سجّل الدخول لتتبع طلبك الخاص",
+  "View the starter route": "عرض مسار المبتدئين",
+  "View the partner route": "عرض مسار الشركاء",
+  "First-time importer": "مستورد لأول مرة",
+  "Long-term buyer": "مشترٍ طويل الأمد",
+  "Finished goods": "منتجات جاهزة",
+  "Cartons stacked on pallets before loading": "كراتين مكدّسة على المنصات قبل التحميل",
+  "Real photographs from our facility in Zhongshan — the warehouse, the assembly line, the office entrance and the reception lounge. No stock images.": "صور حقيقية من مقرّنا في تشونغشان — المخزن، خط التجميع، مدخل المكتب وصالة الاستقبال. لا صور من مكتبات الصور."
 };

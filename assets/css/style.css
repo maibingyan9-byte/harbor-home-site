@@ -2329,3 +2329,46 @@ html[dir="rtl"] .check-list li { padding: 14px 46px 14px 16px; }
 html[dir="rtl"] .check-list li::before { left: auto; right: 15px; }
 html[dir="rtl"] .fit-card li { padding-inline-start: 0; padding-inline-end: 20px; }
 html[dir="rtl"] .fit-card li::before { left: auto; right: 0; }
+
+/* ---------- order demo: signed-in view mock ---------- */
+.demo-badge--case { background: #fdf0e6; border-color: #e8c9a6; color: #8a4b12; }
+.demo-badge--case i { background: #c0561f; }
+.demo-account { background: #fff; border-block: 1px solid var(--line); }
+.demo-account__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding: 14px 0; }
+.demo-account__who { display: flex; align-items: center; gap: 10px; }
+.demo-account__avatar {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: 11px; font-weight: 700;
+}
+.demo-account__who small, .demo-account__meta small {
+  display: block; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+}
+.demo-account__who b, .demo-account__meta b { font-size: 13.5px; color: var(--ink); }
+.demo-account__meta { display: flex; gap: 22px; }
+.demo-status {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  background: #e9f4ec; color: #1f6b3a; font-size: 12px;
+}
+.demo-account .btn { margin-inline-start: auto; }
+@media (max-width: 720px) {
+  .demo-account__meta { gap: 16px; }
+  .demo-account .btn { margin-inline-start: 0; width: 100%; }
+}
+
+/* ---------- cooperation route switch ---------- */
+.route-switch {
+  display: flex; gap: 6px; padding: 6px; margin: 0 0 20px; max-width: 520px;
+  background: #fff; border: 1px solid var(--line); border-radius: 999px;
+}
+.route-switch button {
+  flex: 1; padding: 10px 14px; border: 0; border-radius: 999px; background: transparent;
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.route-switch button.is-active { background: var(--navy); color: #fff; }
+.route-panel[hidden] { display: none !important; }
+.route-card.is-active { border-color: var(--accent); }
+.route-card--partner.is-active { box-shadow: 0 0 0 2px var(--accent) inset; }
+
+/* ---------- facility grid with four photographs ---------- */
+@media (min-width: 620px) { .media-grid--four { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .media-grid--four { grid-template-columns: repeat(4, 1fr); } }

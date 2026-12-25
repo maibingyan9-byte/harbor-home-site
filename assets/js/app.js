@@ -10,7 +10,7 @@
   var doc = document;
   var root = doc.documentElement;
   var STORAGE_KEY = 'af-lang';
-  var ASSET_V = '202612250900';
+  var ASSET_V = '202612260100';
   var lang = 'en';
   var activeCategory = null;
   var rateInfo = null;
@@ -141,6 +141,8 @@
     if (activeCategory) {
       doc.title = t(activeCategory.name_en, lang) + ' — Aofandisi Lighting';
     }
+
+    if (partnerCountries) refreshPartnerGroupLabels();
 
     try {
       localStorage.setItem(STORAGE_KEY, lang);
@@ -650,28 +652,37 @@
       });
   }
 
-  function socketSection(section) {
-    var pages = (section.pages || []).map(function (page) {
+  /* Socket and switch series are shown in the same catalog-row pattern as the
+     eleven lighting categories: number, thumbnail, name, use and a view link.
+     The extra finish photographs sit as small thumbnails inside the row. */
+  function socketRow(section, index) {
+    var pages = section.pages || [];
+    var overview = pages[0] || { image: 'assets/img/hero-lighting.svg', caption_en: section.title_en };
+    var finishes = pages.slice(1).map(function (page) {
       return (
-        '<figure class="socket-page">' +
-          '<button class="socket-page__zoom" type="button" data-lightbox="' + esc(page.image) + '"' +
-            ' data-caption-en="' + esc(page.caption_en) + '">' +
-            '<img src="' + esc(page.image) + '" alt="' + esc(page.caption_en) + '" loading="lazy">' +
-          '</button>' +
-          '<figcaption data-en="' + esc(page.caption_en) + '">' + esc(page.caption_en) + '</figcaption>' +
-        '</figure>'
+        '<button class="prod-row__finish" type="button" data-lightbox="' + esc(page.image) + '"' +
+          ' data-caption-en="' + esc(page.caption_en) + '" aria-label="' + esc(page.caption_en) + '">' +
+          '<img src="' + esc(page.image) + '" alt="' + esc(page.caption_en) + '" loading="lazy">' +
+        '</button>'
       );
     }).join('');
 
     return (
-      '<section class="socket-series reveal" id="' + esc(section.id) + '">' +
-        '<div class="socket-series__head">' +
-          '<p class="eyebrow" data-en="Socket &amp; switch range">Socket &amp; switch range</p>' +
-          '<h2 data-en="' + esc(section.title_en) + '">' + esc(section.title_en) + '</h2>' +
-          '<p class="socket-series__slogan" data-en="' + esc(section.slogan_en) + '">' + esc(section.slogan_en) + '</p>' +
-        '</div>' +
-        '<div class="socket-series__pages">' + pages + '</div>' +
-      '</section>'
+      '<article class="prod-row reveal" id="' + esc(section.id) + '">' +
+        '<span class="prod-row__num">S' + (index + 1) + '</span>' +
+        '<button class="prod-row__thumb" type="button" data-lightbox="' + esc(overview.image) + '"' +
+          ' data-caption-en="' + esc(overview.caption_en) + '" aria-label="' + esc(overview.caption_en) + '">' +
+          '<img src="' + esc(overview.image) + '" alt="' + esc(overview.caption_en) + '" loading="lazy">' +
+        '</button>' +
+        '<span class="prod-row__name">' +
+          '<b data-en="' + esc(section.title_en) + '">' + esc(section.title_en) + '</b>' +
+          '<small data-en="Sockets &amp; switches">Sockets &amp; switches</small>' +
+          (finishes ? '<span class="prod-row__finishes">' + finishes + '</span>' : '') +
+        '</span>' +
+        '<span class="prod-row__use" data-en="' + esc(section.slogan_en) + '">' + esc(section.slogan_en) + '</span>' +
+        '<button class="prod-row__go" type="button" data-lightbox="' + esc(overview.image) + '"' +
+          ' data-caption-en="' + esc(overview.caption_en) + '" data-en="View finishes →">View finishes →</button>' +
+      '</article>'
     );
   }
 
@@ -683,7 +694,7 @@
       .then(function (data) {
         var sections = (data && data.sections) || [];
         if (sections.length) {
-          container.innerHTML = sections.map(socketSection).join('');
+          container.innerHTML = sections.map(socketRow).join('');
         } else {
           container.innerHTML =
             '<div class="catalog-empty reveal">' +
@@ -703,7 +714,62 @@
       });
   }
 
-  var pendingFilter = null;
+  /* ---------------- application know-how (15 Q&A) ---------------- */
+  function knowledgeCard(item) {
+    function pair(en, ar, ru) {
+      return ' data-en="' + esc(en) + '"' +
+        (ar ? ' data-ar="' + esc(ar) + '"' : '') +
+        (ru ? ' data-ru="' + esc(ru) + '"' : '');
+    }
+
+    var pointsEn = item.points_en || [];
+    var pointsAr = item.points_ar || [];
+    var pointsRu = item.points_ru || [];
+    var points = pointsEn.map(function (point, i) {
+      return '<li' + pair(point, pointsAr[i], pointsRu[i]) + '>' + esc(point) + '</li>';
+    }).join('');
+
+    return (
+      '<article class="kcard reveal" data-tags="knowledge">' +
+        '<div class="kcard__q">' +
+          '<span class="tag tag--knowledge"' + pair(item.category_en, item.category_ar, item.category_ru) + '>' +
+            esc(item.category_en) + '</span>' +
+          '<h3' + pair(item.title_en, item.title_ar, item.title_ru) + '>' + esc(item.title_en) + '</h3>' +
+        '</div>' +
+        '<div class="kcard__a">' +
+          (item.answer_en ? '<p' + pair(item.answer_en, item.answer_ar, item.answer_ru) + '>' + esc(item.answer_en) + '</p>' : '') +
+          (points ? '<ul class="kcard__list">' + points + '</ul>' : '') +
+          (item.note_en ? '<p class="kcard__note"' + pair(item.note_en, item.note_ar, item.note_ru) + '>' + esc(item.note_en) + '</p>' : '') +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function renderKnowledge() {
+    var container = doc.getElementById('knowledgeGrid');
+    if (!container) return;
+
+    fetchJson('content/knowledge.json?v=' + ASSET_V)
+      .then(function (data) {
+        var items = ((data && data.items) || []).slice().sort(function (a, b) {
+          return (a.seq || 0) - (b.seq || 0);
+        });
+        if (items.length) {
+          container.innerHTML = items.map(knowledgeCard).join('');
+        } else {
+          container.innerHTML =
+            '<div class="catalog-empty reveal">' +
+              '<h3 data-en="Application Q&amp;A will be published here">Application Q&amp;A will be published here</h3>' +
+            '</div>';
+        }
+        applyLang(lang, { silent: true });
+        refreshReveal(Array.prototype.slice.call(container.querySelectorAll('.reveal')));
+      })
+      .catch(function () {
+        container.innerHTML = '';
+      });
+  }
+
   try {
     pendingFilter = (new URLSearchParams(window.location.search).get('cat') || '').replace(/[^a-z0-9]/gi, '') || null;
   } catch (e) {
@@ -762,11 +828,113 @@
       });
   }
 
+  /* ---------------- partner inquiry: country → real ports ---------------- */
+  var partnerCountries = null;
+
+  function countryName(country) {
+    return (country && country.name && (country.name[lang] || country.name.en)) || '';
+  }
+
+  function findCountry(countries, name) {
+    for (var i = 0; i < countries.length; i++) {
+      if (countries[i].name.en === name) return countries[i];
+    }
+    return null;
+  }
+
+  function buildCountryOptions(select, countries) {
+    var priority = countries.filter(function (c) { return c.priority; });
+    var others = countries.filter(function (c) { return !c.priority; });
+
+    select.innerHTML = '<option value="" data-en="Select a country">' + esc(t('Select a country')) + '</option>';
+
+    function addGroup(labelKey, items) {
+      if (!items.length) return;
+      var og = doc.createElement('optgroup');
+      og.setAttribute('data-group-key', labelKey);
+      og.label = t(labelKey);
+      items.forEach(function (c) {
+        var opt = doc.createElement('option');
+        opt.value = c.name.en;
+        opt.setAttribute('data-code', c.code);
+        opt.setAttribute('data-en', c.name.en);
+        opt.setAttribute('data-ar', c.name.ar || c.name.en);
+        opt.setAttribute('data-ru', c.name.ru || c.name.en);
+        opt.textContent = countryName(c);
+        og.appendChild(opt);
+      });
+      select.appendChild(og);
+    }
+
+    addGroup('Priority markets — Egypt, Middle East, Central Asia', priority);
+    addGroup('All other countries', others);
+  }
+
+  function fillPorts(portSelect, countries, countryNameValue) {
+    var country = findCountry(countries, countryNameValue);
+    var ports = (country && country.ports) || [];
+    var html = '<option value="" data-en="Select a port">' + esc(t('Select a port')) + '</option>';
+    if (ports.length) {
+      ports.forEach(function (p) {
+        html += '<option value="' + esc(p) + '">' + esc(p) + '</option>';
+      });
+    } else {
+      html += '<option value="Main seaport — please specify" data-en="Main seaport — please specify">' +
+        esc(t('Main seaport — please specify')) + '</option>';
+    }
+    portSelect.innerHTML = html;
+  }
+
+  function refreshPartnerGroupLabels() {
+    doc.querySelectorAll('.partner-country optgroup[data-group-key]').forEach(function (og) {
+      og.label = t(og.getAttribute('data-group-key'));
+    });
+  }
+
+  function initPartnerMarket() {
+    var countrySelect = doc.getElementById('partnerCountry');
+    var portSelect = doc.getElementById('partnerPort');
+    if (!countrySelect || !portSelect) return;
+
+    fetchJson('content/countries.json?v=' + ASSET_V)
+      .then(function (data) {
+        partnerCountries = (data && data.countries) || [];
+        buildCountryOptions(countrySelect, partnerCountries);
+        fillPorts(portSelect, partnerCountries, '');
+        applyLang(lang, { silent: true });
+        refreshPartnerGroupLabels();
+        countrySelect.addEventListener('change', function () {
+          fillPorts(portSelect, partnerCountries, countrySelect.value);
+        });
+      })
+      .catch(function () {
+        /* fallback: plain text inputs so the form still works without the data file */
+        var countryFallback = doc.createElement('input');
+        countryFallback.id = 'partnerCountry';
+        countryFallback.name = 'Country';
+        countryFallback.type = 'text';
+        countryFallback.required = true;
+        countryFallback.maxLength = 120;
+        countryFallback.placeholder = 'Saudi Arabia';
+        countrySelect.parentNode.replaceChild(countryFallback, countrySelect);
+        var portFallback = doc.createElement('input');
+        portFallback.id = 'partnerPort';
+        portFallback.name = 'Destination port';
+        portFallback.type = 'text';
+        portFallback.required = true;
+        portFallback.maxLength = 120;
+        portFallback.placeholder = 'Jeddah';
+        portSelect.parentNode.replaceChild(portFallback, portSelect);
+      });
+  }
+
   renderList({ gridId: 'productGrid', url: 'content/products.json?v=' + ASSET_V, template: categoryRow });
   renderList({ gridId: 'updateGrid', url: 'content/updates.json?v=' + ASSET_V, template: updateCard, pinnedFirst: true });
   renderList({ gridId: 'latestGrid', url: 'content/updates.json?v=' + ASSET_V, template: updateCard, limit: 3, pinnedFirst: true });
   renderCategoryPage();
   renderSocketPage();
+  renderKnowledge();
+  initPartnerMarket();
 
   if (doc.querySelector('[data-rate-note]') && !doc.getElementById('categoryProductGrid')) {
     loadRate().then(function (info) {

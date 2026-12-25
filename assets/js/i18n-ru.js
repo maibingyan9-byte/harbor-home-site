@@ -1282,4 +1282,14 @@ window.SITE_RU = {
   "3,500": "3,500",
   "4,000": "4,000",
   "6,500": "6,500",
-  "LED strip 220V 2835 10mm 240 LEDs with IC, 10m per roll, IP20": "Светодиодная лента 220 В 2835, ширина 10 мм, 240 светодиодов с IC, рулон 10 м, IP20"};
+  "LED strip 220V 2835 10mm 240 LEDs with IC, 10m per roll, IP20": "Светодиодная лента 220 В 2835, ширина 10 мм, 240 светодиодов с IC, рулон 10 м, IP20",
+  "Select a country": "Выберите страну",
+  "Select a port": "Выберите порт",
+  "Main seaport — please specify": "Основной морской порт — укажите",
+  "Priority markets — Egypt, Middle East, Central Asia": "Приоритетные рынки — Египет, Ближний Восток, Центральная Азия",
+  "All other countries": "Все остальные страны",
+  "Multiple categories / mixed container": "Несколько категорий / сборный контейнер",
+  "Sockets & switches": "Розетки и выключатели",
+  "View finishes →": "Смотреть отделки →",
+  "Application Q&A will be published here": "Здесь будут опубликованы вопросы и ответы по применению"
+};

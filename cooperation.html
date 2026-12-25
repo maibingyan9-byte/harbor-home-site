@@ -19,7 +19,7 @@
 <link rel="icon" href="assets/img/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
-<link rel="stylesheet" href="assets/css/style.css?v=202612252400">
+<link rel="stylesheet" href="assets/css/style.css?v=202612260100">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="alternate" hreflang="en" href="https://aofandisi.com/cooperation.html">
 <link rel="alternate" hreflang="ar" href="https://aofandisi.com/cooperation.html?lang=ar">
@@ -482,8 +482,15 @@
               <label for="partnerCompany" data-en="Company name">Company name</label>
               <input id="partnerCompany" name="Company" type="text" required maxlength="120" autocomplete="organization">
 
-              <label for="partnerMarket" data-en="Country / destination port">Country / destination port</label>
-              <input id="partnerMarket" name="Country / destination port" type="text" required maxlength="120" placeholder="Saudi Arabia / Jeddah" data-placeholder-en="Saudi Arabia / Jeddah">
+              <label for="partnerCountry" data-en="Country">Country</label>
+              <select id="partnerCountry" class="partner-country" name="Country" required>
+                <option value="" data-en="Select a country">Select a country</option>
+              </select>
+
+              <label for="partnerPort" data-en="Destination port">Destination port</label>
+              <select id="partnerPort" name="Destination port" required>
+                <option value="" data-en="Select a port">Select a port</option>
+              </select>
 
               <label for="partnerVolume" data-en="Annual purchase volume">Annual purchase volume</label>
               <select id="partnerVolume" name="Annual purchase volume" required>
@@ -496,7 +503,22 @@
               </select>
 
               <label for="partnerCategories" data-en="Main product categories">Main product categories</label>
-              <input id="partnerCategories" name="Main product categories" type="text" required maxlength="200" placeholder="Ceiling lights, downlights, track lights…" data-placeholder-en="Ceiling lights, downlights, track lights…">
+              <select id="partnerCategories" name="Main product categories" required>
+                <option value="" data-en="Select a category">Select a category</option>
+                <option value="Pendant Light" data-en="Pendant Light">Pendant Light</option>
+                <option value="Ceiling Light" data-en="Ceiling Light">Ceiling Light</option>
+                <option value="Office Panel Light" data-en="Office Panel Light">Office Panel Light</option>
+                <option value="Downlight" data-en="Downlight">Downlight</option>
+                <option value="Lighting Bracket" data-en="Lighting Bracket">Lighting Bracket</option>
+                <option value="Track Light" data-en="Track Light">Track Light</option>
+                <option value="Grille Light / Flood Light" data-en="Grille Light / Flood Light">Grille Light / Flood Light</option>
+                <option value="Wall Lamp / Sconce" data-en="Wall Lamp / Sconce">Wall Lamp / Sconce</option>
+                <option value="Track Aluminium Profile" data-en="Track Aluminium Profile">Track Aluminium Profile</option>
+                <option value="LED Strip Light" data-en="LED Strip Light">LED Strip Light</option>
+                <option value="Mirror Light" data-en="Mirror Light">Mirror Light</option>
+                <option value="Sockets & switches" data-en="Sockets & switches">Sockets &amp; switches</option>
+                <option value="Multiple categories / mixed container" data-en="Multiple categories / mixed container">Multiple categories / mixed container</option>
+              </select>
 
               <label for="partnerSetup" data-en="Current sourcing setup">Current sourcing setup</label>
               <select id="partnerSetup" name="Current sourcing setup">
@@ -833,9 +855,9 @@
   </div>
 </footer>
 
-<script src="assets/js/i18n-ar.js?v=202612252400"></script>
-<script src="assets/js/i18n-ru.js?v=202612252400"></script>
-<script src="assets/js/app.js?v=202612252400"></script>
+<script src="assets/js/i18n-ar.js?v=202612260100"></script>
+<script src="assets/js/i18n-ru.js?v=202612260100"></script>
+<script src="assets/js/app.js?v=202612260100"></script>
 <div class="wa">
   <div class="wa__menu">
     <a href="https://wa.me/8615515445998" target="_blank" rel="noopener"><b>Mariam</b><span>+86 155 1544 5998</span></a>

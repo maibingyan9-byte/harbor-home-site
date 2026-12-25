@@ -1679,6 +1679,22 @@ html[dir="rtl"] .ccard__plan { padding-left: 0; padding-right: 18px; }
   .prod-row__thumb { width: 68px; height: 52px; }
 }
 
+/* socket rows reuse the catalog-row pattern */
+button.prod-row__thumb { border: 0; padding: 0; cursor: pointer; }
+button.prod-row__go { background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
+.prod-row__finishes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.prod-row__finish {
+  width: 40px;
+  height: 30px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--sand);
+  cursor: pointer;
+}
+.prod-row__finish img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
 /* ---------- USD price ---------- */
 .price-cny { display: block; }
 .price-usd {
@@ -2311,6 +2327,41 @@ html[dir="rtl"] .lang { direction: ltr; }
 .knowledge-rule { margin-top: 8px; padding: 8px 10px; font-size: 12.5px !important; color: var(--accent-dark); background: var(--accent-soft); border-radius: 8px; }
 .knowledge-list { display: grid; gap: 5px; padding-inline-start: 18px; }
 .knowledge-list li { font-size: 13px; line-height: 1.65; }
+
+/* application know-how cards (15 Q&A) */
+.tag--knowledge { background: #f3efe3; color: #7a6535; }
+.kcard-list { display: grid; gap: 14px; }
+.kcard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 28px;
+  padding: 20px 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.kcard__q .tag { margin-bottom: 10px; }
+.kcard__q h3 { margin: 0; font-size: 1.02rem; line-height: 1.45; color: var(--ink); }
+.kcard__a p { margin: 0 0 10px; font-size: .92rem; line-height: 1.7; color: var(--body); }
+.kcard__a p:last-child { margin-bottom: 0; }
+.kcard__list { margin: 0 0 10px; padding-inline-start: 18px; display: grid; gap: 6px; }
+.kcard__list li { font-size: .9rem; line-height: 1.65; color: var(--body); }
+.kcard__note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 4px;
+  background: var(--soft);
+  font-size: .88rem;
+}
+@media (min-width: 800px) {
+  .kcard { grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .kcard { padding: 18px; }
+}
+
 .knowledge-cta { display: grid; gap: 16px; align-items: center; margin-top: 20px; padding: 20px 22px; background: var(--navy); border-radius: 16px; color: rgba(255,255,255,.75); }
 .knowledge-cta h3 { color: #fff; font-size: 20px; margin-bottom: 4px; }
 .knowledge-cta p { font-size: 13px; }

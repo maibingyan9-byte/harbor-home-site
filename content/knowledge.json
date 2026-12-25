@@ -1,0 +1,474 @@
+{
+  "meta": {
+    "updated": "2026-12-25",
+    "note": "Application know-how: 15 lighting Q&A items, English / Arabic / Russian.",
+    "source": "照明应用专业问答手册"
+  },
+  "items": [
+    {
+      "id": "2026-12-21-know-01",
+      "seq": 1,
+      "category_en": "Colour temperature & rooms",
+      "category_ar": "درجة اللون والمساحات",
+      "category_ru": "Цветовая температура и помещения",
+      "title_en": "Which colour temperature should each room use — is there a standard?",
+      "title_ar": "أي درجة لون تناسب كل مساحة — وهل هناك معيار عام؟",
+      "title_ru": "Какую цветовую температуру использовать в каждом помещении — есть ли стандарт?",
+      "answer_en": "This is the question end users ask most often. Answer it room by room instead of giving one number for the whole project:",
+      "answer_ar": "هذا أكثر سؤال يطرحه المستخدم النهائي. أجب عنه مساحة بمساحة بدل إعطاء رقم واحد للمشروع كله:",
+      "answer_ru": "Это самый частый вопрос конечных пользователей. Отвечайте по помещениям, а не одной цифрой на весь проект:",
+      "points_en": [
+        "Bedrooms and dining rooms: 2700–3000K warm white. It relaxes people and makes food look appetising.",
+        "Living rooms and studies: 3500–4000K neutral. Bright without feeling cold, and it works for hosting guests and for reading.",
+        "Kitchens and bathrooms: 4000–5000K cool white. Close to daylight, so stains show and food colours read true.",
+        "Children's and elderly rooms: 2700–3500K. Less blue light, with enough brightness without harshness."
+      ],
+      "points_ar": [
+        "غرف النوم وغرف الطعام: 2700–3000 كلفن أبيض دافئ. يمنح إحساساً بالراحة ويجعل الطعام يبدو شهياً.",
+        "غرف المعيشة والمكاتب المنزلية: 3500–4000 كلفن محايد. سطوع دون برودة، ومناسب للاستضافة والقراءة.",
+        "المطابخ والحمامات: 4000–5000 كلفن أبيض بارد. قريب من ضوء النهار، فتكشف البقع وتُظهر ألوان الطعام كما هي.",
+        "غرف الأطفال وكبار السن: 2700–3500 كلفن. ضوء أقل زرقة وسطوع كافٍ دون إيذاء للعين."
+      ],
+      "points_ru": [
+        "Спальни и столовые: 2700–3000K тёплый белый. Он успокаивает и делает еду аппетитнее.",
+        "Гостиные и кабинеты: 3500–4000K нейтральный. Ярко, но не холодно; подходит для приёма гостей и чтения.",
+        "Кухни и ванные: 4000–5000K холодный белый. Близок к дневному свету, поэтому загрязнения и цвет продуктов видны точно.",
+        "Детские и комнаты пожилых: 2700–3500K. Меньше синего света, яркости достаточно без резкости."
+      ],
+      "note_en": "Golden rule: within one sight line keep the difference under 500K, or the eye reads a visible seam between rooms.",
+      "note_ar": "القاعدة الذهبية: داخل مجال النظر الواحد لا يزيد فرق درجة اللون عن 500 كلفن، وإلا يظهر انقطاع واضح بين المساحات.",
+      "note_ru": "Золотое правило: в пределах одной линии обзора разница не должна превышать 500K, иначе глаз видит заметный шов между помещениями."
+    },
+    {
+      "id": "2026-12-21-know-02",
+      "seq": 2,
+      "category_en": "Colour temperature & rooms",
+      "category_ar": "درجة اللون والمساحات",
+      "category_ru": "Цветовая температура и помещения",
+      "title_en": "A client says the lighting at home looks 'inconsistent'. What usually causes it?",
+      "title_ar": "يقول العميل إن إضاءة المنزل تبدو «غير متناسقة». ما السبب عادة؟",
+      "title_ru": "Клиент говорит, что освещение в доме выглядит «несогласованным». В чём обычно причина?",
+      "answer_en": "Nine cases out of ten are mixed colour temperatures: 3000K in the living room, 4000K in the dining room, and the difference is obvious the moment you stand in one room and look into the other.",
+      "answer_ar": "تسع حالات من عشر تكون بسبب خلط درجات اللون: 3000 كلفن في غرفة المعيشة و4000 كلفن في غرفة الطعام، والفرق يظهر بمجرد الوقوف في غرفة والنظر إلى الأخرى.",
+      "answer_ru": "В девяти случаях из десяти причина — смешение цветовых температур: 3000K в гостиной, 4000K в столовой, и разница видна сразу, как только встать в одной комнате и посмотреть в другую.",
+      "points_en": [
+        "Plan one colour temperature for each open space before installation, not room by room.",
+        "Buy the same brand and the same production batch so the LED bins match.",
+        "Specify colour consistency of 5 SDCM or better; between brands that shift is the first thing a client notices."
+      ],
+      "points_ar": [
+        "خطّط لدرجة لون واحدة لكل مساحة مفتوحة قبل التركيب، لا غرفة بغرفة.",
+        "اشترِ من العلامة نفسها والدفعة نفسها حتى تتطابق شرائح الليد.",
+        "اطلب ثبات لون بحدود 5 SDCM أو أفضل؛ الفرق بين العلامات هو أول ما يلاحظه العميل."
+      ],
+      "points_ru": [
+        "Планируйте одну цветовую температуру на каждое открытое пространство до монтажа, а не по комнатам.",
+        "Покупайте один бренд и одну партию, чтобы светодиодные бины совпадали.",
+        "Указывайте согласованность цвета 5 SDCM или лучше; разница между брендами — первое, что замечает клиент."
+      ],
+      "note_en": "",
+      "note_ar": "",
+      "note_ru": ""
+    },
+    {
+      "id": "2026-12-21-know-03",
+      "seq": 3,
+      "category_en": "Colour temperature & rooms",
+      "category_ar": "درجة اللون والمساحات",
+      "category_ru": "Цветовая температура и помещения",
+      "title_en": "Does ceiling height change the colour temperature you should choose?",
+      "title_ar": "هل يؤثر ارتفاع السقف على اختيار درجة اللون؟",
+      "title_ru": "Влияет ли высота потолка на выбор цветовой температуры?",
+      "answer_en": "Yes. Low ceilings need warmer light, and tall spaces can take cooler light without feeling empty:",
+      "answer_ar": "نعم. الأسقف المنخفضة تحتاج ضوءاً أدفأ، والمساحات العالية تحتمل ضوءاً أبرد دون أن تبدو فارغة:",
+      "answer_ru": "Да. Низким потолкам нужен более тёплый свет, а высокие пространства выдерживают более холодный свет, не выглядя пустыми:",
+      "points_en": [
+        "Below 2.7 m: 3000K warm white — the space feels comfortable, not compressed.",
+        "2.7–3.0 m: 3000–3500K.",
+        "Above 3.0 m: 3500–4000K, so the volume does not look hollow."
+      ],
+      "points_ar": [
+        "أقل من 2.7 م: 3000 كلفن أبيض دافئ — تبدو المساحة مريحة وغير مضغوطة.",
+        "من 2.7 إلى 3.0 م: 3000–3500 كلفن.",
+        "أكثر من 3.0 م: 3500–4000 كلفن حتى لا يبدو الحجم خاوياً."
+      ],
+      "points_ru": [
+        "Ниже 2,7 м: 3000K тёплый белый — пространство ощущается уютным, не сжатым.",
+        "2,7–3,0 м: 3000–3500K.",
+        "Выше 3,0 м: 3500–4000K, чтобы объём не казался пустым."
+      ],
+      "note_en": "",
+      "note_ar": "",
+      "note_ru": ""
+    },
+    {
+      "id": "2026-12-21-know-04",
+      "seq": 4,
+      "category_en": "Retail & hospitality",
+      "category_ar": "التجزئة والضيافة",
+      "category_ru": "Розница и HoReCa",
+      "title_en": "In a mall or hotel, how do you split colour temperature between zones?",
+      "title_ar": "في مركز تجاري أو فندق، كيف توزّع درجة اللون بين المناطق؟",
+      "title_ru": "Как в торговом центре или отеле распределить цветовую температуру по зонам?",
+      "answer_en": "Commercial projects work on one principle: one zone, one colour temperature.",
+      "answer_ar": "المشاريع التجارية تقوم على مبدأ واحد: منطقة واحدة، درجة لون واحدة.",
+      "answer_ru": "Коммерческие проекты строятся на одном принципе: одна зона — одна цветовая температура.",
+      "points_en": [
+        "Restaurants and food courts: 2700K warm white, for atmosphere and appetite.",
+        "Fashion retail: 4000K neutral, so garment colours read accurately.",
+        "Jewellery and gold: 2700–3000K warm white with a narrow 10–15° beam, to bring out metal lustre and stone fire.",
+        "Supermarket fresh produce: 4000–5000K cool white with Ra≥95, so fruit and vegetables look fresh.",
+        "Cosmetics: 3000–3500K warm white with Ra≥90, mimicking a dressing-table light and flattering skin.",
+        "Car parks and back of house: 5000K neutral, for clarity and safety."
+      ],
+      "points_ar": [
+        "المطاعم ومناطق الطعام: 2700 كلفن أبيض دافئ للجو الشهي.",
+        "متاجر الأزياء: 4000 كلفن محايد لإظهار ألوان الأقمشة بدقة.",
+        "المجوهرات والذهب: 2700–3000 كلفن أبيض دافئ مع شعاع ضيق 10–15° لإبراز لمعان المعدن ولمعان الحجر.",
+        "الخضار والفواكه في السوبرماركت: 4000–5000 كلفن أبيض بارد مع Ra≥95 لإظهار النضارة.",
+        "مستحضرات التجميل: 3000–3500 كلفن دافئ مع Ra≥90 لمحاكاة ضوء التسريحة وإظهار البشرة بشكل أفضل.",
+        "مواقف السيارات والمناطق الخلفية: 5000 كلفن محايد للوضوح والسلامة."
+      ],
+      "points_ru": [
+        "Рестораны и фуд-корты: 2700K тёплый белый — для атмосферы и аппетита.",
+        "Модная розница: 4000K нейтральный, чтобы цвета одежды передавались точно.",
+        "Ювелирные изделия и золото: 2700–3000K тёплый белый с узким лучом 10–15°, чтобы подчеркнуть блеск металла и игру камня.",
+        "Свежие продукты в супермаркете: 4000–5000K холодный белый с Ra≥95, чтобы фрукты и овощи выглядели свежими.",
+        "Косметика: 3000–3500K тёплый белый с Ra≥90, имитирующий свет у туалетного столика и подчёркивающий кожу.",
+        "Парковки и подсобные зоны: 5000K нейтральный — для чёткости и безопасности."
+      ],
+      "note_en": "",
+      "note_ar": "",
+      "note_ru": ""
+    },
+    {
+      "id": "2026-12-21-know-05",
+      "seq": 5,
+      "category_en": "Retail & hospitality",
+      "category_ar": "التجزئة والضيافة",
+      "category_ru": "Розница и HoReCa",
+      "title_en": "How much does colour rendering (Ra) matter — and how do you answer 'why buy the expensive lamp'?",
+      "title_ar": "ما أهمية معامل تجسيد اللون (Ra) فعلاً — وكيف ترد على «لماذا أشتري لامبة أغلى»؟",
+      "title_ru": "Насколько важен индекс цветопередачи (Ra) — и как ответить на вопрос «зачем покупать дорогую лампу»?",
+      "answer_en": "Colour rendering decides how true objects look under the light. Ra≥80 is enough for general lighting; these areas need Ra≥90, sometimes ≥95:",
+      "answer_ar": "معامل التجسيد يحدد مدى صدق ألوان الأجسام تحت الضوء. Ra≥80 يكفي للإضاءة العامة، وهذه المساحات تحتاج Ra≥90 وأحياناً ≥95:",
+      "answer_ru": "Цветопередача определяет, насколько естественно предметы выглядят под светом. Ra≥80 достаточно для общего освещения; этим зонам нужно Ra≥90, иногда ≥95:",
+      "points_en": [
+        "Fashion stores: true fabric colour, so what the buyer sees matches the sample.",
+        "Jewellery: stone fire and metal lustre.",
+        "Cosmetics areas: accurate skin tone.",
+        "Restaurants: food that looks appetising.",
+        "Clinics and beauty rooms: reliable skin assessment."
+      ],
+      "points_ar": [
+        "متاجر الأزياء: لون قماش حقيقي، فيتطابق ما يراه المشتري مع العينة.",
+        "المجوهرات: لمعان الحجر ومعدن الإطار.",
+        "مناطق التجميل: درجة لون بشرة دقيقة.",
+        "المطاعم: طعام يبدو شهياً.",
+        "العيادات وغرف التجميل: تقييم موثوق للبشرة."
+      ],
+      "points_ru": [
+        "Магазины одежды: достоверный цвет ткани, чтобы покупатель видел то же, что в образце.",
+        "Ювелирные изделия: игра камня и блеск металла.",
+        "Зоны косметики: точный оттенок кожи.",
+        "Рестораны: аппетитный вид еды.",
+        "Клиники и косметические кабинеты: достоверная оценка кожи."
+      ],
+      "note_en": "A low-Ra fixture greys the merchandise out and costs the end buyer sales. That is why professional projects always specify high Ra.",
+      "note_ar": "الإضاءة المنخفضة التجسيد تُطفئ ألوان البضاعة وتكلف المشتري النهائي مبيعات. لهذا تشترط المشاريع الاحترافية تجسيداً عالياً.",
+      "note_ru": "Светильник с низким Ra делает товар серым и лишает конечного покупателя продаж. Поэтому профессиональные проекты всегда требуют высокий Ra."
+    },
+    {
+      "id": "2026-12-21-know-06",
+      "seq": 6,
+      "category_en": "Layered lighting",
+      "category_ar": "الإضاءة بدون نجفة مركزية",
+      "category_ru": "Многоуровневое освещение",
+      "title_en": "For layered lighting without a main fixture, how do downlights, spotlights and magnetic track differ?",
+      "title_ar": "في الإضاءة بدون نجفة مركزية، ما الفرق بين الداونلايت والسبوت والتراك المغناطيسي؟",
+      "title_ru": "При многоуровневом освещении без центральной люстры чем отличаются даунлайты, споты и магнитный трек?",
+      "answer_en": "The three do different jobs and cannot replace each other:",
+      "answer_ar": "الثلاثة تؤدي وظائف مختلفة ولا تُغني إحداها عن الأخرى:",
+      "answer_ru": "Эти три типа выполняют разные задачи и не заменяют друг друга:",
+      "points_en": [
+        "Downlights, 60–120° beam: the base layer, for even brightness across the room.",
+        "Spotlights, 15–45° beam: accents — wall washing, pictures, a coffee table.",
+        "Magnetic track: flexible and adjustable, for layouts that change."
+      ],
+      "points_ar": [
+        "الداونلايت بزاوية 60–120°: الطبقة الأساسية لتوزيع سطوع متساوٍ في الغرفة.",
+        "السبوت بزاوية 15–45°: إضاءة تركيز — غسل الجدران، اللوحات، طاولة القهوة.",
+        "التراك المغناطيسي: مرن وقابل للتعديل للمساحات التي يتغيّر توزيعها."
+      ],
+      "points_ru": [
+        "Даунлайты, луч 60–120°: базовый слой для равномерной яркости по всему помещению.",
+        "Споты, луч 15–45°: акценты — подсветка стен, картин, журнального столика.",
+        "Магнитный трек: гибкий и регулируемый — для планировок, которые меняются."
+      ],
+      "note_en": "The classic mistake is using spotlights as the base layer: the ceiling ends up covered in bright patches and glare when you look up.",
+      "note_ar": "الخطأ الشائع استخدام السبوت كطبقة أساسية، فتمتلئ الأسقف ببقع ضوء وتصدم العين عند النظر للأعلى.",
+      "note_ru": "Классическая ошибка — использовать споты как базовый слой: потолок покрывается яркими пятнами, а при взгляде вверх появляется слепящий свет."
+    },
+    {
+      "id": "2026-12-21-know-07",
+      "seq": 7,
+      "category_en": "Layered lighting",
+      "category_ar": "الإضاءة بدون نجفة مركزية",
+      "category_ru": "Многоуровневое освещение",
+      "title_en": "How many fittings does a layered lighting scheme need?",
+      "title_ar": "كم عدد الوحدات التي تحتاجها الإضاءة بدون نجفة؟",
+      "title_ru": "Сколько светильников нужно для многоуровневой схемы освещения?",
+      "answer_en": "For the base layer, allow 1.5–2 downlights per square metre. A 20 sqm living room therefore needs roughly 30–40 light points. For power, use area × 3–5W: 60–100W in total, split across 6–10 downlights of 7–10W.",
+      "answer_ar": "للطبقة الأساسية احسب 1.5–2 داونلايت لكل متر مربع. غرفة معيشة 20 م² تحتاج نحو 30–40 نقطة ضوء. وللقدرة استخدم المساحة × 3–5 واط: 60–100 واط إجمالاً، موزعة على 6–10 داونلايت بقدرة 7–10 واط.",
+      "answer_ru": "Для базового слоя закладывайте 1,5–2 даунлайта на квадратный метр. Гостиной 20 м² нужно примерно 30–40 световых точек. По мощности используйте площадь × 3–5 Вт: всего 60–100 Вт, распределённых на 6–10 даунлайтов по 7–10 Вт.",
+      "points_en": [],
+      "points_ar": [],
+      "points_ru": [],
+      "note_en": "",
+      "note_ar": "",
+      "note_ru": ""
+    },
+    {
+      "id": "2026-12-21-know-08",
+      "seq": 8,
+      "category_en": "Layered lighting",
+      "category_ar": "الإضاءة بدون نجفة مركزية",
+      "category_ru": "Многоуровневое освещение",
+      "title_en": "The client says the finished scheme is 'too dark' — or 'too harsh'. How do you fix it?",
+      "title_ar": "يقول العميل إن الإضاءة بعد التنفيذ داكنة جداً أو مؤذية. كيف تعالجها؟",
+      "title_ru": "Клиент говорит, что после монтажа освещение «слишком тёмное» или «слишком резкое». Как это исправить?",
+      "answer_en": "Diagnose by symptom:",
+      "answer_ar": "شخّص حسب العَرَض:",
+      "answer_ru": "Диагностируйте по симптому:",
+      "points_en": [
+        "Too dark: add indirect light (floor lamp, wall light, strip) or raise the wattage of the downlights.",
+        "Glare: switch to deep-baffle anti-glare spots or add a frosted lens, and angle the fixture away from the eye line.",
+        "Uneven patches: check spacing — 1.5–2 m between downlights, and keep wall-washing spots 30–50 cm off the wall."
+      ],
+      "points_ar": [
+        "داكنة جداً: أضف إضاءة غير مباشرة (أباجورة أرضية، إضاءة جدارية، شريط) أو ارفع قدرة الداونلايت.",
+        "وهج: استبدلها بسبوت بغرفة عميقة مضاد للوهج أو أضف عدسة مصنفرة، ووجّه الوحدة بعيداً عن خط النظر.",
+        "بقع غير متساوية: راجع المسافات — 1.5–2 م بين الداونلايت، وأبقِ سبوت غسل الجدار على 30–50 سم من الجدار."
+      ],
+      "points_ru": [
+        "Слишком тёмно: добавьте непрямой свет (торшер, бра, ленту) или увеличьте мощность даунлайтов.",
+        "Слепящий свет: перейдите на споты с глубоким отражателем и защитой от блёсткости либо добавьте матовую линзу и направьте светильник в сторону от линии взгляда.",
+        "Неравномерные пятна: проверьте шаг — 1,5–2 м между даунлайтами, а споты для подсветки стен держите в 30–50 см от стены."
+      ],
+      "note_en": "",
+      "note_ar": "",
+      "note_ru": ""
+    },
+    {
+      "id": "2026-12-21-know-09",
+      "seq": 9,
+      "category_en": "Glare & comfort",
+      "category_ar": "الوهج والراحة البصرية",
+      "category_ru": "Слепящий свет и комфорт",
+      "title_en": "What is glare, and why do clients say the light is 'too harsh'?",
+      "title_ar": "ما هو الوهج، ولماذا يقول العميل إن الضوء «مؤذٍ»؟",
+      "title_ru": "Что такое слепящий свет и почему клиенты говорят, что свет «слишком резкий»?",
+      "answer_en": "Glare is light entering the eye directly, or reflecting off a bright surface. The usual causes:",
+      "answer_ar": "الوهج هو ضوء يدخل العين مباشرة أو ينعكس عن سطح لامع. والأسباب المعتادة:",
+      "answer_ru": "Слепящий свет — это свет, попадающий в глаз напрямую или отражённый от яркой поверхности. Обычные причины:",
+      "points_en": [
+        "Spotlights with no anti-glare design — shallow reflector, no lens.",
+        "Fixtures mounted directly above the sofa, shining into the eye line.",
+        "Glossy fixtures opposite a TV wall, reflecting on the screen."
+      ],
+      "points_ar": [
+        "سبوت بلا تصميم مضاد للوهج — عاكس ضحل بلا عدسة.",
+        "وحدات مركبة فوق الأريكة مباشرة وتضيء في خط النظر.",
+        "وحدات لامعة مقابل جدار التلفاز فتنعكس على الشاشة."
+      ],
+      "points_ru": [
+        "Споты без антиблёсткости — неглубокий отражатель, нет линзы.",
+        "Светильники прямо над диваном, светящие в линию взгляда.",
+        "Глянцевые светильники напротив стены с телевизором, дающие отблеск на экране."
+      ],
+      "note_en": "Fix it with deep-baffle spots (shielding angle ≥30°), low-brightness shaded fittings opposite the TV, and matte finishes instead of glossy ones.",
+      "note_ar": "الحل: سبوت بغرفة عميقة (زاوية حجب ≥30°)، ووحدات خفيفة بمظلّل مقابل التلفاز، وتشطيبات مطفية بدل اللامعة.",
+      "note_ru": "Решение: споты с глубоким отражателем (угол защиты ≥30°), приглушённые светильники с рассеивателем напротив телевизора и матовые, а не глянцевые отделки."
+    },
+    {
+      "id": "2026-12-21-know-10",
+      "seq": 10,
+      "category_en": "Glare & comfort",
+      "category_ar": "الوهج والراحة البصرية",
+      "category_ru": "Слепящий свет и комфорт",
+      "title_en": "What does lighting for an elderly room need?",
+      "title_ar": "ما متطلبات إضاءة غرفة كبار السن؟",
+      "title_ru": "Каким должно быть освещение в комнате пожилого человека?",
+      "answer_en": "Older eyes need more light but tolerate glare less:",
+      "answer_ar": "عيون كبار السن تحتاج ضوءاً أكثر لكنها تتحمل الوهج أقل:",
+      "answer_ru": "Пожилым глазам нужно больше света, но они хуже переносят блёсткость:",
+      "points_en": [
+        "3000–4000K: enough brightness without the blue-rich end of the range.",
+        "Indirect light where possible, so nothing shines straight into the eye.",
+        "Wall lights on both sides of the bed, plus a motion-sensor strip under the bed frame for night trips.",
+        "Motion-sensor lighting in the corridor, ideally integrated with the handrail, to prevent falls."
+      ],
+      "points_ar": [
+        "3000–4000 كلفن: سطوع كافٍ دون الطرف الأزرق من المدى.",
+        "إضاءة غير مباشرة قدر الإمكان حتى لا يسقط الضوء في العين مباشرة.",
+        "إضاءة جدارية على جانبي السرير، وشريط بحساس حركة أسفل الإطار ليلاً.",
+        "إضاءة بحساس حركة في الممر، ويُفضّل دمجها مع الدرابزين لمنع السقوط."
+      ],
+      "points_ru": [
+        "3000–4000K: достаточно ярко, без синего края диапазона.",
+        "По возможности непрямой свет, чтобы ничего не светило прямо в глаза.",
+        "Бра с двух сторон кровати и лента с датчиком движения под каркасом кровати для ночных подъёмов.",
+        "Освещение с датчиком движения в коридоре, желательно совмещённое с поручнем, чтобы предотвратить падения."
+      ],
+      "note_en": "",
+      "note_ar": "",
+      "note_ru": ""
+    },
+    {
+      "id": "2026-12-21-know-11",
+      "seq": 11,
+      "category_en": "Product selection",
+      "category_ar": "اختيار المنتج",
+      "category_ru": "Подбор изделий",
+      "title_en": "How do you choose a beam angle — where do 15°, 24°, 36° and 60° belong?",
+      "title_ar": "كيف تختار زاوية الشعاع — وأين تُستخدم 15° و24° و36° و60°؟",
+      "title_ru": "Как выбрать угол луча — где применяются 15°, 24°, 36° и 60°?",
+      "answer_en": "Match the angle to the job, then combine them:",
+      "answer_ar": "طابق الزاوية مع الوظيفة ثم ادمجها:",
+      "answer_ru": "Подберите угол под задачу, затем комбинируйте:",
+      "points_en": [
+        "15–24° narrow: jewellery display, sculpture, tight accents.",
+        "24–45° medium: coffee tables, dining tables, wall washing.",
+        "60° and wider: general lighting in living rooms, bedrooms and corridors."
+      ],
+      "points_ar": [
+        "15–24° ضيقة: عرض المجوهرات، المنحوتات، التركيز المحدود.",
+        "24–45° متوسطة: طاولات القهوة، طاولات الطعام، غسل الجدران.",
+        "60° وأوسع: الإضاءة العامة في غرف المعيشة والنوم والممرات."
+      ],
+      "points_ru": [
+        "15–24° узкий: витрины с украшениями, скульптуры, точечные акценты.",
+        "24–45° средний: журнальные и обеденные столы, подсветка стен.",
+        "60° и шире: общее освещение гостиных, спален и коридоров."
+      ],
+      "note_en": "For a home, combine a 60°+ downlight base layer with 24–45° spots for accents.",
+      "note_ar": "في المنزل ادمج طبقة أساسية بداونلايت 60°+ مع سبوت 24–45° للتركيز.",
+      "note_ru": "Для дома сочетайте базовый слой из даунлайтов 60°+ со спотами 24–45° для акцентов."
+    },
+    {
+      "id": "2026-12-21-know-12",
+      "seq": 12,
+      "category_en": "Product selection",
+      "category_ar": "اختيار المنتج",
+      "category_ru": "Подбор изделий",
+      "title_en": "What is the relationship between wattage and brightness — is 'not bright enough' a wattage problem?",
+      "title_ar": "ما العلاقة بين القدرة والسطوع — وهل «الضوء غير كافٍ» مشكلة قدرة؟",
+      "title_ru": "Как связаны мощность и яркость — «недостаточно ярко» это проблема мощности?",
+      "answer_en": "Not exactly. Watt is consumption; brightness is measured in lumens. A 10W fixture at 100 lm/W is nearly twice as bright as one at 60 lm/W. Specify lumens, not watts — and high-efficacy fixtures cut energy use by 30% or more at the same output.",
+      "answer_ar": "ليس تماماً. الواط استهلاك، والسطوع يُقاس باللومن. وحدة 10 واط بكفاءة 100 لومن/واط أسطع بنحو الضعف من أخرى بكفاءة 60 لومن/واط. اطلب اللومن لا الواط — والوحدات عالية الكفاءة تقلل الاستهلاك 30% أو أكثر عند نفس الإخراج.",
+      "answer_ru": "Не совсем. Ватт — это потребление, а яркость измеряется в люменах. Светильник 10 Вт при 100 лм/Вт почти вдвое ярче, чем при 60 лм/Вт. Указывайте люмены, а не ватты — и светильники с высокой эффективностью снижают энергопотребление на 30% и более при той же светоотдаче.",
+      "points_en": [],
+      "points_ar": [],
+      "points_ru": [],
+      "note_en": "",
+      "note_ar": "",
+      "note_ru": ""
+    },
+    {
+      "id": "2026-12-21-know-13",
+      "seq": 13,
+      "category_en": "Product selection",
+      "category_ar": "اختيار المنتج",
+      "category_ru": "Подбор изделий",
+      "title_en": "What does the IP rating mean, and how do you choose for outdoors and bathrooms?",
+      "title_ar": "ماذا يعني تصنيف IP، وكيف تختار للخارج والحمامات؟",
+      "title_ru": "Что означает степень защиты IP и как выбрать светильник для улицы и ванной?",
+      "answer_en": "The IP code gives dust and water protection: the first digit is dust (0–6), the second is water (0–8).",
+      "answer_ar": "رمز IP يحدد الحماية من الغبار والماء: الرقم الأول للغبار (0–6) والثاني للماء (0–8).",
+      "answer_ru": "Код IP обозначает защиту от пыли и воды: первая цифра — пыль (0–6), вторая — вода (0–8).",
+      "points_en": [
+        "IP20: dry indoor rooms — living rooms, bedrooms.",
+        "IP44: bathroom wet zones and balconies (splash-proof).",
+        "IP65: under canopies outdoors, kitchens (jet-proof).",
+        "IP66–67: fully exposed outdoor and in-ground fittings (heavy rain, short immersion)."
+      ],
+      "points_ar": [
+        "IP20: مساحات داخلية جافة — غرف المعيشة والنوم.",
+        "IP44: المناطق الرطبة في الحمام والشرفات (مقاوم للرش).",
+        "IP65: تحت المظلات في الخارج والمطابخ (مقاوم للنفث).",
+        "IP66–67: وحدات خارجية مكشوفة ومدفونة (أمطار غزيرة أو غمر قصير)."
+      ],
+      "points_ru": [
+        "IP20: сухие внутренние помещения — гостиные, спальни.",
+        "IP44: влажные зоны ванной и балконы (защита от брызг).",
+        "IP65: под навесами на улице, кухни (защита от струй).",
+        "IP66–67: открытые уличные и встраиваемые в грунт светильники (сильный дождь, кратковременное погружение)."
+      ],
+      "note_en": "Outdoor fittings should be IP65 or better, with surge and corrosion protection.",
+      "note_ar": "الوحدات الخارجية يجب أن تكون IP65 أو أفضل، مع حماية من الصواعق والتآكل.",
+      "note_ru": "Уличные светильники должны быть IP65 или выше, с защитой от импульсных перенапряжений и коррозии."
+    },
+    {
+      "id": "2026-12-21-know-14",
+      "seq": 14,
+      "category_en": "Smart lighting",
+      "category_ar": "الإضاءة الذكية",
+      "category_ru": "Умное освещение",
+      "title_en": "Can smart lamps change colour temperature — and what should the client check?",
+      "title_ar": "هل يمكن للمصابيح الذكية تغيير درجة اللون — وما الذي يجب أن يتحقق منه العميل؟",
+      "title_ru": "Могут ли умные лампы менять цветовую температуру — и что должен проверить клиент?",
+      "answer_en": "Tunable white usually covers 2700–6500K continuously: 4000K for daytime alertness, 3000K at night. Before quoting, confirm:",
+      "answer_ar": "الأبيض القابل للتعديل يغطي عادة 2700–6500 كلفن بشكل متصل: 4000 كلفن للنهار و3000 كلفن ليلاً. قبل العرض تأكد من:",
+      "answer_ru": "Настраиваемый белый обычно покрывает 2700–6500K непрерывно: 4000K для дневной бодрости, 3000K вечером. Перед предложением уточните:",
+      "points_en": [
+        "The dimming protocol: DALI, 0-10V, TRIAC, WiFi or Bluetooth.",
+        "Compatibility with the client's existing system — Alexa, Google Home, HomeKit.",
+        "That the colour temperature is set once and left alone; constant sweeping shortens driver life."
+      ],
+      "points_ar": [
+        "بروتوكول التعتيم: DALI أو 0-10V أو TRIAC أو WiFi أو Bluetooth.",
+        "التوافق مع نظام العميل الحالي — Alexa أو Google Home أو HomeKit.",
+        "ضبط درجة اللون مرة وتركها؛ التغيير المستمر يقصّر عمر الدرايفر."
+      ],
+      "points_ru": [
+        "Протокол диммирования: DALI, 0–10V, TRIAC, WiFi или Bluetooth.",
+        "Совместимость с существующей системой клиента — Alexa, Google Home, HomeKit.",
+        "Что цветовую температуру настраивают один раз и оставляют; постоянное переключение сокращает срок службы драйвера."
+      ],
+      "note_en": "",
+      "note_ar": "",
+      "note_ru": ""
+    },
+    {
+      "id": "2026-12-21-know-15",
+      "seq": 15,
+      "category_en": "Smart lighting",
+      "category_ar": "الإضاءة الذكية",
+      "category_ru": "Умное освещение",
+      "title_en": "Is smart lighting expensive — what do you offer a client on a tight budget?",
+      "title_ar": "هل الإضاءة الذكية مكلفة — وما تعرضه على عميل بميزانية محدودة؟",
+      "title_ru": "Умное освещение — это дорого? Что предложить клиенту с ограниченным бюджетом?",
+      "answer_en": "Not necessarily. Stage it:",
+      "answer_ar": "ليس بالضرورة. نفّذها على مراحل:",
+      "answer_ru": "Не обязательно. Внедряйте поэтапно:",
+      "points_en": [
+        "Entry level: tunable-white ceiling lights or downlights in the living room and bedrooms — a small increase.",
+        "Advanced: whole-home DALI or 0-10V dimming, suited to commercial projects.",
+        "Budget route: skip recessed downlights that need a false ceiling and use surface-mounted track — no ceiling work, and fittings can be added later."
+      ],
+      "points_ar": [
+        "المستوى الأول: إنارة سقف أو داونلايت قابلة لتعديل درجة اللون في المعيشة وغرف النوم — زيادة بسيطة.",
+        "المتقدم: تعتيم DALI أو 0-10V لكل المنزل، مناسب للمشاريع التجارية.",
+        "الحل الاقتصادي: تجاوز الداونلايت المدمج الذي يحتاج سقفاً معلقاً واستخدم تراكاً سطحياً — دون أعمال سقف، ويمكن زيادة الوحدات لاحقاً."
+      ],
+      "points_ru": [
+        "Начальный уровень: потолочные светильники или даунлайты с настраиваемым белым в гостиной и спальнях — небольшое удорожание.",
+        "Продвинутый: диммирование DALI или 0–10V на весь дом — для коммерческих проектов.",
+        "Экономный путь: откажитесь от встраиваемых даунлайтов, требующих подвесного потолка, и используйте накладной трек — без работ по потолку, а светильники можно добавлять позже."
+      ],
+      "note_en": "",
+      "note_ar": "",
+      "note_ru": ""
+    }
+  ]
+}

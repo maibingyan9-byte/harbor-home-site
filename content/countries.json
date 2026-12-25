@@ -1,0 +1,2477 @@
+{
+  "meta": {
+    "updated": "2026-12-25",
+    "note": "Countries with CLDR EN/AR/RU names and major seaports. Priority markets (Egypt, Middle East, Central Asia) first."
+  },
+  "countries": [
+    {
+      "code": "EG",
+      "name": {
+        "en": "Egypt",
+        "ar": "مصر",
+        "ru": "Египет"
+      },
+      "priority": true,
+      "ports": [
+        "Alexandria",
+        "El Dekheila",
+        "Damietta",
+        "Port Said",
+        "Port Said East",
+        "Suez",
+        "Ain Sokhna",
+        "Safaga",
+        "Adabiya"
+      ]
+    },
+    {
+      "code": "SA",
+      "name": {
+        "en": "Saudi Arabia",
+        "ar": "السعودية",
+        "ru": "Саудовская Аравия"
+      },
+      "priority": true,
+      "ports": [
+        "Jeddah (Jeddah Islamic Port)",
+        "King Abdullah Port (Rabigh)",
+        "King Abdulaziz Port (Dammam)",
+        "Jubail Commercial Port",
+        "Yanbu Commercial Port",
+        "Jazan Port",
+        "Ras Al Khair",
+        "Riyadh Dry Port"
+      ]
+    },
+    {
+      "code": "AE",
+      "name": {
+        "en": "United Arab Emirates",
+        "ar": "الإمارات",
+        "ru": "ОАЭ"
+      },
+      "priority": true,
+      "ports": [
+        "Jebel Ali",
+        "Port Rashid (Dubai)",
+        "Khalifa Port (Abu Dhabi)",
+        "Zayed Port (Abu Dhabi)",
+        "Khor Fakkan",
+        "Fujairah",
+        "Khalid Port (Sharjah)",
+        "Ajman",
+        "Saqr Port (Ras Al Khaimah)",
+        "Hamriyah"
+      ]
+    },
+    {
+      "code": "QA",
+      "name": {
+        "en": "Qatar",
+        "ar": "قطر",
+        "ru": "Катар"
+      },
+      "priority": true,
+      "ports": [
+        "Hamad Port",
+        "Doha Port",
+        "Mesaieed",
+        "Ras Laffan",
+        "Al Ruwais"
+      ]
+    },
+    {
+      "code": "KW",
+      "name": {
+        "en": "Kuwait",
+        "ar": "الكويت",
+        "ru": "Кувейт"
+      },
+      "priority": true,
+      "ports": [
+        "Shuwaikh",
+        "Shuaiba",
+        "Mina Al Ahmadi",
+        "Mina Abdullah",
+        "Doha Port (Kuwait)"
+      ]
+    },
+    {
+      "code": "BH",
+      "name": {
+        "en": "Bahrain",
+        "ar": "البحرين",
+        "ru": "Бахрейн"
+      },
+      "priority": true,
+      "ports": [
+        "Khalifa Bin Salman Port",
+        "Mina Salman"
+      ]
+    },
+    {
+      "code": "OM",
+      "name": {
+        "en": "Oman",
+        "ar": "عُمان",
+        "ru": "Оман"
+      },
+      "priority": true,
+      "ports": [
+        "Sohar",
+        "Salalah",
+        "Sultan Qaboos Port (Muscat)",
+        "Duqm",
+        "Khasab",
+        "Shinas"
+      ]
+    },
+    {
+      "code": "YE",
+      "name": {
+        "en": "Yemen",
+        "ar": "اليمن",
+        "ru": "Йемен"
+      },
+      "priority": true,
+      "ports": [
+        "Aden",
+        "Hodeidah",
+        "Mukalla",
+        "Salif",
+        "Ras Isa"
+      ]
+    },
+    {
+      "code": "JO",
+      "name": {
+        "en": "Jordan",
+        "ar": "الأردن",
+        "ru": "Иордания"
+      },
+      "priority": true,
+      "ports": [
+        "Aqaba"
+      ]
+    },
+    {
+      "code": "LB",
+      "name": {
+        "en": "Lebanon",
+        "ar": "لبنان",
+        "ru": "Ливан"
+      },
+      "priority": true,
+      "ports": [
+        "Beirut",
+        "Tripoli",
+        "Saida"
+      ]
+    },
+    {
+      "code": "SY",
+      "name": {
+        "en": "Syria",
+        "ar": "سوريا",
+        "ru": "Сирия"
+      },
+      "priority": true,
+      "ports": [
+        "Latakia",
+        "Tartus"
+      ]
+    },
+    {
+      "code": "IQ",
+      "name": {
+        "en": "Iraq",
+        "ar": "العراق",
+        "ru": "Ирак"
+      },
+      "priority": true,
+      "ports": [
+        "Umm Qasr",
+        "Khor Al Zubair",
+        "Abu Flous",
+        "Basra (Al Maqal)"
+      ]
+    },
+    {
+      "code": "IL",
+      "name": {
+        "en": "Israel",
+        "ar": "إسرائيل",
+        "ru": "Израиль"
+      },
+      "priority": true,
+      "ports": [
+        "Haifa",
+        "Ashdod",
+        "Eilat",
+        "Hadera"
+      ]
+    },
+    {
+      "code": "PS",
+      "name": {
+        "en": "Palestine",
+        "ar": "فلسطين",
+        "ru": "Палестина"
+      },
+      "priority": true,
+      "ports": [
+        "Gaza"
+      ]
+    },
+    {
+      "code": "IR",
+      "name": {
+        "en": "Iran",
+        "ar": "إيران",
+        "ru": "Иран"
+      },
+      "priority": true,
+      "ports": [
+        "Shahid Rajaee (Bandar Abbas)",
+        "Bandar Imam Khomeini",
+        "Bushehr",
+        "Chabahar",
+        "Bandar Anzali",
+        "Khorramshahr"
+      ]
+    },
+    {
+      "code": "TR",
+      "name": {
+        "en": "Turkey",
+        "ar": "تركيا",
+        "ru": "Турция"
+      },
+      "priority": true,
+      "ports": [
+        "Ambarli (Istanbul)",
+        "Mersin",
+        "Alsancak (Izmir)",
+        "Gemlik",
+        "Derince",
+        "Iskenderun",
+        "Samsun",
+        "Trabzon",
+        "Antalya"
+      ]
+    },
+    {
+      "code": "CY",
+      "name": {
+        "en": "Cyprus",
+        "ar": "قبرص",
+        "ru": "Кипр"
+      },
+      "priority": true,
+      "ports": [
+        "Limassol",
+        "Larnaca"
+      ]
+    },
+    {
+      "code": "KZ",
+      "name": {
+        "en": "Kazakhstan",
+        "ar": "كازاخستان",
+        "ru": "Казахстан"
+      },
+      "priority": true,
+      "ports": [
+        "Aktau",
+        "Kuryk",
+        "Atyrau"
+      ]
+    },
+    {
+      "code": "UZ",
+      "name": {
+        "en": "Uzbekistan",
+        "ar": "أوزبكستان",
+        "ru": "Узбекистан"
+      },
+      "priority": true,
+      "ports": [
+        "Tashkent (dry port)",
+        "Navoiy (dry port)"
+      ]
+    },
+    {
+      "code": "TM",
+      "name": {
+        "en": "Turkmenistan",
+        "ar": "تركمانستان",
+        "ru": "Туркменистан"
+      },
+      "priority": true,
+      "ports": [
+        "Turkmenbashi"
+      ]
+    },
+    {
+      "code": "KG",
+      "name": {
+        "en": "Kyrgyzstan",
+        "ar": "قيرغيزستان",
+        "ru": "Киргизия"
+      },
+      "priority": true,
+      "ports": [
+        "Bishkek (dry port)"
+      ]
+    },
+    {
+      "code": "TJ",
+      "name": {
+        "en": "Tajikistan",
+        "ar": "طاجيكستان",
+        "ru": "Таджикистан"
+      },
+      "priority": true,
+      "ports": [
+        "Dushanbe (dry port)"
+      ]
+    },
+    {
+      "code": "AF",
+      "name": {
+        "en": "Afghanistan",
+        "ar": "أفغانستان",
+        "ru": "Афганистан"
+      },
+      "priority": true,
+      "ports": [
+        "Hairatan (dry port)",
+        "Aqina (dry port)",
+        "Islam Qala (dry port)"
+      ]
+    },
+    {
+      "code": "AZ",
+      "name": {
+        "en": "Azerbaijan",
+        "ar": "أذربيجان",
+        "ru": "Азербайджан"
+      },
+      "priority": true,
+      "ports": [
+        "Baku (Alat)",
+        "Sumqayit"
+      ]
+    },
+    {
+      "code": "AL",
+      "name": {
+        "en": "Albania",
+        "ar": "ألبانيا",
+        "ru": "Албания"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "DZ",
+      "name": {
+        "en": "Algeria",
+        "ar": "الجزائر",
+        "ru": "Алжир"
+      },
+      "priority": false,
+      "ports": [
+        "Algiers",
+        "Oran",
+        "Annaba",
+        "Bejaia",
+        "Skikda"
+      ]
+    },
+    {
+      "code": "AD",
+      "name": {
+        "en": "Andorra",
+        "ar": "أندورا",
+        "ru": "Андорра"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "AO",
+      "name": {
+        "en": "Angola",
+        "ar": "أنغولا",
+        "ru": "Ангола"
+      },
+      "priority": false,
+      "ports": [
+        "Luanda",
+        "Lobito"
+      ]
+    },
+    {
+      "code": "AG",
+      "name": {
+        "en": "Antigua & Barbuda",
+        "ar": "أنتيغوا وبربودا",
+        "ru": "Антигуа и Барбуда"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "AR",
+      "name": {
+        "en": "Argentina",
+        "ar": "الأرجنتين",
+        "ru": "Аргентина"
+      },
+      "priority": false,
+      "ports": [
+        "Buenos Aires",
+        "Rosario",
+        "Bahia Blanca"
+      ]
+    },
+    {
+      "code": "AM",
+      "name": {
+        "en": "Armenia",
+        "ar": "أرمينيا",
+        "ru": "Армения"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "AU",
+      "name": {
+        "en": "Australia",
+        "ar": "أستراليا",
+        "ru": "Австралия"
+      },
+      "priority": false,
+      "ports": [
+        "Sydney (Port Botany)",
+        "Melbourne",
+        "Brisbane",
+        "Fremantle",
+        "Adelaide"
+      ]
+    },
+    {
+      "code": "AT",
+      "name": {
+        "en": "Austria",
+        "ar": "النمسا",
+        "ru": "Австрия"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "BS",
+      "name": {
+        "en": "Bahamas",
+        "ar": "جزر البهاما",
+        "ru": "Багамы"
+      },
+      "priority": false,
+      "ports": [
+        "Nassau"
+      ]
+    },
+    {
+      "code": "BD",
+      "name": {
+        "en": "Bangladesh",
+        "ar": "بنغلاديش",
+        "ru": "Бангладеш"
+      },
+      "priority": false,
+      "ports": [
+        "Chattogram (Chittagong)",
+        "Mongla"
+      ]
+    },
+    {
+      "code": "BB",
+      "name": {
+        "en": "Barbados",
+        "ar": "بربادوس",
+        "ru": "Барбадос"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "BY",
+      "name": {
+        "en": "Belarus",
+        "ar": "بيلاروس",
+        "ru": "Беларусь"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "BE",
+      "name": {
+        "en": "Belgium",
+        "ar": "بلجيكا",
+        "ru": "Бельгия"
+      },
+      "priority": false,
+      "ports": [
+        "Antwerp",
+        "Zeebrugge",
+        "Ghent"
+      ]
+    },
+    {
+      "code": "BZ",
+      "name": {
+        "en": "Belize",
+        "ar": "بليز",
+        "ru": "Белиз"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "BJ",
+      "name": {
+        "en": "Benin",
+        "ar": "بنين",
+        "ru": "Бенин"
+      },
+      "priority": false,
+      "ports": [
+        "Cotonou"
+      ]
+    },
+    {
+      "code": "BT",
+      "name": {
+        "en": "Bhutan",
+        "ar": "بوتان",
+        "ru": "Бутан"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "BO",
+      "name": {
+        "en": "Bolivia",
+        "ar": "بوليفيا",
+        "ru": "Боливия"
+      },
+      "priority": false,
+      "ports": [
+        "Arica (via Chile)",
+        "Iquique (via Chile)"
+      ]
+    },
+    {
+      "code": "BA",
+      "name": {
+        "en": "Bosnia & Herzegovina",
+        "ar": "البوسنة والهرسك",
+        "ru": "Босния и Герцеговина"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "BW",
+      "name": {
+        "en": "Botswana",
+        "ar": "بوتسوانا",
+        "ru": "Ботсвана"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "BR",
+      "name": {
+        "en": "Brazil",
+        "ar": "البرازيل",
+        "ru": "Бразилия"
+      },
+      "priority": false,
+      "ports": [
+        "Santos",
+        "Rio de Janeiro",
+        "Paranagua",
+        "Itajai",
+        "Salvador"
+      ]
+    },
+    {
+      "code": "BN",
+      "name": {
+        "en": "Brunei",
+        "ar": "بروناي",
+        "ru": "Бруней"
+      },
+      "priority": false,
+      "ports": [
+        "Muara"
+      ]
+    },
+    {
+      "code": "BG",
+      "name": {
+        "en": "Bulgaria",
+        "ar": "بلغاريا",
+        "ru": "Болгария"
+      },
+      "priority": false,
+      "ports": [
+        "Varna",
+        "Burgas"
+      ]
+    },
+    {
+      "code": "BF",
+      "name": {
+        "en": "Burkina Faso",
+        "ar": "بوركينا فاسو",
+        "ru": "Буркина-Фасо"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "BI",
+      "name": {
+        "en": "Burundi",
+        "ar": "بوروندي",
+        "ru": "Бурунди"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "KH",
+      "name": {
+        "en": "Cambodia",
+        "ar": "كمبوديا",
+        "ru": "Камбоджа"
+      },
+      "priority": false,
+      "ports": [
+        "Sihanoukville"
+      ]
+    },
+    {
+      "code": "CM",
+      "name": {
+        "en": "Cameroon",
+        "ar": "الكاميرون",
+        "ru": "Камерун"
+      },
+      "priority": false,
+      "ports": [
+        "Douala",
+        "Kribi"
+      ]
+    },
+    {
+      "code": "CA",
+      "name": {
+        "en": "Canada",
+        "ar": "كندا",
+        "ru": "Канада"
+      },
+      "priority": false,
+      "ports": [
+        "Vancouver",
+        "Montreal",
+        "Toronto",
+        "Halifax"
+      ]
+    },
+    {
+      "code": "CV",
+      "name": {
+        "en": "Cape Verde",
+        "ar": "الرأس الأخضر",
+        "ru": "Кабо-Верде"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "CF",
+      "name": {
+        "en": "Central African Republic",
+        "ar": "جمهورية أفريقيا الوسطى",
+        "ru": "Центрально-Африканская Республика"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "TD",
+      "name": {
+        "en": "Chad",
+        "ar": "تشاد",
+        "ru": "Чад"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "CL",
+      "name": {
+        "en": "Chile",
+        "ar": "تشيلي",
+        "ru": "Чили"
+      },
+      "priority": false,
+      "ports": [
+        "Valparaiso",
+        "San Antonio",
+        "Iquique"
+      ]
+    },
+    {
+      "code": "CN",
+      "name": {
+        "en": "China",
+        "ar": "الصين",
+        "ru": "Китай"
+      },
+      "priority": false,
+      "ports": [
+        "Shanghai",
+        "Ningbo",
+        "Yantian (Shenzhen)",
+        "Nansha (Guangzhou)",
+        "Qingdao",
+        "Tianjin",
+        "Xiamen"
+      ]
+    },
+    {
+      "code": "CO",
+      "name": {
+        "en": "Colombia",
+        "ar": "كولومبيا",
+        "ru": "Колумбия"
+      },
+      "priority": false,
+      "ports": [
+        "Cartagena",
+        "Buenaventura",
+        "Barranquilla"
+      ]
+    },
+    {
+      "code": "KM",
+      "name": {
+        "en": "Comoros",
+        "ar": "جزر القمر",
+        "ru": "Коморы"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "CR",
+      "name": {
+        "en": "Costa Rica",
+        "ar": "كوستاريكا",
+        "ru": "Коста-Рика"
+      },
+      "priority": false,
+      "ports": [
+        "Puerto Limon (Moin)"
+      ]
+    },
+    {
+      "code": "HR",
+      "name": {
+        "en": "Croatia",
+        "ar": "كرواتيا",
+        "ru": "Хорватия"
+      },
+      "priority": false,
+      "ports": [
+        "Rijeka"
+      ]
+    },
+    {
+      "code": "CU",
+      "name": {
+        "en": "Cuba",
+        "ar": "كوبا",
+        "ru": "Куба"
+      },
+      "priority": false,
+      "ports": [
+        "Havana",
+        "Mariel"
+      ]
+    },
+    {
+      "code": "CZ",
+      "name": {
+        "en": "Czech Republic",
+        "ar": "التشيك",
+        "ru": "Чехия"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "CI",
+      "name": {
+        "en": "Côte d'Ivoire",
+        "ar": "ساحل العاج",
+        "ru": "Кот-д’Ивуар"
+      },
+      "priority": false,
+      "ports": [
+        "Abidjan",
+        "San Pedro"
+      ]
+    },
+    {
+      "code": "DK",
+      "name": {
+        "en": "Denmark",
+        "ar": "الدانمرك",
+        "ru": "Дания"
+      },
+      "priority": false,
+      "ports": [
+        "Copenhagen",
+        "Aarhus"
+      ]
+    },
+    {
+      "code": "DJ",
+      "name": {
+        "en": "Djibouti",
+        "ar": "جيبوتي",
+        "ru": "Джибути"
+      },
+      "priority": false,
+      "ports": [
+        "Doraleh (Djibouti)"
+      ]
+    },
+    {
+      "code": "DM",
+      "name": {
+        "en": "Dominica",
+        "ar": "دومينيكا",
+        "ru": "Доминика"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "DO",
+      "name": {
+        "en": "Dominican Republic",
+        "ar": "جمهورية الدومينيكان",
+        "ru": "Доминиканская Республика"
+      },
+      "priority": false,
+      "ports": [
+        "Haina (Santo Domingo)",
+        "Caucedo"
+      ]
+    },
+    {
+      "code": "CD",
+      "name": {
+        "en": "DR Congo",
+        "ar": "الكونغو الديمقراطية",
+        "ru": "ДР Конго"
+      },
+      "priority": false,
+      "ports": [
+        "Matadi"
+      ]
+    },
+    {
+      "code": "EC",
+      "name": {
+        "en": "Ecuador",
+        "ar": "الإكوادور",
+        "ru": "Эквадор"
+      },
+      "priority": false,
+      "ports": [
+        "Guayaquil"
+      ]
+    },
+    {
+      "code": "SV",
+      "name": {
+        "en": "El Salvador",
+        "ar": "السلفادور",
+        "ru": "Сальвадор"
+      },
+      "priority": false,
+      "ports": [
+        "Acajutla"
+      ]
+    },
+    {
+      "code": "GQ",
+      "name": {
+        "en": "Equatorial Guinea",
+        "ar": "غينيا الاستوائية",
+        "ru": "Экваториальная Гвинея"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "ER",
+      "name": {
+        "en": "Eritrea",
+        "ar": "إريتريا",
+        "ru": "Эритрея"
+      },
+      "priority": false,
+      "ports": [
+        "Massawa"
+      ]
+    },
+    {
+      "code": "EE",
+      "name": {
+        "en": "Estonia",
+        "ar": "إستونيا",
+        "ru": "Эстония"
+      },
+      "priority": false,
+      "ports": [
+        "Tallinn",
+        "Muuga"
+      ]
+    },
+    {
+      "code": "SZ",
+      "name": {
+        "en": "Eswatini",
+        "ar": "إسواتيني",
+        "ru": "Эсватини"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "ET",
+      "name": {
+        "en": "Ethiopia",
+        "ar": "إثيوبيا",
+        "ru": "Эфиопия"
+      },
+      "priority": false,
+      "ports": [
+        "Djibouti (transit)"
+      ]
+    },
+    {
+      "code": "FJ",
+      "name": {
+        "en": "Fiji",
+        "ar": "فيجي",
+        "ru": "Фиджи"
+      },
+      "priority": false,
+      "ports": [
+        "Suva"
+      ]
+    },
+    {
+      "code": "FI",
+      "name": {
+        "en": "Finland",
+        "ar": "فنلندا",
+        "ru": "Финляндия"
+      },
+      "priority": false,
+      "ports": [
+        "Helsinki",
+        "Kotka"
+      ]
+    },
+    {
+      "code": "FR",
+      "name": {
+        "en": "France",
+        "ar": "فرنسا",
+        "ru": "Франция"
+      },
+      "priority": false,
+      "ports": [
+        "Le Havre",
+        "Fos-sur-Mer (Marseille)",
+        "Dunkirk"
+      ]
+    },
+    {
+      "code": "GA",
+      "name": {
+        "en": "Gabon",
+        "ar": "الغابون",
+        "ru": "Габон"
+      },
+      "priority": false,
+      "ports": [
+        "Owendo (Libreville)",
+        "Port-Gentil"
+      ]
+    },
+    {
+      "code": "GM",
+      "name": {
+        "en": "Gambia",
+        "ar": "غامبيا",
+        "ru": "Гамбия"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "GE",
+      "name": {
+        "en": "Georgia",
+        "ar": "جورجيا",
+        "ru": "Грузия"
+      },
+      "priority": false,
+      "ports": [
+        "Poti",
+        "Batumi"
+      ]
+    },
+    {
+      "code": "DE",
+      "name": {
+        "en": "Germany",
+        "ar": "ألمانيا",
+        "ru": "Германия"
+      },
+      "priority": false,
+      "ports": [
+        "Hamburg",
+        "Bremerhaven",
+        "Bremen"
+      ]
+    },
+    {
+      "code": "GH",
+      "name": {
+        "en": "Ghana",
+        "ar": "غانا",
+        "ru": "Гана"
+      },
+      "priority": false,
+      "ports": [
+        "Tema",
+        "Takoradi"
+      ]
+    },
+    {
+      "code": "GR",
+      "name": {
+        "en": "Greece",
+        "ar": "اليونان",
+        "ru": "Греция"
+      },
+      "priority": false,
+      "ports": [
+        "Piraeus",
+        "Thessaloniki"
+      ]
+    },
+    {
+      "code": "GD",
+      "name": {
+        "en": "Grenada",
+        "ar": "غرينادا",
+        "ru": "Гренада"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "GT",
+      "name": {
+        "en": "Guatemala",
+        "ar": "غواتيمالا",
+        "ru": "Гватемала"
+      },
+      "priority": false,
+      "ports": [
+        "Puerto Quetzal",
+        "Santo Tomas"
+      ]
+    },
+    {
+      "code": "GN",
+      "name": {
+        "en": "Guinea",
+        "ar": "غينيا",
+        "ru": "Гвинея"
+      },
+      "priority": false,
+      "ports": [
+        "Conakry"
+      ]
+    },
+    {
+      "code": "GW",
+      "name": {
+        "en": "Guinea-Bissau",
+        "ar": "غينيا بيساو",
+        "ru": "Гвинея-Бисау"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "GY",
+      "name": {
+        "en": "Guyana",
+        "ar": "غيانا",
+        "ru": "Гайана"
+      },
+      "priority": false,
+      "ports": [
+        "Georgetown"
+      ]
+    },
+    {
+      "code": "HT",
+      "name": {
+        "en": "Haiti",
+        "ar": "هايتي",
+        "ru": "Гаити"
+      },
+      "priority": false,
+      "ports": [
+        "Port-au-Prince"
+      ]
+    },
+    {
+      "code": "HN",
+      "name": {
+        "en": "Honduras",
+        "ar": "هندوراس",
+        "ru": "Гондурас"
+      },
+      "priority": false,
+      "ports": [
+        "Puerto Cortes"
+      ]
+    },
+    {
+      "code": "HK",
+      "name": {
+        "en": "Hong Kong",
+        "ar": "هونغ كونغ",
+        "ru": "Гонконг"
+      },
+      "priority": false,
+      "ports": [
+        "Hong Kong (Kwai Tsing)"
+      ]
+    },
+    {
+      "code": "HU",
+      "name": {
+        "en": "Hungary",
+        "ar": "هنغاريا",
+        "ru": "Венгрия"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "IS",
+      "name": {
+        "en": "Iceland",
+        "ar": "آيسلندا",
+        "ru": "Исландия"
+      },
+      "priority": false,
+      "ports": [
+        "Reykjavik"
+      ]
+    },
+    {
+      "code": "IN",
+      "name": {
+        "en": "India",
+        "ar": "الهند",
+        "ru": "Индия"
+      },
+      "priority": false,
+      "ports": [
+        "Nhava Sheva (JNPT)",
+        "Mundra",
+        "Chennai",
+        "Mumbai",
+        "Kolkata",
+        "Cochin",
+        "Visakhapatnam",
+        "Tuticorin"
+      ]
+    },
+    {
+      "code": "ID",
+      "name": {
+        "en": "Indonesia",
+        "ar": "إندونيسيا",
+        "ru": "Индонезия"
+      },
+      "priority": false,
+      "ports": [
+        "Tanjung Priok (Jakarta)",
+        "Tanjung Perak (Surabaya)",
+        "Belawan (Medan)",
+        "Semarang"
+      ]
+    },
+    {
+      "code": "IE",
+      "name": {
+        "en": "Ireland",
+        "ar": "أيرلندا",
+        "ru": "Ирландия"
+      },
+      "priority": false,
+      "ports": [
+        "Dublin",
+        "Cork"
+      ]
+    },
+    {
+      "code": "IT",
+      "name": {
+        "en": "Italy",
+        "ar": "إيطاليا",
+        "ru": "Италия"
+      },
+      "priority": false,
+      "ports": [
+        "Genoa",
+        "La Spezia",
+        "Naples",
+        "Trieste",
+        "Livorno",
+        "Venice"
+      ]
+    },
+    {
+      "code": "JM",
+      "name": {
+        "en": "Jamaica",
+        "ar": "جامايكا",
+        "ru": "Ямайка"
+      },
+      "priority": false,
+      "ports": [
+        "Kingston"
+      ]
+    },
+    {
+      "code": "JP",
+      "name": {
+        "en": "Japan",
+        "ar": "اليابان",
+        "ru": "Япония"
+      },
+      "priority": false,
+      "ports": [
+        "Tokyo",
+        "Yokohama",
+        "Kobe",
+        "Osaka",
+        "Nagoya"
+      ]
+    },
+    {
+      "code": "KE",
+      "name": {
+        "en": "Kenya",
+        "ar": "كينيا",
+        "ru": "Кения"
+      },
+      "priority": false,
+      "ports": [
+        "Mombasa"
+      ]
+    },
+    {
+      "code": "KI",
+      "name": {
+        "en": "Kiribati",
+        "ar": "كيريباتي",
+        "ru": "Кирибати"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "LA",
+      "name": {
+        "en": "Laos",
+        "ar": "لاوس",
+        "ru": "Лаос"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "LV",
+      "name": {
+        "en": "Latvia",
+        "ar": "لاتفيا",
+        "ru": "Латвия"
+      },
+      "priority": false,
+      "ports": [
+        "Riga",
+        "Ventspils"
+      ]
+    },
+    {
+      "code": "LS",
+      "name": {
+        "en": "Lesotho",
+        "ar": "ليسوتو",
+        "ru": "Лесото"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "LR",
+      "name": {
+        "en": "Liberia",
+        "ar": "ليبيريا",
+        "ru": "Либерия"
+      },
+      "priority": false,
+      "ports": [
+        "Monrovia"
+      ]
+    },
+    {
+      "code": "LY",
+      "name": {
+        "en": "Libya",
+        "ar": "ليبيا",
+        "ru": "Ливия"
+      },
+      "priority": false,
+      "ports": [
+        "Tripoli",
+        "Benghazi",
+        "Misrata",
+        "Khoms"
+      ]
+    },
+    {
+      "code": "LI",
+      "name": {
+        "en": "Liechtenstein",
+        "ar": "ليختنشتاين",
+        "ru": "Лихтенштейн"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "LT",
+      "name": {
+        "en": "Lithuania",
+        "ar": "ليتوانيا",
+        "ru": "Литва"
+      },
+      "priority": false,
+      "ports": [
+        "Klaipeda"
+      ]
+    },
+    {
+      "code": "LU",
+      "name": {
+        "en": "Luxembourg",
+        "ar": "لوكسمبورغ",
+        "ru": "Люксембург"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "MO",
+      "name": {
+        "en": "Macao",
+        "ar": "ماكاو",
+        "ru": "Макао"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "MG",
+      "name": {
+        "en": "Madagascar",
+        "ar": "مدغشقر",
+        "ru": "Мадагаскар"
+      },
+      "priority": false,
+      "ports": [
+        "Toamasina"
+      ]
+    },
+    {
+      "code": "MW",
+      "name": {
+        "en": "Malawi",
+        "ar": "ملاوي",
+        "ru": "Малави"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "MY",
+      "name": {
+        "en": "Malaysia",
+        "ar": "ماليزيا",
+        "ru": "Малайзия"
+      },
+      "priority": false,
+      "ports": [
+        "Port Klang",
+        "Tanjung Pelepas",
+        "Penang",
+        "Johor"
+      ]
+    },
+    {
+      "code": "MV",
+      "name": {
+        "en": "Maldives",
+        "ar": "جزر المالديف",
+        "ru": "Мальдивы"
+      },
+      "priority": false,
+      "ports": [
+        "Male"
+      ]
+    },
+    {
+      "code": "ML",
+      "name": {
+        "en": "Mali",
+        "ar": "مالي",
+        "ru": "Мали"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "MT",
+      "name": {
+        "en": "Malta",
+        "ar": "مالطا",
+        "ru": "Мальта"
+      },
+      "priority": false,
+      "ports": [
+        "Marsaxlokk (Valletta)"
+      ]
+    },
+    {
+      "code": "MH",
+      "name": {
+        "en": "Marshall Islands",
+        "ar": "جزر مارشال",
+        "ru": "Маршалловы о-ва"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "MR",
+      "name": {
+        "en": "Mauritania",
+        "ar": "موريتانيا",
+        "ru": "Мавритания"
+      },
+      "priority": false,
+      "ports": [
+        "Nouakchott",
+        "Nouadhibou"
+      ]
+    },
+    {
+      "code": "MU",
+      "name": {
+        "en": "Mauritius",
+        "ar": "موريشيوس",
+        "ru": "Маврикий"
+      },
+      "priority": false,
+      "ports": [
+        "Port Louis"
+      ]
+    },
+    {
+      "code": "MX",
+      "name": {
+        "en": "Mexico",
+        "ar": "المكسيك",
+        "ru": "Мексика"
+      },
+      "priority": false,
+      "ports": [
+        "Manzanillo",
+        "Veracruz",
+        "Lazaro Cardenas",
+        "Altamira"
+      ]
+    },
+    {
+      "code": "FM",
+      "name": {
+        "en": "Micronesia",
+        "ar": "ميكرونيزيا",
+        "ru": "Федеративные Штаты Микронезии"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "MD",
+      "name": {
+        "en": "Moldova",
+        "ar": "مولدوفا",
+        "ru": "Молдова"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "MC",
+      "name": {
+        "en": "Monaco",
+        "ar": "موناكو",
+        "ru": "Монако"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "MN",
+      "name": {
+        "en": "Mongolia",
+        "ar": "منغوليا",
+        "ru": "Монголия"
+      },
+      "priority": false,
+      "ports": [
+        "Tianjin (via China)"
+      ]
+    },
+    {
+      "code": "ME",
+      "name": {
+        "en": "Montenegro",
+        "ar": "الجبل الأسود",
+        "ru": "Черногория"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "MA",
+      "name": {
+        "en": "Morocco",
+        "ar": "المغرب",
+        "ru": "Марокко"
+      },
+      "priority": false,
+      "ports": [
+        "Casablanca",
+        "Tanger Med",
+        "Agadir",
+        "Nador"
+      ]
+    },
+    {
+      "code": "MZ",
+      "name": {
+        "en": "Mozambique",
+        "ar": "موزمبيق",
+        "ru": "Мозамбик"
+      },
+      "priority": false,
+      "ports": [
+        "Maputo",
+        "Beira",
+        "Nacala"
+      ]
+    },
+    {
+      "code": "MM",
+      "name": {
+        "en": "Myanmar",
+        "ar": "ميانمار",
+        "ru": "Мьянма"
+      },
+      "priority": false,
+      "ports": [
+        "Yangon",
+        "Thilawa"
+      ]
+    },
+    {
+      "code": "NA",
+      "name": {
+        "en": "Namibia",
+        "ar": "ناميبيا",
+        "ru": "Намибия"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "NR",
+      "name": {
+        "en": "Nauru",
+        "ar": "ناورو",
+        "ru": "Науру"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "NP",
+      "name": {
+        "en": "Nepal",
+        "ar": "نيبال",
+        "ru": "Непал"
+      },
+      "priority": false,
+      "ports": [
+        "Birgunj (dry port)",
+        "Kolkata (via India)"
+      ]
+    },
+    {
+      "code": "NL",
+      "name": {
+        "en": "Netherlands",
+        "ar": "هولندا",
+        "ru": "Нидерланды"
+      },
+      "priority": false,
+      "ports": [
+        "Rotterdam",
+        "Amsterdam"
+      ]
+    },
+    {
+      "code": "NZ",
+      "name": {
+        "en": "New Zealand",
+        "ar": "نيوزيلندا",
+        "ru": "Новая Зеландия"
+      },
+      "priority": false,
+      "ports": [
+        "Auckland",
+        "Tauranga",
+        "Lyttelton"
+      ]
+    },
+    {
+      "code": "NI",
+      "name": {
+        "en": "Nicaragua",
+        "ar": "نيكاراغوا",
+        "ru": "Никарагуа"
+      },
+      "priority": false,
+      "ports": [
+        "Corinto"
+      ]
+    },
+    {
+      "code": "NE",
+      "name": {
+        "en": "Niger",
+        "ar": "النيجر",
+        "ru": "Нигер"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "NG",
+      "name": {
+        "en": "Nigeria",
+        "ar": "نيجيريا",
+        "ru": "Нигерия"
+      },
+      "priority": false,
+      "ports": [
+        "Apapa (Lagos)",
+        "Tin Can Island",
+        "Onne",
+        "Port Harcourt",
+        "Calabar",
+        "Warri"
+      ]
+    },
+    {
+      "code": "KP",
+      "name": {
+        "en": "North Korea",
+        "ar": "كوريا الشمالية",
+        "ru": "КНДР"
+      },
+      "priority": false,
+      "ports": [
+        "Nampo",
+        "Rajin"
+      ]
+    },
+    {
+      "code": "MK",
+      "name": {
+        "en": "North Macedonia",
+        "ar": "مقدونيا الشمالية",
+        "ru": "Северная Македония"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "NO",
+      "name": {
+        "en": "Norway",
+        "ar": "النرويج",
+        "ru": "Норвегия"
+      },
+      "priority": false,
+      "ports": [
+        "Oslo",
+        "Bergen"
+      ]
+    },
+    {
+      "code": "PK",
+      "name": {
+        "en": "Pakistan",
+        "ar": "باكستان",
+        "ru": "Пакистан"
+      },
+      "priority": false,
+      "ports": [
+        "Karachi",
+        "Port Qasim",
+        "Gwadar"
+      ]
+    },
+    {
+      "code": "PW",
+      "name": {
+        "en": "Palau",
+        "ar": "بالاو",
+        "ru": "Палау"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "PA",
+      "name": {
+        "en": "Panama",
+        "ar": "بنما",
+        "ru": "Панама"
+      },
+      "priority": false,
+      "ports": [
+        "Balboa",
+        "Colon"
+      ]
+    },
+    {
+      "code": "PG",
+      "name": {
+        "en": "Papua New Guinea",
+        "ar": "بابوا غينيا الجديدة",
+        "ru": "Папуа — Новая Гвинея"
+      },
+      "priority": false,
+      "ports": [
+        "Port Moresby",
+        "Lae"
+      ]
+    },
+    {
+      "code": "PY",
+      "name": {
+        "en": "Paraguay",
+        "ar": "باراغواي",
+        "ru": "Парагвай"
+      },
+      "priority": false,
+      "ports": [
+        "Asuncion"
+      ]
+    },
+    {
+      "code": "PE",
+      "name": {
+        "en": "Peru",
+        "ar": "بيرو",
+        "ru": "Перу"
+      },
+      "priority": false,
+      "ports": [
+        "Callao"
+      ]
+    },
+    {
+      "code": "PH",
+      "name": {
+        "en": "Philippines",
+        "ar": "الفلبين",
+        "ru": "Филиппины"
+      },
+      "priority": false,
+      "ports": [
+        "Manila",
+        "Cebu",
+        "Davao",
+        "Subic"
+      ]
+    },
+    {
+      "code": "PL",
+      "name": {
+        "en": "Poland",
+        "ar": "بولندا",
+        "ru": "Польша"
+      },
+      "priority": false,
+      "ports": [
+        "Gdansk",
+        "Gdynia"
+      ]
+    },
+    {
+      "code": "PT",
+      "name": {
+        "en": "Portugal",
+        "ar": "البرتغال",
+        "ru": "Португалия"
+      },
+      "priority": false,
+      "ports": [
+        "Lisbon",
+        "Leixoes",
+        "Sines"
+      ]
+    },
+    {
+      "code": "CG",
+      "name": {
+        "en": "Republic of the Congo",
+        "ar": "جمهورية الكونغو",
+        "ru": "Республика Конго"
+      },
+      "priority": false,
+      "ports": [
+        "Pointe-Noire"
+      ]
+    },
+    {
+      "code": "RO",
+      "name": {
+        "en": "Romania",
+        "ar": "رومانيا",
+        "ru": "Румыния"
+      },
+      "priority": false,
+      "ports": [
+        "Constanta"
+      ]
+    },
+    {
+      "code": "RU",
+      "name": {
+        "en": "Russia",
+        "ar": "روسيا",
+        "ru": "Россия"
+      },
+      "priority": false,
+      "ports": [
+        "Novorossiysk",
+        "St Petersburg",
+        "Vladivostok",
+        "Kaliningrad"
+      ]
+    },
+    {
+      "code": "RW",
+      "name": {
+        "en": "Rwanda",
+        "ar": "رواندا",
+        "ru": "Руанда"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "WS",
+      "name": {
+        "en": "Samoa",
+        "ar": "ساموا",
+        "ru": "Самоа"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "SM",
+      "name": {
+        "en": "San Marino",
+        "ar": "سان مارينو",
+        "ru": "Сан-Марино"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "SN",
+      "name": {
+        "en": "Senegal",
+        "ar": "السنغال",
+        "ru": "Сенегал"
+      },
+      "priority": false,
+      "ports": [
+        "Dakar"
+      ]
+    },
+    {
+      "code": "RS",
+      "name": {
+        "en": "Serbia",
+        "ar": "صربيا",
+        "ru": "Сербия"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "SC",
+      "name": {
+        "en": "Seychelles",
+        "ar": "سيشل",
+        "ru": "Сейшельские о-ва"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "SL",
+      "name": {
+        "en": "Sierra Leone",
+        "ar": "سيراليون",
+        "ru": "Сьерра-Леоне"
+      },
+      "priority": false,
+      "ports": [
+        "Freetown"
+      ]
+    },
+    {
+      "code": "SG",
+      "name": {
+        "en": "Singapore",
+        "ar": "سنغافورة",
+        "ru": "Сингапур"
+      },
+      "priority": false,
+      "ports": [
+        "Singapore"
+      ]
+    },
+    {
+      "code": "SK",
+      "name": {
+        "en": "Slovakia",
+        "ar": "سلوفاكيا",
+        "ru": "Словакия"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "SI",
+      "name": {
+        "en": "Slovenia",
+        "ar": "سلوفينيا",
+        "ru": "Словения"
+      },
+      "priority": false,
+      "ports": [
+        "Koper"
+      ]
+    },
+    {
+      "code": "SB",
+      "name": {
+        "en": "Solomon Islands",
+        "ar": "جزر سليمان",
+        "ru": "Соломоновы о-ва"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "SO",
+      "name": {
+        "en": "Somalia",
+        "ar": "الصومال",
+        "ru": "Сомали"
+      },
+      "priority": false,
+      "ports": [
+        "Mogadishu",
+        "Berbera",
+        "Bosaso"
+      ]
+    },
+    {
+      "code": "ZA",
+      "name": {
+        "en": "South Africa",
+        "ar": "جنوب أفريقيا",
+        "ru": "Южно-Африканская Республика"
+      },
+      "priority": false,
+      "ports": [
+        "Durban",
+        "Cape Town",
+        "Ngqura (Port Elizabeth)",
+        "Richards Bay",
+        "Saldanha"
+      ]
+    },
+    {
+      "code": "KR",
+      "name": {
+        "en": "South Korea",
+        "ar": "كوريا الجنوبية",
+        "ru": "Южная Корея"
+      },
+      "priority": false,
+      "ports": [
+        "Busan",
+        "Incheon",
+        "Gwangyang"
+      ]
+    },
+    {
+      "code": "SS",
+      "name": {
+        "en": "South Sudan",
+        "ar": "جنوب السودان",
+        "ru": "Южный Судан"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "ES",
+      "name": {
+        "en": "Spain",
+        "ar": "إسبانيا",
+        "ru": "Испания"
+      },
+      "priority": false,
+      "ports": [
+        "Valencia",
+        "Barcelona",
+        "Algeciras",
+        "Bilbao",
+        "Las Palmas"
+      ]
+    },
+    {
+      "code": "LK",
+      "name": {
+        "en": "Sri Lanka",
+        "ar": "سريلانكا",
+        "ru": "Шри-Ланка"
+      },
+      "priority": false,
+      "ports": [
+        "Colombo",
+        "Hambantota"
+      ]
+    },
+    {
+      "code": "KN",
+      "name": {
+        "en": "St. Kitts & Nevis",
+        "ar": "سانت كيتس ونيفيس",
+        "ru": "Сент-Китс и Невис"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "LC",
+      "name": {
+        "en": "St. Lucia",
+        "ar": "سانت لوسيا",
+        "ru": "Сент-Люсия"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "VC",
+      "name": {
+        "en": "St. Vincent & Grenadines",
+        "ar": "سانت فنسنت وجزر غرينادين",
+        "ru": "Сент-Винсент и Гренадины"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "SD",
+      "name": {
+        "en": "Sudan",
+        "ar": "السودان",
+        "ru": "Судан"
+      },
+      "priority": false,
+      "ports": [
+        "Port Sudan"
+      ]
+    },
+    {
+      "code": "SR",
+      "name": {
+        "en": "Suriname",
+        "ar": "سورينام",
+        "ru": "Суринам"
+      },
+      "priority": false,
+      "ports": [
+        "Paramaribo"
+      ]
+    },
+    {
+      "code": "SE",
+      "name": {
+        "en": "Sweden",
+        "ar": "السويد",
+        "ru": "Швеция"
+      },
+      "priority": false,
+      "ports": [
+        "Gothenburg"
+      ]
+    },
+    {
+      "code": "CH",
+      "name": {
+        "en": "Switzerland",
+        "ar": "سويسرا",
+        "ru": "Швейцария"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "ST",
+      "name": {
+        "en": "São Tomé & Príncipe",
+        "ar": "ساو تومي وبرينسيبي",
+        "ru": "Сан-Томе и Принсипи"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "TW",
+      "name": {
+        "en": "Taiwan",
+        "ar": "تايوان",
+        "ru": "Тайвань"
+      },
+      "priority": false,
+      "ports": [
+        "Kaohsiung",
+        "Keelung",
+        "Taichung"
+      ]
+    },
+    {
+      "code": "TZ",
+      "name": {
+        "en": "Tanzania",
+        "ar": "تنزانيا",
+        "ru": "Танзания"
+      },
+      "priority": false,
+      "ports": [
+        "Dar es Salaam",
+        "Tanga",
+        "Zanzibar"
+      ]
+    },
+    {
+      "code": "TH",
+      "name": {
+        "en": "Thailand",
+        "ar": "تايلاند",
+        "ru": "Таиланд"
+      },
+      "priority": false,
+      "ports": [
+        "Laem Chabang",
+        "Bangkok",
+        "Map Ta Phut"
+      ]
+    },
+    {
+      "code": "TL",
+      "name": {
+        "en": "Timor-Leste",
+        "ar": "تيمور - ليشتي",
+        "ru": "Восточный Тимор"
+      },
+      "priority": false,
+      "ports": [
+        "Dili"
+      ]
+    },
+    {
+      "code": "TG",
+      "name": {
+        "en": "Togo",
+        "ar": "توغو",
+        "ru": "Того"
+      },
+      "priority": false,
+      "ports": [
+        "Lome"
+      ]
+    },
+    {
+      "code": "TO",
+      "name": {
+        "en": "Tonga",
+        "ar": "تونغا",
+        "ru": "Тонга"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "TT",
+      "name": {
+        "en": "Trinidad & Tobago",
+        "ar": "ترينيداد وتوباغو",
+        "ru": "Тринидад и Тобаго"
+      },
+      "priority": false,
+      "ports": [
+        "Port of Spain"
+      ]
+    },
+    {
+      "code": "TN",
+      "name": {
+        "en": "Tunisia",
+        "ar": "تونس",
+        "ru": "Тунис"
+      },
+      "priority": false,
+      "ports": [
+        "Rades (Tunis)",
+        "Sfax",
+        "Sousse",
+        "Bizerte"
+      ]
+    },
+    {
+      "code": "TV",
+      "name": {
+        "en": "Tuvalu",
+        "ar": "توفالو",
+        "ru": "Тувалу"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "UG",
+      "name": {
+        "en": "Uganda",
+        "ar": "أوغندا",
+        "ru": "Уганда"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "UA",
+      "name": {
+        "en": "Ukraine",
+        "ar": "أوكرانيا",
+        "ru": "Украина"
+      },
+      "priority": false,
+      "ports": [
+        "Odesa",
+        "Chornomorsk",
+        "Pivdennyi"
+      ]
+    },
+    {
+      "code": "GB",
+      "name": {
+        "en": "United Kingdom",
+        "ar": "المملكة المتحدة",
+        "ru": "Великобритания"
+      },
+      "priority": false,
+      "ports": [
+        "Felixstowe",
+        "Southampton",
+        "London Gateway",
+        "Liverpool"
+      ]
+    },
+    {
+      "code": "US",
+      "name": {
+        "en": "United States",
+        "ar": "الولايات المتحدة",
+        "ru": "США"
+      },
+      "priority": false,
+      "ports": [
+        "Los Angeles",
+        "Long Beach",
+        "New York (Newark)",
+        "Savannah",
+        "Houston",
+        "Seattle",
+        "Oakland",
+        "Miami"
+      ]
+    },
+    {
+      "code": "UY",
+      "name": {
+        "en": "Uruguay",
+        "ar": "أورغواي",
+        "ru": "Уругвай"
+      },
+      "priority": false,
+      "ports": [
+        "Montevideo"
+      ]
+    },
+    {
+      "code": "VU",
+      "name": {
+        "en": "Vanuatu",
+        "ar": "فانواتو",
+        "ru": "Вануату"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "VA",
+      "name": {
+        "en": "Vatican City",
+        "ar": "الفاتيكان",
+        "ru": "Ватикан"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "VE",
+      "name": {
+        "en": "Venezuela",
+        "ar": "فنزويلا",
+        "ru": "Венесуэла"
+      },
+      "priority": false,
+      "ports": [
+        "La Guaira",
+        "Puerto Cabello"
+      ]
+    },
+    {
+      "code": "VN",
+      "name": {
+        "en": "Vietnam",
+        "ar": "فيتنام",
+        "ru": "Вьетнам"
+      },
+      "priority": false,
+      "ports": [
+        "Cat Lai (Ho Chi Minh)",
+        "Hai Phong",
+        "Da Nang",
+        "Cai Mep"
+      ]
+    },
+    {
+      "code": "ZM",
+      "name": {
+        "en": "Zambia",
+        "ar": "زامبيا",
+        "ru": "Замбия"
+      },
+      "priority": false,
+      "ports": []
+    },
+    {
+      "code": "ZW",
+      "name": {
+        "en": "Zimbabwe",
+        "ar": "زيمبابوي",
+        "ru": "Зимбабве"
+      },
+      "priority": false,
+      "ports": []
+    }
+  ]
+}

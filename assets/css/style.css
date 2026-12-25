@@ -1913,8 +1913,6 @@ html[dir="rtl"] .ccard__plan { padding-left: 0; padding-right: 18px; }
 .demo-stage__body h3 { font-size: 16px; margin-bottom: 4px; }
 .demo-stage__date { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--accent-dark); }
 .demo-stage__body p { font-size: 13.5px; }
-.demo-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-.demo-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
 .demo-privacy {
   padding: 14px 16px;
   font-size: 13px;

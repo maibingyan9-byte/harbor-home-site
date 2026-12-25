@@ -973,5 +973,17 @@ window.SITE_AR = {
   "Quotation turnaround": "مدة إعداد عرض السعر",
   "Set per model and finish — confirmed in your quotation": "يُحدَّد لكل طراز وتشطيب — ويُثبَّت في عرض السعر",
   "Indoor and outdoor lighting sourced and exported from Guzhen, Zhongshan — China's lighting town. OEM / ODM available on request.": "إنارة داخلية وخارجية تُورَّد وتُصدَّر من قوتشن، تشونغشان — عاصمة الإنارة في الصين. OEM / ODM متاح عند الطلب.",
-  "Yes. We print your logo and produce custom colour boxes; the minimum quantity is set per model and confirmed in your quotation. Artwork proof takes three working days and is confirmed by you before printing.": "نعم. نطبع شعارك وننتج علبًا بألوان مخصصة؛ تُحدَّد الكمية الدنيا لكل طراز وتُثبَّت في عرض السعر. يستغرق إثبات التصميم ثلاثة أيام عمل ويُعتمد منك قبل الطباعة."
+  "Yes. We print your logo and produce custom colour boxes; the minimum quantity is set per model and confirmed in your quotation. Artwork proof takes three working days and is confirmed by you before printing.": "نعم. نطبع شعارك وننتج علبًا بألوان مخصصة؛ تُحدَّد الكمية الدنيا لكل طراز وتُثبَّت في عرض السعر. يستغرق إثبات التصميم ثلاثة أيام عمل ويُعتمد منك قبل الطباعة.",
+  "A demonstration order built from an anonymised client case. It shows the stages every buyer sees in their own order page — PI, material check, production, inspection, container loading and shipment — with the status of each stage only. Client name, price and private files are masked.": "طلب توضيحي مبني على حالة عميل مجهولة الهوية. يعرض المراحل التي يراها كل مشترٍ في صفحة طلبه — الفاتورة المبدئية، فحص المواد، الإنتاج، الفحص، التحميل والشحن — مع حالة كل مرحلة فقط. اسم العميل والسعر والملفات الخاصة محجوبة.",
+  "Demo notice: buyer name, unit prices and uploaded documents are withheld. Photos and files stay in the buyer's private account — this page shows stage status only.": "تنبيه: اسم المشتري وأسعار الوحدات والمستندات المرفوعة محجوبة. الصور والملفات تبقى في حساب المشتري الخاص — تعرض هذه الصفحة حالة المراحل فقط.",
+  "Proforma invoice signed, 30% deposit received and the production slot booked.": "تم توقيع الفاتورة المبدئية واستلام دفعة 30% وحجز موعد الإنتاج.",
+  "Housing, driver and LED board checked against the approved sample before assembly.": "تم فحص الهيكل والمشغّل ولوح LED مقابل العيّنة المعتمدة قبل التجميع.",
+  "All four models completed; the ageing test was run on the sampled units before packing.": "اكتملت الطرازات الأربعة؛ أُجري اختبار التعتيق على الوحدات المأخوذة كعيّنة قبل التغليف.",
+  "Inspection completed and approved by the buyer; the balance was requested at this stage.": "اكتمل الفحص واعتمده المشتري؛ وطُلب الرصيد في هذه المرحلة.",
+  "Container loaded and sealed; the order moved to shipment the same week.": "تم تحميل الحاوية وإغلاقها بالختم؛ وانتقل الطلب إلى الشحن في الأسبوع نفسه.",
+  "Every confirmed order gets its own private page with the same stages and documents. Ask us to open one for you.": "يحصل كل طلب مؤكد على صفحته الخاصة بالمراحل والمستندات نفسها. اطلب منا فتح واحدة لك.",
+  "A complete export order, from PI confirmation to container loading and shipment — each stage with its current status. Client details and private documents stay masked.": "طلب تصدير كامل، من تأكيد الفاتورة المبدئية حتى تحميل الحاوية والشحن — كل مرحلة بحالتها الحالية. بيانات العميل والمستندات الخاصة تبقى محجوبة.",
+  "Ageing test, then final check": "اختبار التعتيق ثم الفحص النهائي",
+  "Carton count, container sealed": "عدّ الكراتين وإغلاق الحاوية",
+  "Demo notice: buyer name, unit prices and uploaded documents are withheld. Files stay in the buyer's private account — this page shows stage status only.": "تنبيه: اسم المشتري وأسعار الوحدات والمستندات المرفوعة محجوبة. الملفات تبقى في حساب المشتري الخاص — تعرض هذه الصفحة حالة المراحل فقط."
 };

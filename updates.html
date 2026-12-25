@@ -19,7 +19,7 @@
 <link rel="icon" href="assets/img/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
-<link rel="stylesheet" href="assets/css/style.css?v=202612260600">
+<link rel="stylesheet" href="assets/css/style.css?v=202612260700">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="alternate" hreflang="en" href="https://aofandisi.com/updates.html">
 <link rel="alternate" hreflang="ar" href="https://aofandisi.com/updates.html?lang=ar">
@@ -81,6 +81,38 @@
     </div>
   </section>
 
+  <section class="section" id="inspection">
+    <div class="container">
+      <div class="section__head reveal">
+        <p class="eyebrow" data-en="Inspection" data-ar="الفحص" data-ru="Инспекция">Inspection</p>
+        <h2 class="h2" data-en="Pre-shipment inspection records" data-ar="سجلات الفحص قبل الشحن" data-ru="Отчёты о предотгрузочной проверке">Pre-shipment inspection records</h2>
+        <p class="section__desc" data-en="Every batch photographed on the bench before packing — what we checked and what we found." data-ar="كل دفعة تُصوَّر على طاولة الفحص قبل التغليف — ما فحصناه وما وجدناه." data-ru="Каждая партия сфотографирована на столе перед упаковкой — что проверили и что обнаружили.">Every batch photographed on the bench before packing — what we checked and what we found.</p>
+      </div>
+
+      <div class="card-grid" id="inspectionGrid"></div>
+
+      <p class="section__desc" data-render-error hidden style="text-align:center; padding: 40px 0">
+        <span data-en="Content could not be loaded. Check your connection and refresh the page.">Content could not be loaded. Check your connection and refresh the page.</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--soft" id="loading">
+    <div class="container">
+      <div class="section__head reveal">
+        <p class="eyebrow" data-en="Container loading" data-ar="تحميل الحاوية" data-ru="Загрузка контейнера">Container loading</p>
+        <h2 class="h2" data-en="Container loading records" data-ar="سجلات تحميل الحاويات" data-ru="Отчёты о загрузке контейнеров">Container loading records</h2>
+        <p class="section__desc" data-en="Cartons counted, container sealed and photographed — the load matches the packing list." data-ar="تُعدّ الكراتين وتُختَم الحاوية وتُصوَّر — التحميل مطابق لقائمة التعبئة." data-ru="Коробки пересчитаны, контейнер опломбирован и сфотографирован — загрузка соответствует упаковочному листу.">Cartons counted, container sealed and photographed — the load matches the packing list.</p>
+      </div>
+
+      <div class="card-grid" id="loadingGrid"></div>
+
+      <p class="section__desc" data-render-error hidden style="text-align:center; padding: 40px 0">
+        <span data-en="Content could not be loaded. Check your connection and refresh the page.">Content could not be loaded. Check your connection and refresh the page.</span>
+      </p>
+    </div>
+  </section>
+
   <section class="section" id="cases">
     <div class="container">
       <div class="section__head reveal">
@@ -126,42 +158,12 @@
     </div>
   </section>
 
-  <section class="section" id="updates">
+  <section class="section" id="markets">
     <div class="container">
       <div class="section__head reveal">
-        <p class="eyebrow" data-en="Field records" data-ar="سجلات ميدانية" data-ru="Полевые отчёты">Field records</p>
-        <h2 class="h2" data-en="Inspection and container loading records" data-ar="سجلات الفحص وتحميل الحاويات" data-ru="Отчёты о проверке и загрузке контейнеров">Inspection and container loading records</h2>
-        <p class="section__desc" data-en="Photo records from the factory floor and the loading bay — one entry per batch." data-ar="سجلات مصوّرة من أرض المصنع ومنطقة التحميل — إدخال واحد لكل دفعة." data-ru="Фотоотчёты из цеха и зоны погрузки — одна запись на партию.">Photo records from the factory floor and the loading bay — one entry per batch.</p>
-      </div>
-
-      <div class="chips" data-filter-bar="#updateGrid" role="group" aria-label="Filter updates">
-        <button class="chip is-active" type="button" data-filter="all" aria-pressed="true"><span data-en="All">All</span></button>
-        <button class="chip" type="button" data-filter="inspection" aria-pressed="false"><span data-en="Inspection">Inspection</span></button>
-        <button class="chip" type="button" data-filter="loading" aria-pressed="false"><span data-en="Container loading">Container loading</span></button>
-      </div>
-
-      <div class="card-grid" id="updateGrid"></div>
-
-      <p class="section__desc" data-render-error hidden style="text-align:center; padding: 40px 0">
-        <span data-en="Content could not be loaded. Check your connection and refresh the page.">Content could not be loaded. Check your connection and refresh the page.</span>
-      </p>
-
-      <p class="section__desc is-hidden" data-empty style="text-align:center; padding: 40px 0">
-        <span data-en="No posts in this filter yet — check back next week.">No posts in this filter yet — check back next week.</span>
-      </p>
-
-      <div class="section__foot">
-        <a class="btn btn--ghost" href="https://wa.me/8615515445998" target="_blank" rel="noopener" data-en="Get updates on WhatsApp">Get updates on WhatsApp</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--soft" id="markets">
-    <div class="container">
-      <div class="section__head reveal">
-        <p class="eyebrow" data-en="Client map">Client map</p>
-        <h2 class="h2" data-en="Where our clients are">Where our clients are</h2>
-        <p class="section__desc" data-en="Orders shipped to distributors, contractors and retail projects in these markets. The map is built from the anonymised case studies on this page — no client name or exact address is shown.">Orders shipped to distributors, contractors and retail projects in these markets. The map is built from the anonymised case studies on this page — no client name or exact address is shown.</p>
+        <p class="eyebrow" data-en="Customer distribution" data-ar="توزيع العملاء" data-ru="География клиентов">Customer distribution</p>
+        <h2 class="h2" data-en="Where our customers are" data-ar="أين يوجد عملاؤنا" data-ru="Где находятся наши клиенты">Where our customers are</h2>
+        <p class="section__desc" data-en="Orders shipped to these markets. The numbers on the map match the list — country only, no client details." data-ar="طلبات تم شحنها إلى هذه الأسواق. الأرقام على الخريطة تطابق القائمة — الدولة فقط دون تفاصيل العملاء." data-ru="Заказы, отгруженные в эти рынки. Номера на карте соответствуют списку — только страна, без данных о клиенте.">Orders shipped to these markets. The numbers on the map match the list — country only, no client details.</p>
       </div>
 
       <div class="market-layout reveal">
@@ -173,14 +175,28 @@
           <span class="market-pin" style="left:59.54%;top:30.83%"><i>4</i><span class="sr-only" data-en="Iraq">Iraq</span></span>
           <span class="market-pin" style="left:57%;top:31.89%"><i>5</i><span class="sr-only" data-en="Palestine">Palestine</span></span>
           <span class="market-pin" style="left:55.27%;top:24.99%"><i>6</i><span class="sr-only" data-en="Turkey">Turkey</span></span>
+          <span class="market-pin" style="left:60.6%;top:42.6%"><i>7</i><span class="sr-only" data-en="Yemen">Yemen</span></span>
+          <span class="market-pin" style="left:44.1%;top:32.4%"><i>8</i><span class="sr-only" data-en="Morocco">Morocco</span></span>
+          <span class="market-pin" style="left:66%;top:39.4%"><i>9</i><span class="sr-only" data-en="Oman">Oman</span></span>
+          <span class="market-pin" style="left:63.4%;top:36.9%"><i>10</i><span class="sr-only" data-en="Dubai">Dubai</span></span>
+          <span class="market-pin" style="left:67.6%;top:28.8%"><i>11</i><span class="sr-only" data-en="Uzbekistan">Uzbekistan</span></span>
+          <span class="market-pin" style="left:70.6%;top:27.4%"><i>12</i><span class="sr-only" data-en="Kyrgyzstan">Kyrgyzstan</span></span>
+          <span class="market-pin" style="left:58.1%;top:20.9%"><i>13</i><span class="sr-only" data-en="Russia">Russia</span></span>
         </div>
         <ul class="market-list">
-          <li><b><span aria-hidden="true">1</span> <span data-en="Egypt">Egypt</span></b><span data-en="Wholesale distributor · mixed containers">Wholesale distributor · mixed containers</span></li>
-          <li><b><span aria-hidden="true">2</span> <span data-en="Saudi Arabia">Saudi Arabia</span></b><span data-en="Fit-out contractor · hotel and retail projects">Fit-out contractor · hotel and retail projects</span></li>
-          <li><b><span aria-hidden="true">3</span> <span data-en="Kazakhstan">Kazakhstan</span></b><span data-en="Distributor · road freight and repeat batches">Distributor · road freight and repeat batches</span></li>
-          <li><b><span aria-hidden="true">4</span> <span data-en="Iraq">Iraq</span></b><span data-en="Retailer · crystal pendants">Retailer · crystal pendants</span></li>
-          <li><b><span aria-hidden="true">5</span> <span data-en="Palestine">Palestine</span></b><span data-en="Contractor · IP65 floodlights">Contractor · IP65 floodlights</span></li>
-          <li><b><span aria-hidden="true">6</span> <span data-en="Turkey">Turkey</span></b><span data-en="Premium brand · crystal ceiling lights">Premium brand · crystal ceiling lights</span></li>
+          <li><b><span aria-hidden="true">1</span> <span data-en="Egypt">Egypt</span></b></li>
+          <li><b><span aria-hidden="true">2</span> <span data-en="Saudi Arabia">Saudi Arabia</span></b></li>
+          <li><b><span aria-hidden="true">3</span> <span data-en="Kazakhstan">Kazakhstan</span></b></li>
+          <li><b><span aria-hidden="true">4</span> <span data-en="Iraq">Iraq</span></b></li>
+          <li><b><span aria-hidden="true">5</span> <span data-en="Palestine">Palestine</span></b></li>
+          <li><b><span aria-hidden="true">6</span> <span data-en="Turkey">Turkey</span></b></li>
+          <li><b><span aria-hidden="true">7</span> <span data-en="Yemen" data-ar="اليمن" data-ru="Йемен">Yemen</span></b></li>
+          <li><b><span aria-hidden="true">8</span> <span data-en="Morocco" data-ar="المغرب" data-ru="Марокко">Morocco</span></b></li>
+          <li><b><span aria-hidden="true">9</span> <span data-en="Oman" data-ar="عُمان" data-ru="Оман">Oman</span></b></li>
+          <li><b><span aria-hidden="true">10</span> <span data-en="Dubai" data-ar="دبي" data-ru="Дубай">Dubai</span></b></li>
+          <li><b><span aria-hidden="true">11</span> <span data-en="Uzbekistan" data-ar="أوزبكستان" data-ru="Узбекистан">Uzbekistan</span></b></li>
+          <li><b><span aria-hidden="true">12</span> <span data-en="Kyrgyzstan" data-ar="قيرغيزستان" data-ru="Кыргызстан">Kyrgyzstan</span></b></li>
+          <li><b><span aria-hidden="true">13</span> <span data-en="Russia" data-ar="روسيا" data-ru="Россия">Russia</span></b></li>
         </ul>
       </div>
     </div>
@@ -311,9 +327,9 @@
   </div>
 </footer>
 
-<script src="assets/js/i18n-ar.js?v=202612260600"></script>
-<script src="assets/js/i18n-ru.js?v=202612260600"></script>
-<script src="assets/js/app.js?v=202612260600"></script>
+<script src="assets/js/i18n-ar.js?v=202612260700"></script>
+<script src="assets/js/i18n-ru.js?v=202612260700"></script>
+<script src="assets/js/app.js?v=202612260700"></script>
 <div class="wa">
   <div class="wa__menu">
     <a href="https://wa.me/8615515445998" target="_blank" rel="noopener"><b>Mariam</b><span>+86 155 1544 5998</span></a>

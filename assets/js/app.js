@@ -10,7 +10,7 @@
   var doc = document;
   var root = doc.documentElement;
   var STORAGE_KEY = 'af-lang';
-  var ASSET_V = '202612260600';
+  var ASSET_V = '202612260700';
   var lang = 'en';
   var activeCategory = null;
   var rateInfo = null;
@@ -943,8 +943,9 @@
   }
 
   renderList({ gridId: 'productGrid', url: 'content/products.json?v=' + ASSET_V, template: categoryRow });
+  renderList({ gridId: 'inspectionGrid', url: 'content/updates.json?v=' + ASSET_V, template: updateCard, pinnedFirst: true, onlyTags: ['inspection'] });
+  renderList({ gridId: 'loadingGrid', url: 'content/updates.json?v=' + ASSET_V, template: updateCard, pinnedFirst: true, onlyTags: ['loading'] });
   renderList({ gridId: 'caseGrid', url: 'content/updates.json?v=' + ASSET_V, template: updateCard, pinnedFirst: true, onlyTags: ['case'] });
-  renderList({ gridId: 'updateGrid', url: 'content/updates.json?v=' + ASSET_V, template: updateCard, pinnedFirst: true, excludeTags: ['case'] });
   renderList({ gridId: 'latestGrid', url: 'content/updates.json?v=' + ASSET_V, template: updateCard, limit: 3, pinnedFirst: true });
   renderCategoryPage();
   renderSocketPage();

@@ -1866,6 +1866,7 @@ button.prod-row__go { background: none; border: 0; padding: 0; cursor: pointer; 
   border-radius: 9px;
 }
 .market-list b { color: var(--ink); }
+.market-list b span { color: inherit; }
 .market-list span { color: var(--muted); }
 @media (min-width: 860px) { .market-layout { grid-template-columns: 1.55fr .75fr; } }
 @media (max-width: 720px) {

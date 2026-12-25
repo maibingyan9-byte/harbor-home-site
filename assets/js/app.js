@@ -964,7 +964,7 @@
   applyLang(lang);
 
   /* ---------------- filters ---------------- */
-  /* ---------------- floating share entry ---------------- */
+  /* ---------------- share dialog ---------------- */
   function initShare() {
     if (doc.querySelector('.share-fab')) return;
 
@@ -975,69 +975,8 @@
     var iconWa = '<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.04 3C9.4 3 4 8.4 4 15.04c0 2.12.56 4.2 1.62 6.02L4 29l8.12-1.58a12 12 0 0 0 3.92.66C22.68 28.08 28 22.68 28 16.04 28 8.4 22.68 3 16.04 3zm0 22.6c-1.2 0-2.38-.24-3.48-.7l-.62-.26-4.82.94.96-4.7-.3-.62a9.9 9.9 0 0 1-1.14-4.66c0-5.48 4.46-9.94 9.94-9.94 5.48 0 9.94 4.46 9.94 9.94 0 5.48-4.46 9.94-9.94 9.94zm5.46-7.44c-.3-.15-1.76-.86-2.03-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.47 0 1.46 1.06 2.87 1.21 3.07.15.2 2.09 3.2 5.07 4.48.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>';
     var iconMail = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>';
     var iconCopy = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1 1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1-1"/></svg>';
-
-    var fab = doc.createElement('button');
-    fab.className = 'share-fab';
-    fab.type = 'button';
-    fab.setAttribute('aria-expanded', 'false');
-    fab.setAttribute('aria-controls', 'sharePanel');
-    fab.setAttribute('data-aria-en', 'Share this page');
-    fab.setAttribute('data-aria-ar', 'شارك هذه الصفحة');
-    fab.setAttribute('data-aria-ru', 'Поделиться страницей');
-    fab.innerHTML = iconShare;
-
-    var panel = doc.createElement('div');
-    panel.className = 'share-fab__panel';
-    panel.id = 'sharePanel';
-    panel.hidden = true;
-    panel.innerHTML =
-      '<button type="button" data-share="native">' + iconShare + '<span data-en="Share page" data-ar="شارك الصفحة" data-ru="Поделиться страницей">Share page</span></button>' +
-      '<a data-share="wa" href="#" target="_blank" rel="noopener">' + iconWa + '<span data-en="WhatsApp" data-ar="واتساب" data-ru="WhatsApp">WhatsApp</span></a>' +
-      '<a data-share="mail" href="#">' + iconMail + '<span data-en="Email" data-ar="البريد الإلكتروني" data-ru="Почта">Email</span></a>' +
-      '<button type="button" data-share="copy">' + iconCopy + '<span data-en="Copy link" data-ar="نسخ الرابط" data-ru="Копировать ссылку">Copy link</span></button>';
-
-    panel.querySelector('[data-share="wa"]').href = 'https://wa.me/?text=' + encodeURIComponent(title + ' ' + url);
-    panel.querySelector('[data-share="mail"]').href =
-      'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(url);
-
-    doc.body.appendChild(fab);
-    doc.body.appendChild(panel);
-
-    function close() {
-      panel.hidden = true;
-      fab.classList.remove('is-open');
-      fab.setAttribute('aria-expanded', 'false');
-    }
-
-    fab.addEventListener('click', function (e) {
-      e.stopPropagation();
-      if (panel.hidden) {
-        panel.hidden = false;
-        fab.classList.add('is-open');
-        fab.setAttribute('aria-expanded', 'true');
-      } else {
-        close();
-      }
-    });
-
-    doc.addEventListener('click', function (e) {
-      if (panel.hidden) return;
-      if (panel.contains(e.target) || fab.contains(e.target)) return;
-      close();
-    });
-
-    doc.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !panel.hidden) close();
-    });
-
-    panel.querySelector('[data-share="native"]').addEventListener('click', function () {
-      close();
-      if (navigator.share) {
-        navigator.share({ title: title, text: title, url: url }).catch(function () {});
-      } else {
-        copyLink();
-      }
-    });
+    var iconTg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.6 20c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 12.9 1.3 11.4c-1-.3-1-1 .2-1.5l19.1-7.4c.9-.3 1.6.2 1.3 1.8z"/></svg>';
+    var iconLi = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.5 8.65 22 10.9 22 14.1V21h-4v-6.1c0-1.45-.03-3.3-2-3.3s-2.3 1.57-2.3 3.2V21H9z"/></svg>';
 
     var toast = doc.querySelector('.share-toast');
     if (!toast) {
@@ -1077,10 +1016,70 @@
       }
     }
 
-    panel.querySelector('[data-share="copy"]').addEventListener('click', function () {
-      close();
-      copyLink();
+    var fab = doc.createElement('button');
+    fab.className = 'share-fab';
+    fab.type = 'button';
+    fab.setAttribute('data-aria-en', 'Share this page');
+    fab.setAttribute('data-aria-ar', 'شارك هذه الصفحة');
+    fab.setAttribute('data-aria-ru', 'Поделиться страницей');
+    fab.innerHTML = iconShare;
+
+    var modal = doc.createElement('div');
+    modal.className = 'share-modal';
+    modal.hidden = true;
+    modal.innerHTML =
+      '<div class="share-modal__box" role="dialog" aria-modal="true" aria-labelledby="shareTitle">' +
+        '<button class="share-modal__close" type="button" data-share-close data-aria-en="Close" data-aria-ar="إغلاق" data-aria-ru="Закрыть">×</button>' +
+        '<h3 id="shareTitle" data-en="Share this page" data-ar="شارك هذه الصفحة" data-ru="Поделиться страницей">Share this page</h3>' +
+        '<p class="share-modal__hint" data-en="Send this link to a colleague or customer." data-ar="أرسل هذا الرابط إلى زميل أو عميل." data-ru="Отправьте эту ссылку коллеге или клиенту.">Send this link to a colleague or customer.</p>' +
+        '<a class="share-modal__url" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(url) + '</a>' +
+        '<div class="share-modal__actions">' +
+          (typeof navigator.share === 'function' ? '<button type="button" data-share="m-native">' + iconShare + '<span data-en="System share" data-ar="مشاركة النظام" data-ru="Система">System share</span></button>' : '') +
+          '<a data-share="m-wa" href="#" target="_blank" rel="noopener">' + iconWa + '<span data-en="WhatsApp" data-ar="واتساب" data-ru="WhatsApp">WhatsApp</span></a>' +
+          '<a data-share="m-tg" href="#" target="_blank" rel="noopener">' + iconTg + '<span data-en="Telegram" data-ar="تيليجرام" data-ru="Telegram">Telegram</span></a>' +
+          '<a data-share="m-mail" href="#">' + iconMail + '<span data-en="Email" data-ar="البريد الإلكتروني" data-ru="Почта">Email</span></a>' +
+          '<a data-share="m-li" href="#" target="_blank" rel="noopener">' + iconLi + '<span data-en="LinkedIn" data-ar="لينكدإن" data-ru="LinkedIn">LinkedIn</span></a>' +
+          '<button type="button" data-share="m-copy">' + iconCopy + '<span data-en="Copy link" data-ar="نسخ الرابط" data-ru="Копировать ссылку">Copy link</span></button>' +
+        '</div>' +
+      '</div>';
+
+    modal.querySelector('[data-share="m-wa"]').href = 'https://wa.me/?text=' + encodeURIComponent(title + ' ' + url);
+    modal.querySelector('[data-share="m-tg"]').href = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(title);
+    modal.querySelector('[data-share="m-mail"]').href = 'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(url);
+    modal.querySelector('[data-share="m-li"]').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url);
+
+    doc.body.appendChild(fab);
+    doc.body.appendChild(modal);
+
+    function openModal() {
+      modal.hidden = false;
+      doc.documentElement.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      doc.documentElement.style.overflow = '';
+    }
+
+    fab.addEventListener('click', openModal);
+
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal || (e.target.closest && e.target.closest('[data-share-close]'))) closeModal();
     });
+
+    doc.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.hidden) closeModal();
+    });
+
+    var nativeBtn = modal.querySelector('[data-share="m-native"]');
+    if (nativeBtn) {
+      nativeBtn.addEventListener('click', function () {
+        closeModal();
+        navigator.share({ title: title, text: title, url: url }).catch(function () {});
+      });
+    }
+
+    modal.querySelector('[data-share="m-copy"]').addEventListener('click', copyLink);
   }
 
   /* ---------------- daily update tabs: one section at a time ---------------- */

@@ -20,7 +20,7 @@
 <link rel="icon" href="assets/img/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
-<link rel="stylesheet" href="assets/css/style.css?v=202612252300">
+<link rel="stylesheet" href="assets/css/style.css?v=202612252400">
 <link rel="alternate" hreflang="en" href="https://aofandisi.com/order/demo.html">
 <link rel="alternate" hreflang="ar" href="https://aofandisi.com/order/demo.html?lang=ar">
 <link rel="alternate" hreflang="ru" href="https://aofandisi.com/order/demo.html?lang=ru">
@@ -72,21 +72,26 @@
       <h1 data-en="One finished order, exactly as the buyer sees it">One finished order, exactly as the buyer sees it</h1>
       <p data-en="A completed export order shown as a public case: the full order details, 15-day production, inspection and loading photos, the container number and the four checkpoints the buyer follows. Private documents stay behind the sign-in, and your own order opens on exactly the same layout.">A completed export order shown as a public case: the full order details, 15-day production, inspection and loading photos, the container number and the four checkpoints the buyer follows. Private documents stay behind the sign-in, and your own order opens on exactly the same layout.</p>
       <div class="hero__actions" style="margin-top:20px">
-        <a class="btn btn--primary" href="#record" data-en="See the order record">See the order record</a>
+        <a class="btn btn--primary" href="#record" data-en="See the order overview">See the order overview</a>
         <a class="btn btn--ghost" href="order/index.html" data-en="Sign in to the order centre">Sign in to the order centre</a>
       </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="record">
     <div class="container">
+      <p class="eyebrow" data-en="Order overview">Order overview</p>
       <article class="demo-card reveal">
-        <div class="demo-orderhead">
-          <div>
-            <h2>AFHA18</h2>
+        <div class="ov">
+          <div class="ov__thumb"><img src="assets/img/case/qc1801-4.jpg" alt="LED strip 220V BN packaging from order AFHA18" loading="lazy"></div>
+          <div class="ov__id">
+            <div class="demo-orderhead">
+              <h2>AFHA18</h2>
+              <span class="demo-status" data-en="Completed">Completed</span>
+            </div>
             <p class="demo-client" data-en="Gulf Lighting Trading Co.">Gulf Lighting Trading Co.</p>
           </div>
-          <span class="demo-status" data-en="Completed">Completed</span>
+          <a class="btn btn--ghost btn--sm" href="order/index.html" data-en="View PI">View PI</a>
         </div>
 
         <dl class="demo-facts">
@@ -106,147 +111,196 @@
     </div>
   </section>
 
-  <section class="section" id="details">
+  <section class="section section--soft" id="quantities">
     <div class="container">
       <div class="section__head reveal">
-        <p class="eyebrow" data-en="Order details">Order details</p>
-        <h2 class="h2" data-en="What is inside this order">What is inside this order</h2>
-        <p class="section__desc" data-en="Taken from the proforma invoice: model, description, colour, size and quantity. Unit prices are not published in this public case.">Taken from the proforma invoice: model, description, colour, size and quantity. Unit prices are not published in this public case.</p>
+        <p class="eyebrow" data-en="Quantities">Quantities</p>
+        <h2 class="h2" data-en="Factory quantities &amp; completion">Factory quantities &amp; completion</h2>
+        <p class="section__desc" data-en="Models are grouped by the factory-specific order number, and completed quantities update as production progresses.">Models are grouped by the factory-specific order number, and completed quantities update as production progresses.</p>
       </div>
-      <div class="ordtable reveal">
-        <div class="ordtable__scroll">
+
+      <div class="qty reveal">
+        <div class="qty__head">
+          <span class="qty__name"><i class="qty__dot" aria-hidden="true"></i>AFHA1801</span>
+          <span class="qty__done" data-en="17,000 completed of 17,000">17,000 completed of 17,000</span>
+        </div>
+        <div class="qty__scroll">
           <table>
-            <colgroup>
-              <col style="width:110px">
-              <col style="width:180px">
-              <col style="width:340px">
-              <col style="width:90px">
-              <col style="width:110px">
-              <col style="width:120px">
-            </colgroup>
             <thead>
               <tr>
-                <th data-en="Batch">Batch</th>
                 <th data-en="Model">Model</th>
                 <th data-en="Description">Description</th>
-                <th data-en="Colour">Colour</th>
-                <th data-en="Size">Size</th>
-                <th data-en="Quantity">Quantity</th>
+                <th data-en="Ordered quantity">Ordered quantity</th>
+                <th data-en="Completed">Completed</th>
+                <th data-en="Status">Status</th>
               </tr>
             </thead>
             <tbody>
-              <tr><th scope="rowgroup" rowspan="4" class="ordtable__code">AFHA1801</th><td><b>AF122</b></td><td data-en="24V 2835 10mm 240 LEDs, 10 m/roll, IP20">24V 2835 10mm 240 LEDs, 10 m/roll, IP20</td><td data-en="3000K">3000K</td><td data-en="10 m roll">10 m roll</td><td data-en="6,500 m">6,500 m</td></tr>
-              <tr><td><b>AF123</b></td><td data-en="24V 2835 10mm 240 LEDs, 10 m/roll, IP20">24V 2835 10mm 240 LEDs, 10 m/roll, IP20</td><td data-en="6500K">6500K</td><td data-en="10 m roll">10 m roll</td><td data-en="3,500 m">3,500 m</td></tr>
-              <tr><td><b>AF124</b></td><td data-en="220V 2835 10mm 240 LEDs with IC, 10 m/roll, IP20">220V 2835 10mm 240 LEDs with IC, 10 m/roll, IP20</td><td data-en="3000K">3000K</td><td data-en="10 m roll">10 m roll</td><td data-en="4,000 m">4,000 m</td></tr>
-              <tr><td><b>AF125</b></td><td data-en="220V 2835 10mm 240 LEDs with IC, 10 m/roll, IP20">220V 2835 10mm 240 LEDs with IC, 10 m/roll, IP20</td><td data-en="6500K">6500K</td><td data-en="10 m roll">10 m roll</td><td data-en="3,000 m">3,000 m</td></tr>
-              <tr><th scope="rowgroup" rowspan="2" class="ordtable__code">AFHA1802</th><td><b>3010 recessed profile</b></td><td data-en="Aluminium 72 g/m, PC diffuser, two end caps, packed">Aluminium 72 g/m, PC diffuser, two end caps, packed</td><td data-en="Black">Black</td><td data-en="3 m">3 m</td><td data-en="2,000 pcs">2,000 pcs</td></tr>
-              <tr><td><b>2010 recessed profile</b></td><td data-en="Aluminium 68 g/m, PC diffuser, two end caps, packed">Aluminium 68 g/m, PC diffuser, two end caps, packed</td><td data-en="Black">Black</td><td data-en="3 m">3 m</td><td data-en="2,500 pcs">2,500 pcs</td></tr>
+            <tr>
+              <td class="qty__model">AF122</td>
+              <td class="qty__desc"><span data-en="LED strip 24V 2835 10mm 240 LEDs, 10m per roll, IP20">LED strip 24V 2835 10mm 240 LEDs, 10m per roll, IP20</span><span class="qty__kelvin">3000K</span></td>
+              <td class="qty__num" data-en="6,500 m">6,500 m</td>
+              <td class="qty__num"><span data-en="6,500">6,500</span><div class="qty__bar"><i style="width:100%"></i></div></td>
+              <td><span class="qty__pill" data-en="Ready">Ready</span></td>
+            </tr>
+            <tr>
+              <td class="qty__model">AF123</td>
+              <td class="qty__desc"><span data-en="LED strip 24V 2835 10mm 240 LEDs, 10m per roll, IP20">LED strip 24V 2835 10mm 240 LEDs, 10m per roll, IP20</span><span class="qty__kelvin">6500K</span></td>
+              <td class="qty__num" data-en="3,500 m">3,500 m</td>
+              <td class="qty__num"><span data-en="3,500">3,500</span><div class="qty__bar"><i style="width:100%"></i></div></td>
+              <td><span class="qty__pill" data-en="Ready">Ready</span></td>
+            </tr>
+            <tr>
+              <td class="qty__model">AF124</td>
+              <td class="qty__desc"><span data-en="LED strip 220V 2835 10mm 240 LEDs with IC, 10m per roll, IP20">LED strip 220V 2835 10mm 240 LEDs with IC, 10m per roll, IP20</span><span class="qty__kelvin">3000K</span></td>
+              <td class="qty__num" data-en="4,000 m">4,000 m</td>
+              <td class="qty__num"><span data-en="4,000">4,000</span><div class="qty__bar"><i style="width:100%"></i></div></td>
+              <td><span class="qty__pill" data-en="Ready">Ready</span></td>
+            </tr>
+            <tr>
+              <td class="qty__model">AF125</td>
+              <td class="qty__desc"><span data-en="LED strip 220V 2835 10mm 240 LEDs with IC, 10m per roll, IP20">LED strip 220V 2835 10mm 240 LEDs with IC, 10m per roll, IP20</span><span class="qty__kelvin">6500K</span></td>
+              <td class="qty__num" data-en="3,000 m">3,000 m</td>
+              <td class="qty__num"><span data-en="3,000">3,000</span><div class="qty__bar"><i style="width:100%"></i></div></td>
+              <td><span class="qty__pill" data-en="Ready">Ready</span></td>
+            </tr>
             </tbody>
           </table>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section class="section section--soft" id="record">
-    <div class="container">
-      <div class="section__head reveal">
-        <p class="eyebrow" data-en="Order record">Order record</p>
-        <h2 class="h2" data-en="Every model, from 15-day production to container loading">Every model, from 15-day production to container loading</h2>
-        <p class="section__desc" data-en="One line per model, grouped by the factory order code. The 15-day production window is the lead time we commit to for each batch; inspection and loading photos are uploaded as the order moves.">One line per model, grouped by the factory order code. The 15-day production window is the lead time we commit to for each batch; inspection and loading photos are uploaded as the order moves.</p>
-      </div>
-
-      <div class="ordtable reveal">
-        <div class="ordtable__scroll">
+      <div class="qty reveal">
+        <div class="qty__head">
+          <span class="qty__name"><i class="qty__dot" aria-hidden="true"></i>AFHA1802</span>
+          <span class="qty__done" data-en="4,500 completed of 4,500">4,500 completed of 4,500</span>
+        </div>
+        <div class="qty__scroll">
           <table>
-            <colgroup>
-              <col style="width:100px">
-              <col style="width:170px">
-              <col style="width:300px">
-              <col style="width:300px">
-              <col style="width:186px">
-            </colgroup>
             <thead>
               <tr>
-                <th data-en="Order code">Order code</th>
                 <th data-en="Model">Model</th>
-                <th data-en="15-day production">15-day production</th>
-                <th data-en="Inspection">Inspection</th>
-                <th data-en="Loading">Loading</th>
+                <th data-en="Description">Description</th>
+                <th data-en="Ordered quantity">Ordered quantity</th>
+                <th data-en="Completed">Completed</th>
+                <th data-en="Status">Status</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <th scope="rowgroup" rowspan="4" class="ordtable__code ordtable__code--a">AFHA1801</th>
-                <td class="ordtable__model">AF122</td>
-                <td rowspan="4" class="ordtable__cell"><div class="thumbs"><a href="assets/img/case/15d1801-1.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1801-1.jpg" alt="Production photo 1" loading="lazy" decoding="async"></a><a href="assets/img/case/15d1801-2.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1801-2.jpg" alt="Production photo 2" loading="lazy" decoding="async"></a><a href="assets/img/case/15d1801-3.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1801-3.jpg" alt="Production photo 3" loading="lazy" decoding="async"></a><a href="assets/img/case/15d1801-4.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1801-4.jpg" alt="Production photo 4" loading="lazy" decoding="async"></a><a href="assets/img/case/15d1801-5.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1801-5.jpg" alt="Production photo 5" loading="lazy" decoding="async"></a></div></td>
-                <td rowspan="4" class="ordtable__cell"><div class="thumbs"><a href="assets/img/case/qc1801-1.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-1.jpg" alt="Inspection photo 1" loading="lazy" decoding="async"></a><a href="assets/img/case/qc1801-2.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-2.jpg" alt="Inspection photo 2" loading="lazy" decoding="async"></a><a href="assets/img/case/qc1801-3.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-3.jpg" alt="Inspection photo 3" loading="lazy" decoding="async"></a><a href="assets/img/case/qc1801-4.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-4.jpg" alt="Inspection photo 4" loading="lazy" decoding="async"></a><a href="assets/img/case/qc1801-5.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-5.jpg" alt="Inspection photo 5" loading="lazy" decoding="async"></a><a href="assets/img/case/qc1801-6.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-6.jpg" alt="Inspection photo 6" loading="lazy" decoding="async"></a><a href="assets/img/case/qc1801-7.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-7.jpg" alt="Inspection photo 7" loading="lazy" decoding="async"></a><a href="assets/img/case/qc1801-8.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-8.jpg" alt="Inspection photo 8" loading="lazy" decoding="async"></a></div></td>
-                <td rowspan="6" class="ordtable__cell ordtable__cell--loading">
-                  <a href="assets/img/case/loading-1.jpg" target="_blank" rel="noopener"><img src="assets/img/case/loading-1.jpg" alt="Container loading" loading="lazy" decoding="async"></a>
-                  <p><span data-en="Container no.">Container no.</span><b>ONEU984***</b></p>
-                </td>
-              </tr>
-              <tr><td class="ordtable__model">AF123</td></tr>
-              <tr><td class="ordtable__model">AF124</td></tr>
-              <tr><td class="ordtable__model">AF125</td></tr>
-              <tr>
-                <th scope="rowgroup" rowspan="2" class="ordtable__code ordtable__code--b">AFHA1802</th>
-                <td class="ordtable__model" data-en="3010 recessed profile">3010 recessed profile</td>
-                <td rowspan="2" class="ordtable__cell"><div class="thumbs"><a href="assets/img/case/15d1802-1.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1802-1.jpg" alt="Production photo 1" loading="lazy" decoding="async"></a><a href="assets/img/case/15d1802-2.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1802-2.jpg" alt="Production photo 2" loading="lazy" decoding="async"></a><a href="assets/img/case/15d1802-3.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1802-3.jpg" alt="Production photo 3" loading="lazy" decoding="async"></a><a href="assets/img/case/15d1802-4.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1802-4.jpg" alt="Production photo 4" loading="lazy" decoding="async"></a><a href="assets/img/case/15d1802-5.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1802-5.jpg" alt="Production photo 5" loading="lazy" decoding="async"></a></div></td>
-                <td rowspan="2" class="ordtable__cell"><div class="thumbs"><a href="assets/img/case/qc1802-1.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1802-1.jpg" alt="Inspection photo 1" loading="lazy" decoding="async"></a><a href="assets/img/case/qc1802-2.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1802-2.jpg" alt="Inspection photo 2" loading="lazy" decoding="async"></a></div></td>
-              </tr>
-              <tr><td class="ordtable__model" data-en="2010 recessed profile">2010 recessed profile</td></tr>
+            <tr>
+              <td class="qty__model">3010 recessed profile</td>
+              <td class="qty__desc"><span data-en="Aluminium 72 g/m, PC diffuser, two end caps, packed">Aluminium 72 g/m, PC diffuser, two end caps, packed</span><span class="qty__kelvin">Black</span></td>
+              <td class="qty__num" data-en="2,000 pcs">2,000 pcs</td>
+              <td class="qty__num"><span data-en="2,000">2,000</span><div class="qty__bar"><i style="width:100%"></i></div></td>
+              <td><span class="qty__pill" data-en="Ready">Ready</span></td>
+            </tr>
+            <tr>
+              <td class="qty__model">2010 recessed profile</td>
+              <td class="qty__desc"><span data-en="Aluminium 68 g/m, PC diffuser, two end caps, packed">Aluminium 68 g/m, PC diffuser, two end caps, packed</span><span class="qty__kelvin">Black</span></td>
+              <td class="qty__num" data-en="2,500 pcs">2,500 pcs</td>
+              <td class="qty__num"><span data-en="2,500">2,500</span><div class="qty__bar"><i style="width:100%"></i></div></td>
+              <td><span class="qty__pill" data-en="Ready">Ready</span></td>
+            </tr>
             </tbody>
           </table>
         </div>
-        <p class="rate-note" style="padding:12px 16px 14px" data-en="All photos are from this order. Carton marks and the container number are partly masked in this public case; the buyer sees them in full after sign-in.">All photos are from this order. Carton marks and the container number are partly masked in this public case; the buyer sees them in full after sign-in.</p>
       </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="flow">
     <div class="container">
       <div class="section__head reveal">
-        <p class="eyebrow" data-en="Progress">Progress</p>
-        <h2 class="h2" data-en="The four checkpoints the buyer follows">The four checkpoints the buyer follows</h2>
+        <p class="eyebrow" data-en="Updates">Updates</p>
+        <h2 class="h2" data-en="Production, inspection &amp; loading">Production, inspection &amp; loading</h2>
+        <p class="section__desc" data-en="Updates follow the production sequence, from PI confirmation through inspection and loading, with their photos and documents.">Updates follow the production sequence, from PI confirmation through inspection and loading, with their photos and documents.</p>
       </div>
 
-      <div class="demo-timeline">
-        <article class="demo-stage reveal">
-          <span class="demo-stage__dot" aria-hidden="true"></span>
-          <div class="demo-stage__body">
-            <span class="demo-stage__date">10 Aug 2026</span>
-            <h3 data-en="PI confirmed">PI confirmed</h3>
-            <p data-en="Proforma invoice signed, 30% deposit received and the production slot booked for batch AFHA1801.">Proforma invoice signed, 30% deposit received and the production slot booked for batch AFHA1801.</p>
+      <div class="flow reveal">
+        <div class="flow__item">
+          <div class="flow__top">
+            <span class="flow__tag" data-en="PI confirmed">PI confirmed</span>
+            <span class="flow__date" data-en="10 Aug 2026">10 Aug 2026</span>
           </div>
-        </article>
+          <h3 class="flow__title" data-en="PI confirmed">PI confirmed</h3>
+          <p class="flow__models"><span data-en="Related models:">Related models:</span> AFHA1802 · 2010, AFHA1802 · 3010, AFHA1801 · AF122, AFHA1801 · AF123, AFHA1801 · AF124, AFHA1801 · AF125</p>
+        </div>
 
-        <article class="demo-stage reveal">
-          <span class="demo-stage__dot" aria-hidden="true"></span>
-          <div class="demo-stage__body">
-            <span class="demo-stage__date">14 Sept 2026</span>
-            <h3 data-en="Final inspection">Final inspection</h3>
-            <p data-en="Quantity check and function test on the finished batch, with inspection photos sent to the buyer before the balance was requested.">Quantity check and function test on the finished batch, with inspection photos sent to the buyer before the balance was requested.</p>
+        <div class="flow__item">
+          <div class="flow__top">
+            <span class="flow__tag" data-en="Day 15 · Material check">Day 15 · Material check</span>
+            <span class="flow__date" data-en="26 Aug 2026">26 Aug 2026</span>
           </div>
-        </article>
+          <h3 class="flow__title" data-en="Day 15 · Material check">Day 15 · Material check</h3>
+          <p class="flow__models"><span data-en="Related models:">Related models:</span> AFHA1802 · 2010, AFHA1802 · 3010, AFHA1801 · AF122, AFHA1801 · AF123, AFHA1801 · AF124, AFHA1801 · AF125</p>
+          <div class="flow__photos">
+            <figure><a href="assets/img/case/15d1801-1.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1801-1.jpg" alt="Order photo AFHA1801" loading="lazy"></a><figcaption>AFHA1801</figcaption></figure>
+            <figure><a href="assets/img/case/15d1801-2.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1801-2.jpg" alt="Order photo AFHA1801" loading="lazy"></a><figcaption>AFHA1801</figcaption></figure>
+            <figure><a href="assets/img/case/15d1801-3.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1801-3.jpg" alt="Order photo AFHA1801" loading="lazy"></a><figcaption>AFHA1801</figcaption></figure>
+            <figure><a href="assets/img/case/15d1801-4.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1801-4.jpg" alt="Order photo AFHA1801" loading="lazy"></a><figcaption>AFHA1801</figcaption></figure>
+            <figure><a href="assets/img/case/15d1801-5.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1801-5.jpg" alt="Order photo AFHA1801" loading="lazy"></a><figcaption>AFHA1801</figcaption></figure>
+            <figure><a href="assets/img/case/15d1802-1.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1802-1.jpg" alt="Order photo AFHA1802" loading="lazy"></a><figcaption>AFHA1802</figcaption></figure>
+            <figure><a href="assets/img/case/15d1802-2.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1802-2.jpg" alt="Order photo AFHA1802" loading="lazy"></a><figcaption>AFHA1802</figcaption></figure>
+            <figure><a href="assets/img/case/15d1802-3.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1802-3.jpg" alt="Order photo AFHA1802" loading="lazy"></a><figcaption>AFHA1802</figcaption></figure>
+            <figure><a href="assets/img/case/15d1802-4.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1802-4.jpg" alt="Order photo AFHA1802" loading="lazy"></a><figcaption>AFHA1802</figcaption></figure>
+            <figure><a href="assets/img/case/15d1802-5.jpg" target="_blank" rel="noopener"><img src="assets/img/case/15d1802-5.jpg" alt="Order photo AFHA1802" loading="lazy"></a><figcaption>AFHA1802</figcaption></figure>
+          </div>
+        </div>
 
-        <article class="demo-stage reveal">
-          <span class="demo-stage__dot" aria-hidden="true"></span>
-          <div class="demo-stage__body">
-            <span class="demo-stage__date">18 Sept 2026</span>
-            <h3 data-en="Container loading">Container loading</h3>
-            <p data-en="Cartons counted, seal number photographed and the loading record uploaded to the order the same day.">Cartons counted, seal number photographed and the loading record uploaded to the order the same day.</p>
+        <div class="flow__item">
+          <div class="flow__top">
+            <span class="flow__tag" data-en="Final inspection">Final inspection</span>
+            <span class="flow__date" data-en="14 Sept 2026">14 Sept 2026</span>
           </div>
-        </article>
+          <h3 class="flow__title" data-en="Final inspection">Final inspection</h3>
+          <p class="flow__models"><span data-en="Related models:">Related models:</span> AFHA1802 · 2010, AFHA1802 · 3010, AFHA1801 · AF122, AFHA1801 · AF123, AFHA1801 · AF124, AFHA1801 · AF125</p>
+          <div class="flow__photos">
+            <figure><a href="assets/img/case/qc1801-1.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-1.jpg" alt="Order photo AFHA1801" loading="lazy"></a><figcaption>AFHA1801</figcaption></figure>
+            <figure><a href="assets/img/case/qc1801-2.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-2.jpg" alt="Order photo AFHA1801" loading="lazy"></a><figcaption>AFHA1801</figcaption></figure>
+            <figure><a href="assets/img/case/qc1801-3.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-3.jpg" alt="Order photo AFHA1801" loading="lazy"></a><figcaption>AFHA1801</figcaption></figure>
+            <figure><a href="assets/img/case/qc1801-4.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-4.jpg" alt="Order photo AFHA1801" loading="lazy"></a><figcaption>AFHA1801</figcaption></figure>
+            <figure><a href="assets/img/case/qc1801-5.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-5.jpg" alt="Order photo AFHA1801" loading="lazy"></a><figcaption>AFHA1801</figcaption></figure>
+            <figure><a href="assets/img/case/qc1801-6.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-6.jpg" alt="Order photo AFHA1801" loading="lazy"></a><figcaption>AFHA1801</figcaption></figure>
+            <figure><a href="assets/img/case/qc1801-7.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-7.jpg" alt="Order photo AFHA1801" loading="lazy"></a><figcaption>AFHA1801</figcaption></figure>
+            <figure><a href="assets/img/case/qc1801-8.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1801-8.jpg" alt="Order photo AFHA1801" loading="lazy"></a><figcaption>AFHA1801</figcaption></figure>
+            <figure><a href="assets/img/case/qc1802-1.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1802-1.jpg" alt="Order photo AFHA1802" loading="lazy"></a><figcaption>AFHA1802</figcaption></figure>
+            <figure><a href="assets/img/case/qc1802-2.jpg" target="_blank" rel="noopener"><img src="assets/img/case/qc1802-2.jpg" alt="Order photo AFHA1802" loading="lazy"></a><figcaption>AFHA1802</figcaption></figure>
+          </div>
+        </div>
 
-        <article class="demo-stage reveal">
-          <span class="demo-stage__dot" aria-hidden="true"></span>
-          <div class="demo-stage__body">
-            <span class="demo-stage__date" data-en="On shipment">On shipment</span>
-            <h3 data-en="Documents issued">Documents issued</h3>
-            <p data-en="B/L draft, invoice and packing list are issued to the account holder through private, expiring links. In this public case the document list is shown, not the files.">B/L draft, invoice and packing list are issued to the account holder through private, expiring links. In this public case the document list is shown, not the files.</p>
+        <div class="flow__item">
+          <div class="flow__top">
+            <span class="flow__tag" data-en="Container loading">Container loading</span>
+            <span class="flow__date" data-en="18 Sept 2026">18 Sept 2026</span>
           </div>
-        </article>
+          <h3 class="flow__title" data-en="Container loading">Container loading</h3>
+          <p class="flow__models"><span data-en="Related models:">Related models:</span> AFHA1802 · 2010, AFHA1802 · 3010, AFHA1801 · AF122, AFHA1801 · AF123, AFHA1801 · AF124, AFHA1801 · AF125</p>
+          <div class="flow__photos">
+            <figure><a href="assets/img/case/loading-1.jpg" target="_blank" rel="noopener"><img src="assets/img/case/loading-1.jpg" alt="Order photo AFHA18" loading="lazy"></a><figcaption>AFHA18</figcaption></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section__head reveal">
+        <p class="eyebrow" data-en="Shipping">Shipping</p>
+        <h2 class="h2" data-en="Shipment details">Shipment details</h2>
+        <p class="section__desc" data-en="Latest carrier schedule and container information for this order.">Latest carrier schedule and container information for this order.</p>
+      </div>
+      <div class="ship reveal">
+        <div class="ship__head">
+          <span class="ship__name">ONE COMPETENCE</span>
+          <span class="demo-status" data-en="Arrived">Arrived</span>
+        </div>
+        <dl class="ship__grid">
+          <div><dt data-en="Voyage">Voyage</dt><dd>045E</dd></div>
+          <div><dt data-en="Container no.">Container no.</dt><dd>ONEU984***</dd></div>
+          <div><dt data-en="B/L no.">B/L no.</dt><dd>ONEYSHA9843175</dd></div>
+          <div><dt data-en="Status">Status</dt><dd data-en="Arrived">Arrived</dd></div>
+        </dl>
+        <p class="ship__note" data-en="ETD and ETA are shown in the buyer's own account, together with the B/L draft, invoice and packing list.">ETD and ETA are shown in the buyer's own account, together with the B/L draft, invoice and packing list.</p>
       </div>
     </div>
   </section>
@@ -346,9 +400,9 @@
   </div>
 </footer>
 
-<script src="assets/js/i18n-ar.js?v=202612252300"></script>
-<script src="assets/js/i18n-ru.js?v=202612252300"></script>
-<script src="assets/js/app.js?v=202612252300"></script>
+<script src="assets/js/i18n-ar.js?v=202612252400"></script>
+<script src="assets/js/i18n-ru.js?v=202612252400"></script>
+<script src="assets/js/app.js?v=202612252400"></script>
 <div class="wa">
   <div class="wa__menu">
     <a href="https://wa.me/8615515445998" target="_blank" rel="noopener"><b>Mariam</b><span>+86 155 1544 5998</span></a>

@@ -10,10 +10,11 @@
   var doc = document;
   var root = doc.documentElement;
   var STORAGE_KEY = 'af-lang';
-  var ASSET_V = '202612260400';
+  var ASSET_V = '202612260500';
   var lang = 'en';
   var activeCategory = null;
   var rateInfo = null;
+  var pendingFilter = null;
 
   var SUPPORTED = { en: 1, ar: 1, ru: 1 };
   var AR = window.SITE_AR || {};

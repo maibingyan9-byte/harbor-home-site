@@ -10,7 +10,7 @@
   var doc = document;
   var root = doc.documentElement;
   var STORAGE_KEY = 'af-lang';
-  var ASSET_V = '202612260200';
+  var ASSET_V = '202612260300';
   var lang = 'en';
   var activeCategory = null;
   var rateInfo = null;
@@ -559,9 +559,6 @@
     var image = item.image || 'assets/img/hero-lighting.svg';
     var priceEn = item.price_en || item.price || 'Price on request';
     var priceUsd = usdRange(priceEn);
-    var waText = 'Hello Aofandisi Lighting, I am interested in ' + category.name_en +
-      (model ? ', model ' + model : '') + '. Please send your best price, MOQ and lead time.';
-    var waHref = 'https://wa.me/8615837848108?text=' + encodeURIComponent(waText);
 
     return (
       '<article class="model-card reveal">' +
@@ -584,7 +581,7 @@
             specRow('LED / IP', item.led) +
             specRow('MOQ', item.moq_en || item.moq) +
           '</dl>' +
-          '<a class="btn btn--primary btn--block" href="' + waHref + '" target="_blank" rel="noopener" data-en="Ask about this model">Ask about this model</a>' +
+          '<a class="btn btn--primary btn--block" href="#inquiry" data-inquiry-open data-product="' + esc(category.name_en) + '" data-en="Ask about this model">Ask about this model</a>' +
         '</div>' +
       '</article>'
     );
@@ -634,7 +631,7 @@
               '<p class="eyebrow" data-en="Product list in preparation">Product list in preparation</p>' +
               '<h3 data-en="4–6 selected models will be published here">4–6 selected models will be published here</h3>' +
               '<p data-en="Model, material, colour, wattage, MOQ and a reference price range will be included. Contact us now for the current catalogue.">Model, material, colour, wattage, MOQ and a reference price range will be included. Contact us now for the current catalogue.</p>' +
-              '<a class="btn btn--primary" href="https://wa.me/8615837848108" target="_blank" rel="noopener" data-en="Ask for this category">Ask for this category</a>' +
+              '<a class="btn btn--primary" href="#inquiry" data-inquiry-open data-product="' + esc(activeCategory ? activeCategory.name_en : '') + '" data-en="Ask for this category">Ask for this category</a>' +
             '</div>';
         }
 
@@ -1202,6 +1199,14 @@
     if (!productOptionsLoaded) {
       fillProductOptions(select);
     }
+    var preset = (trigger && trigger.getAttribute) ? trigger.getAttribute('data-product') : '';
+    if (preset && select) {
+      select.value = preset;
+      if (select.value === preset) {
+        var chosen = select.options[select.selectedIndex];
+        fillQuantity(inquiry.querySelector('#inqQty'), inquiry.querySelector('#inqMoqNote'), preset, chosen ? chosen.textContent : '');
+      }
+    }
     ensureCountries().then(function (countries) {
       var countryField = inquiry.querySelector('#inqCountry');
       if (countryField && !countryField.getAttribute('data-loaded')) {
@@ -1453,7 +1458,9 @@
   });
 
   if (window.location.hash === '#contact' || window.location.hash === '#inquiry') {
-    setTimeout(function () { openInquiry(doc.querySelector('[data-inquiry-open]')); }, 250);
+    setTimeout(function () {
+      openInquiry(doc.querySelector('[data-inquiry-open]:not([data-product])') || doc.querySelector('[data-inquiry-open]'));
+    }, 250);
   }
 
   /* ---------------- floating whatsapp menu (touch) ---------------- */

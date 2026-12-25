@@ -10,7 +10,7 @@
   var doc = document;
   var root = doc.documentElement;
   var STORAGE_KEY = 'af-lang';
-  var ASSET_V = '202612260300';
+  var ASSET_V = '202612260400';
   var lang = 'en';
   var activeCategory = null;
   var rateInfo = null;

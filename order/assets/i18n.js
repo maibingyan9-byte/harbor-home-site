@@ -40,7 +40,11 @@
   }
 
   function textValue(el) {
-    if (lang === 'ar') return el.dataset.ar !== undefined ? el.dataset.ar : el.dataset.en;
+    if (lang === 'ar') {
+      if (el.dataset.ar !== undefined) return el.dataset.ar;
+      const shared = (window.SITE_AR || {})[el.dataset.en];
+      return shared || el.dataset.en;
+    }
     if (lang === 'ru') {
       if (el.dataset.ru !== undefined) return el.dataset.ru;
       const shared = (window.SITE_RU || {})[el.dataset.en];
@@ -53,7 +57,9 @@
     const en = el.dataset[kind + 'En'];
     if (lang === 'ar') {
       const ar = el.dataset[kind + 'Ar'];
-      return ar !== undefined ? ar : en;
+      if (ar !== undefined) return ar;
+      const shared = (window.SITE_AR || {})[en];
+      return shared || en;
     }
     if (lang === 'ru') {
       const ru = el.dataset[kind + 'Ru'];

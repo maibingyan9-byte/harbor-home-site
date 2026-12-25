@@ -1156,4 +1156,16 @@ window.SITE_RU = {
   "Set per model and finish — confirmed in your quotation": "Определяется по модели и отделке — фиксируется в предложении",
   "Indoor and outdoor lighting sourced and exported from Guzhen, Zhongshan — China's lighting town. OEM / ODM available on request.": "Светильники для интерьера и улицы поставляются и экспортируются из Гужэня, Чжуншань — города светотехники в Китае. OEM / ODM — по запросу.",
   "Yes. We print your logo and produce custom colour boxes; the minimum quantity is set per model and confirmed in your quotation. Artwork proof takes three working days and is confirmed by you before printing.": "Да. Мы наносим ваш логотип и делаем коробки в индивидуальных цветах; минимальное количество определяется по модели и фиксируется в предложении. Утверждение макета занимает три рабочих дня и согласуется с вами до печати."
+,
+  "A real order, published as a case study": "Реальный заказ, опубликованный как кейс",
+  "One real export order as a public case study — PI, production, inspection, loading and shipment. No login needed.": "Один реальный экспортный заказ как публичный кейс — проформа-инвойс, производство, инспекция, погрузка и отгрузка. Без входа в аккаунт.",
+  "Open the case study": "Открыть кейс",
+  "Order tracking · public case": "Отслеживание заказа · публичный кейс",
+  "Sign in to your own order": "Войти в свой заказ",
+  "The order record, what we sell, and how we work — no account or download required.": "Запись заказа, что мы продаём и как мы работаем — без аккаунта и без скачивания.",
+  "This is a case study, not a live customer order: one real export order, with the buyer name and prices masked, laid out exactly as the buyer sees it in their own tracking page — PI, material check, production, inspection photos, container loading and shipment.": "Это кейс, а не действующий заказ клиента: один реальный экспортный заказ, где имя покупателя и цены скрыты, показан ровно так, как покупатель видит его на своей странице отслеживания — проформа-инвойс, проверка материалов, производство, фото инспекции, погрузка контейнера и отгрузка.",
+  "Your own order opens on the same layout after sign-in. Only you and your team can see it.": "Ваш собственный заказ откроется в таком же виде после входа. Его видите только вы и ваша команда.",
+  "Ceiling lights, downlights, track lights…": "Потолочные светильники, даунлайты, трековые светильники…",
+  "Saudi Arabia / Jeddah": "Саудовская Аравия / Джидда",
+  "name@company.com or +966 …": "name@company.com или +966 …"
 };

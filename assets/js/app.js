@@ -1080,6 +1080,108 @@
     if (e.key === 'Escape') closeInquiry();
   });
 
+  /* ---------------- route forms (starter / partner) ---------------- */
+  function routeFormPayload(form) {
+    var data = new FormData(form);
+    var payload = {
+      _subject: (form.querySelector('[name="_subject"]') || {}).value || 'New route inquiry — aofandisi.com',
+      _template: 'table',
+      _captcha: 'false',
+      Route: form.getAttribute('data-route-form') || '',
+      Page: window.location.href,
+      Language: lang
+    };
+    data.forEach(function (value, key) {
+      if (!key || key.charAt(0) === '_') return;
+      var text = String(value).trim();
+      if (!text) return;
+      payload[key] = payload[key] ? payload[key] + ', ' + text : text;
+    });
+    return payload;
+  }
+
+  function routeWhatsappText(payload) {
+    var lines = ['Hello Aofandisi Lighting,'];
+    Object.keys(payload).forEach(function (key) {
+      if (key.charAt(0) === '_' || key === 'Page' || key === 'Language' || key === 'Route') return;
+      lines.push(key + ': ' + payload[key]);
+    });
+    return lines.join('\n');
+  }
+
+  function bindRouteForm(form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      var status = form.querySelector('[data-form-status]');
+      var button = form.querySelector('[type="submit"]');
+      var payload = routeFormPayload(form);
+      var whatsapp = 'https://wa.me/8615837848108?text=' + encodeURIComponent(routeWhatsappText(payload));
+      var mailBody = encodeURIComponent(routeWhatsappText(payload));
+      button.disabled = true;
+      button.textContent = t('Sending…');
+      if (status) status.hidden = true;
+
+      fetch('https://formsubmit.co/ajax/1170315241@qq.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json().catch(function () { return {}; });
+        })
+        .then(function (data) {
+          if (data && (data.success === false || data.success === 'false')) {
+            throw new Error(data.message || 'Form service rejected the request');
+          }
+          if (status) {
+            status.hidden = false;
+            status.className = 'form-status is-success';
+            status.textContent = t('Thank you — your route inquiry has been sent. We reply within one working day.');
+          }
+          button.textContent = t('Inquiry sent');
+        })
+        .catch(function () {
+          if (status) {
+            status.hidden = false;
+            status.className = 'form-status is-error';
+            status.innerHTML = esc(t('The form could not be sent. Use WhatsApp or email — your details are already saved.')) +
+              ' <a href="' + whatsapp + '" target="_blank" rel="noopener">WhatsApp</a> · ' +
+              '<a href="mailto:1170315241@qq.com?subject=' + encodeURIComponent('Route inquiry') + '&body=' + mailBody + '">' +
+              esc(t('Open email')) + '</a>.';
+          }
+          button.disabled = false;
+          button.textContent = t(form.getAttribute('data-route-form') === 'partner' ? 'Send partner inquiry' : 'Send starter inquiry');
+        });
+    });
+  }
+
+  doc.querySelectorAll('form[data-route-form]').forEach(bindRouteForm);
+
+  /* FormSubmit no-JS fallback returns to ?sent=<route>#<route>-form */
+  try {
+    var sentRoute = new URLSearchParams(window.location.search).get('sent');
+    if (sentRoute === 'starter' || sentRoute === 'partner') {
+      var sentForm = doc.querySelector('form[data-route-form="' + sentRoute + '"]');
+      var sentStatus = sentForm && sentForm.querySelector('[data-form-status]');
+      if (sentStatus) {
+        sentStatus.hidden = false;
+        sentStatus.className = 'form-status is-success';
+        sentStatus.textContent = t('Thank you — your route inquiry has been sent. We reply within one working day.');
+        window.setTimeout(function () {
+          sentForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 300);
+      }
+      var cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('sent');
+      history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    }
+  } catch (e) { /* old browsers / file:// — ignore */ }
+
   /* ---------------- whatsapp prefill ---------------- */
   try {
     var productParam = new URLSearchParams(window.location.search).get('product');

@@ -649,6 +649,10 @@ html[dir="rtl"] .ccard__plan { padding-left: 0; padding-right: 18px; }
 .chip:hover { border-color: var(--navy); color: var(--navy); }
 .chip.is-active { background: var(--navy); border-color: var(--navy); color: #fff; }
 
+/* daily updates: category tabs above the record sections */
+.update-tabs-bar { padding: 6px 0 0; }
+.update-tabs-bar .chips { margin-bottom: 0; padding-bottom: 6px; }
+
 /* ---------- products ---------- */
 .product-grid { display: grid; gap: 16px; }
 .pcard {

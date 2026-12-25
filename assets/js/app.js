@@ -950,6 +950,7 @@
   renderCategoryPage();
   renderSocketPage();
   renderKnowledge();
+  initUpdateTabs();
   initPartnerMarket();
 
   if (doc.querySelector('[data-rate-note]') && !doc.getElementById('categoryProductGrid')) {
@@ -962,6 +963,62 @@
   applyLang(lang);
 
   /* ---------------- filters ---------------- */
+  /* ---------------- daily update tabs: one section at a time ---------------- */
+  function initUpdateTabs() {
+    var bar = doc.querySelector('[data-update-tabs]');
+    if (!bar) return;
+
+    var names = ['all', 'inspection', 'loading', 'cases', 'knowledge', 'markets'];
+    var panels = {};
+    names.forEach(function (name) {
+      if (name !== 'all') panels[name] = doc.getElementById(name);
+    });
+
+    function activate(name) {
+      if (names.indexOf(name) < 0) name = 'inspection';
+      bar.querySelectorAll('[data-update-tab]').forEach(function (btn) {
+        var on = btn.getAttribute('data-update-tab') === name;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      names.forEach(function (key) {
+        if (key === 'all') return;
+        var panel = panels[key];
+        if (!panel) return;
+        var visible = name === 'all' || name === key;
+        panel.hidden = !visible;
+        if (visible) {
+          panel.querySelectorAll('.reveal').forEach(function (el) {
+            el.classList.add('is-visible');
+          });
+        }
+      });
+      if (name !== 'all') {
+        try {
+          var url = new URL(location.href);
+          if (name === 'inspection') url.searchParams.delete('tab');
+          else url.searchParams.set('tab', name);
+          history.replaceState(null, '', url.toString());
+        } catch (e) { /* ignore */ }
+      }
+    }
+
+    bar.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-update-tab]');
+      if (!btn) return;
+      activate(btn.getAttribute('data-update-tab'));
+    });
+
+    var initial = 'inspection';
+    try {
+      var fromQuery = new URLSearchParams(location.search).get('tab');
+      var fromHash = (location.hash || '').replace('#', '');
+      if (fromQuery && names.indexOf(fromQuery) > -1) initial = fromQuery;
+      else if (fromHash && names.indexOf(fromHash) > -1) initial = fromHash;
+    } catch (e) { /* ignore */ }
+    activate(initial);
+  }
+
   doc.querySelectorAll('[data-filter-bar]').forEach(function (bar) {
     var scope = doc.querySelector(bar.getAttribute('data-filter-bar'));
     if (!scope) return;

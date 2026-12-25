@@ -960,9 +960,69 @@
     });
   }
 
+  initShare();
   applyLang(lang);
 
   /* ---------------- filters ---------------- */
+  /* ---------------- footer share entry ---------------- */
+  function initShare() {
+    var bar = doc.querySelector('.footer__bottom');
+    if (!bar || bar.querySelector('.share')) return;
+
+    var wrap = doc.createElement('div');
+    wrap.className = 'share';
+    wrap.innerHTML =
+      '<span class="share__label" data-en="Share" data-ar="مشاركة" data-ru="Поделиться">Share</span>' +
+      '<a class="share__btn" data-share="wa" href="#" target="_blank" rel="noopener" data-en="WhatsApp" data-ar="واتساب" data-ru="WhatsApp">WhatsApp</a>' +
+      '<a class="share__btn" data-share="mail" href="#" data-en="Email" data-ar="البريد الإلكتروني" data-ru="Почта">Email</a>' +
+      '<button class="share__btn" type="button" data-share="copy" data-en="Copy link" data-ar="نسخ الرابط" data-ru="Копировать ссылку">Copy link</button>';
+    bar.appendChild(wrap);
+
+    var url = location.href.split('#')[0];
+    var title = doc.title || 'Aofandisi Lighting';
+    wrap.querySelector('[data-share="wa"]').href = 'https://wa.me/?text=' + encodeURIComponent(title + ' ' + url);
+    wrap.querySelector('[data-share="mail"]').href =
+      'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(url);
+
+    var toast = doc.querySelector('.share-toast');
+    if (!toast) {
+      toast = doc.createElement('div');
+      toast.className = 'share-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      doc.body.appendChild(toast);
+    }
+
+    wrap.querySelector('[data-share="copy"]').addEventListener('click', function () {
+      function done(ok) {
+        var msg = ok
+          ? { en: 'Link copied', ar: 'تم نسخ الرابط', ru: 'Ссылка скопирована' }
+          : { en: 'Could not copy the link', ar: 'تعذّر نسخ الرابط', ru: 'Не удалось скопировать ссылку' };
+        toast.textContent = msg[lang] || msg.en;
+        toast.classList.add('is-on');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(function () { toast.classList.remove('is-on'); }, 2200);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); });
+      } else {
+        try {
+          var field = doc.createElement('textarea');
+          field.value = url;
+          field.style.position = 'fixed';
+          field.style.opacity = '0';
+          doc.body.appendChild(field);
+          field.select();
+          var copied = doc.execCommand('copy');
+          doc.body.removeChild(field);
+          done(copied);
+        } catch (e) {
+          done(false);
+        }
+      }
+    });
+  }
+
   /* ---------------- daily update tabs: one section at a time ---------------- */
   function initUpdateTabs() {
     var bar = doc.querySelector('[data-update-tabs]');

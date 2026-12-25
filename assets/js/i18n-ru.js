@@ -1291,5 +1291,12 @@ window.SITE_RU = {
   "Multiple categories / mixed container": "Несколько категорий / сборный контейнер",
   "Sockets & switches": "Розетки и выключатели",
   "View finishes →": "Смотреть отделки →",
-  "Application Q&A will be published here": "Здесь будут опубликованы вопросы и ответы по применению"
+  "Application Q&A will be published here": "Здесь будут опубликованы вопросы и ответы по применению",
+  "Select quantity": "Выберите количество",
+  "Select a product first": "Сначала выберите продукт",
+  "sets": "компл.",
+  "m": "м",
+  "Below MOQ — trial order": "Ниже MOQ — пробный заказ",
+  "Full container / mixed categories": "Полный контейнер / смешанные категории",
+  "To be advised — we will confirm": "Уточним — сообщим вам"
 };

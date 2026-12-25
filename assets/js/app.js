@@ -10,11 +10,10 @@
   var doc = document;
   var root = doc.documentElement;
   var STORAGE_KEY = 'af-lang';
-  var ASSET_V = '202612260100';
+  var ASSET_V = '202612260200';
   var lang = 'en';
   var activeCategory = null;
   var rateInfo = null;
-  var productsCache = null;
 
   var SUPPORTED = { en: 1, ar: 1, ru: 1 };
   var AR = window.SITE_AR || {};
@@ -891,20 +890,31 @@
     });
   }
 
+  var countriesPromise = null;
+  function ensureCountries() {
+    if (partnerCountries) return Promise.resolve(partnerCountries);
+    if (!countriesPromise) {
+      countriesPromise = fetchJson('content/countries.json?v=' + ASSET_V).then(function (data) {
+        partnerCountries = (data && data.countries) || [];
+        return partnerCountries;
+      });
+    }
+    return countriesPromise;
+  }
+
   function initPartnerMarket() {
     var countrySelect = doc.getElementById('partnerCountry');
     var portSelect = doc.getElementById('partnerPort');
     if (!countrySelect || !portSelect) return;
 
-    fetchJson('content/countries.json?v=' + ASSET_V)
-      .then(function (data) {
-        partnerCountries = (data && data.countries) || [];
-        buildCountryOptions(countrySelect, partnerCountries);
-        fillPorts(portSelect, partnerCountries, '');
+    ensureCountries()
+      .then(function (countries) {
+        buildCountryOptions(countrySelect, countries);
+        fillPorts(portSelect, countries, '');
         applyLang(lang, { silent: true });
         refreshPartnerGroupLabels();
         countrySelect.addEventListener('change', function () {
-          fillPorts(portSelect, partnerCountries, countrySelect.value);
+          fillPorts(portSelect, countries, countrySelect.value);
         });
       })
       .catch(function () {
@@ -1024,36 +1034,80 @@
   var lastFocus = null;
   var productOptionsLoaded = false;
 
-  function productOptions() {
-    var base = [
-      'Pendant light', 'Ceiling light', 'Office panel light', 'Downlight',
-      'Lighting bracket', 'Track light', 'Grille / flood light', 'Wall lamp',
-      'Track aluminium', 'LED strip light', 'Mirror light', 'Sockets & switches',
-      'Other / not listed'
-    ];
-    return base;
+  var CATEGORY_MOQ = [
+    { name: 'Pendant Light', moq: 30, unit: 'sets' },
+    { name: 'Ceiling Light', moq: 30, unit: 'sets' },
+    { name: 'Office Panel Light', moq: 30, unit: 'sets' },
+    { name: 'Downlight', moq: 100, unit: 'sets' },
+    { name: 'Lighting Bracket', moq: 500, unit: 'sets' },
+    { name: 'Track Light', moq: 100, unit: 'sets' },
+    { name: 'Grille Light / Flood Light', moq: 100, unit: 'sets' },
+    { name: 'Wall Lamp / Sconce', moq: 50, unit: 'sets' },
+    { name: 'Track Aluminium Profile', moq: 500, unit: 'sets' },
+    { name: 'LED Strip Light', moq: 3000, unit: 'm' },
+    { name: 'Mirror Light', moq: 100, unit: 'sets' },
+    { name: 'Sockets & switches', moq: 100, unit: 'sets' }
+  ];
+  var EXTRA_PRODUCTS = ['Other / not listed', 'Multiple categories / mixed container'];
+
+  function categoryByName(name) {
+    for (var i = 0; i < CATEGORY_MOQ.length; i++) {
+      if (CATEGORY_MOQ[i].name === name) return CATEGORY_MOQ[i];
+    }
+    return null;
   }
 
   function fillProductOptions(select) {
-    var options = productOptions();
-    select.innerHTML = '<option value="" data-en="Select a product">Select a product</option>' +
-      options.map(function (name) {
+    var names = CATEGORY_MOQ.map(function (c) { return c.name; }).concat(EXTRA_PRODUCTS);
+    select.innerHTML = '<option value="" data-en="Select a product">' + esc(t('Select a product')) + '</option>' +
+      names.map(function (name) {
         return '<option value="' + esc(name) + '" data-en="' + esc(name) + '">' + esc(name) + '</option>';
       }).join('');
-    if (productsCache) {
-      var names = productsCache.map(function (item) { return item.name_en; });
-      names.forEach(function (name) {
-        if (name && options.indexOf(name) === -1) {
-          var option = doc.createElement('option');
-          option.value = name;
-          option.setAttribute('data-en', name);
-          option.textContent = name;
-          select.appendChild(option);
-        }
-      });
-    }
     applyLang(lang, { silent: true });
     productOptionsLoaded = true;
+  }
+
+  /* Quantity is driven by the MOQ table in "How we work": picking a category
+     fills the quantity select with 1×, 2×, 3×, 5× and 10× its MOQ. */
+  function fillQuantity(select, noteEl, productName, displayName) {
+    if (!select) return;
+    if (!productName) {
+      select.innerHTML = '<option value="" data-en="Select a product first">' + esc(t('Select a product first')) + '</option>';
+      select.disabled = true;
+      if (noteEl) { noteEl.hidden = true; noteEl.textContent = ''; }
+      return;
+    }
+    var cat = categoryByName(productName);
+    var html;
+    if (cat && cat.moq > 0) {
+      var unit = cat.unit === 'm' ? t('m') : t('sets');
+      html = '<option value="" data-en="Select quantity">' + esc(t('Select quantity')) + '</option>';
+      [1, 2, 3, 5, 10].forEach(function (mult) {
+        var total = cat.moq * mult;
+        var suffix = mult === 1 ? ' (MOQ)' : ' (' + mult + ' × MOQ)';
+        var value = total.toLocaleString('en-US') + ' ' + cat.unit + suffix;
+        var label = total.toLocaleString('en-US') + ' ' + unit + suffix;
+        html += '<option value="' + esc(value) + '">' + esc(label) + '</option>';
+      });
+      html += '<option value="Below MOQ — trial order" data-en="Below MOQ — trial order">' + esc(t('Below MOQ — trial order')) + '</option>';
+      html += '<option value="Full container / mixed categories" data-en="Full container / mixed categories">' + esc(t('Full container / mixed categories')) + '</option>';
+    } else {
+      html = '<option value="" data-en="Select quantity">' + esc(t('Select quantity')) + '</option>' +
+        '<option value="To be advised — we will confirm" data-en="To be advised — we will confirm">' + esc(t('To be advised — we will confirm')) + '</option>' +
+        '<option value="Full container / mixed categories" data-en="Full container / mixed categories">' + esc(t('Full container / mixed categories')) + '</option>';
+    }
+    select.innerHTML = html;
+    select.disabled = false;
+    if (noteEl) {
+      if (cat && cat.moq > 0) {
+        var u = cat.unit === 'm' ? t('m') : t('sets');
+        noteEl.hidden = false;
+        noteEl.textContent = t('MOQ') + ': ' + cat.moq.toLocaleString('en-US') + ' ' + u + ' · ' + (displayName || productName);
+      } else {
+        noteEl.hidden = true;
+        noteEl.textContent = '';
+      }
+    }
   }
 
   function buildInquiry() {
@@ -1071,13 +1125,22 @@
         '<p class="inquiry__lead" data-en="Four details are enough for a quotation. We reply within one working day.">Four details are enough for a quotation. We reply within one working day.</p>' +
         '<form class="inquiry__form" id="inquiryForm" novalidate>' +
           '<label for="inqCountry" data-en="Country">Country</label>' +
-          '<input id="inqCountry" name="Country" type="text" autocomplete="country-name" required maxlength="80" placeholder="Egypt" data-placeholder-en="Egypt">' +
+          '<select id="inqCountry" class="partner-country" name="Country" required>' +
+            '<option value="" data-en="Select a country">' + esc(t('Select a country')) + '</option>' +
+          '</select>' +
           '<label for="inqPort" data-en="Destination port">Destination port</label>' +
-          '<input id="inqPort" name="Destination port" type="text" required maxlength="120" placeholder="Alexandria" data-placeholder-en="Alexandria">' +
+          '<select id="inqPort" name="Destination port" required>' +
+            '<option value="" data-en="Select a port">' + esc(t('Select a port')) + '</option>' +
+          '</select>' +
           '<label for="inqProduct" data-en="Product">Product</label>' +
-          '<select id="inqProduct" name="Product" required></select>' +
+          '<select id="inqProduct" name="Product" required>' +
+            '<option value="" data-en="Select a product">' + esc(t('Select a product')) + '</option>' +
+          '</select>' +
           '<label for="inqQty" data-en="Quantity">Quantity</label>' +
-          '<input id="inqQty" name="Quantity" type="text" required maxlength="80" placeholder="e.g. 2,000 pcs / 1 × 40HQ" data-placeholder-en="e.g. 2,000 pcs / 1 × 40HQ">' +
+          '<select id="inqQty" name="Quantity" required disabled>' +
+            '<option value="" data-en="Select a product first">' + esc(t('Select a product first')) + '</option>' +
+          '</select>' +
+          '<p class="inquiry__moq" id="inqMoqNote" hidden></p>' +
           '<label for="inqContact" data-en="Email or WhatsApp (optional, so we can reply)">Email or WhatsApp (optional, so we can reply)</label>' +
           '<input id="inqContact" name="Contact" type="text" autocomplete="email" maxlength="120" placeholder="name@company.com or +20 …" data-placeholder-en="name@company.com or +20 …">' +
           '<p class="inquiry__privacy" data-en="Your details are used only to answer this inquiry. They are not published.">Your details are used only to answer this inquiry. They are not published.</p>' +
@@ -1111,6 +1174,24 @@
       });
     });
 
+    /* country drives the destination port; product drives the MOQ-based quantity */
+    var countryField = box.querySelector('#inqCountry');
+    var portField = box.querySelector('#inqPort');
+    var productField = box.querySelector('#inqProduct');
+    var qtyField = box.querySelector('#inqQty');
+    var moqNote = box.querySelector('#inqMoqNote');
+    if (countryField && portField) {
+      countryField.addEventListener('change', function () {
+        fillPorts(portField, partnerCountries || [], countryField.value);
+      });
+    }
+    if (productField && qtyField) {
+      productField.addEventListener('change', function () {
+        var chosen = productField.options[productField.selectedIndex];
+        fillQuantity(qtyField, moqNote, productField.value, chosen ? chosen.textContent : '');
+      });
+    }
+
     return box;
   }
 
@@ -1119,19 +1200,18 @@
     if (!inquiry) inquiry = buildInquiry();
     var select = inquiry.querySelector('#inqProduct');
     if (!productOptionsLoaded) {
-      if (productsCache) {
-        fillProductOptions(select);
-      } else {
-        fetchJson('content/products.json?v=' + ASSET_V)
-          .then(function (data) {
-            productsCache = (data && data.items) || [];
-            fillProductOptions(select);
-          })
-          .catch(function () {
-            fillProductOptions(select);
-          });
-      }
+      fillProductOptions(select);
     }
+    ensureCountries().then(function (countries) {
+      var countryField = inquiry.querySelector('#inqCountry');
+      if (countryField && !countryField.getAttribute('data-loaded')) {
+        buildCountryOptions(countryField, countries);
+        countryField.setAttribute('data-loaded', '1');
+        fillPorts(inquiry.querySelector('#inqPort'), countries, '');
+        applyLang(lang, { silent: true });
+        refreshPartnerGroupLabels();
+      }
+    }).catch(function () { /* keep the placeholder selects */ });
     inquiry.classList.add('is-open');
     doc.body.style.overflow = 'hidden';
     applyLang(lang, { silent: true });

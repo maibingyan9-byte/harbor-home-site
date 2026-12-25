@@ -352,6 +352,12 @@ svg { display: block; }
   aspect-ratio: 6 / 5;
   object-fit: cover;
 }
+/* Full-frame portrait photo: keep the original 3:4 aspect and never crop. */
+.hero__media img.hero__photo {
+  aspect-ratio: auto;
+  height: auto;
+  object-fit: contain;
+}
 .hero__badge {
   position: absolute;
   left: 14px;

@@ -19,7 +19,7 @@
 <link rel="icon" href="assets/img/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
-<link rel="stylesheet" href="assets/css/style.css?v=202612260500">
+<link rel="stylesheet" href="assets/css/style.css?v=202612260600">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="alternate" hreflang="en" href="https://aofandisi.com/updates.html">
 <link rel="alternate" hreflang="ar" href="https://aofandisi.com/updates.html?lang=ar">
@@ -81,32 +81,23 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="cases">
     <div class="container">
-      <div class="chips" data-filter-bar="#updateGrid" role="group" aria-label="Filter updates">
-        <button class="chip is-active" type="button" data-filter="all" aria-pressed="true"><span data-en="All">All</span></button>
-        <button class="chip" type="button" data-filter="inspection" aria-pressed="false"><span data-en="Inspection">Inspection</span></button>
-        <button class="chip" type="button" data-filter="loading" aria-pressed="false"><span data-en="Container loading">Container loading</span></button>
-        <button class="chip" type="button" data-filter="case" aria-pressed="false"><span data-en="Client case study">Client case study</span></button>
+      <div class="section__head reveal">
+        <p class="eyebrow" data-en="Client case study" data-ar="دراسة حالة عميل" data-ru="Кейс клиента">Client case study</p>
+        <h2 class="h2" data-en="Real orders, real numbers" data-ar="طلبات حقيقية وأرقام حقيقية" data-ru="Реальные заказы, реальные цифры">Real orders, real numbers</h2>
+        <p class="section__desc" data-en="Eight orders with the target price, the timeline and the problem we solved. Client names are concealed; the numbers are exact." data-ar="ثمانية طلبات مع السعر المستهدف والجدول الزمني والمشكلة التي حللناها. أسماء العملاء محجوبة، والأرقام دقيقة." data-ru="Восемь заказов: целевая цена, сроки и решённая задача. Имена клиентов скрыты, цифры точные.">Eight orders with the target price, the timeline and the problem we solved. Client names are concealed; the numbers are exact.</p>
       </div>
 
-      <div class="card-grid" id="updateGrid"></div>
+      <div class="card-grid" id="caseGrid"></div>
 
       <p class="section__desc" data-render-error hidden style="text-align:center; padding: 40px 0">
         <span data-en="Content could not be loaded. Check your connection and refresh the page.">Content could not be loaded. Check your connection and refresh the page.</span>
       </p>
-
-      <p class="section__desc is-hidden" data-empty style="text-align:center; padding: 40px 0">
-        <span data-en="No posts in this filter yet — check back next week.">No posts in this filter yet — check back next week.</span>
-      </p>
-
-      <div class="section__foot">
-        <a class="btn btn--ghost" href="https://wa.me/8615515445998" target="_blank" rel="noopener" data-en="Get updates on WhatsApp">Get updates on WhatsApp</a>
-      </div>
     </div>
   </section>
 
-  <section class="section knowledge-section" id="knowledge">
+  <section class="section section--soft knowledge-section" id="knowledge">
     <div class="container">
       <div class="section__head reveal">
         <p class="eyebrow" data-en="Application knowledge">Application knowledge</p>
@@ -131,6 +122,36 @@
           <p data-en="Send the room plan, ceiling height and target CCT. We will return a simple fitting schedule you can quote from.">Send the room plan, ceiling height and target CCT. We will return a simple fitting schedule you can quote from.</p>
         </div>
         <a class="btn btn--primary" href="cooperation.html#inquiry" data-en="Ask for a selection sheet">Ask for a selection sheet</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="updates">
+    <div class="container">
+      <div class="section__head reveal">
+        <p class="eyebrow" data-en="Field records" data-ar="سجلات ميدانية" data-ru="Полевые отчёты">Field records</p>
+        <h2 class="h2" data-en="Inspection and container loading records" data-ar="سجلات الفحص وتحميل الحاويات" data-ru="Отчёты о проверке и загрузке контейнеров">Inspection and container loading records</h2>
+        <p class="section__desc" data-en="Photo records from the factory floor and the loading bay — one entry per batch." data-ar="سجلات مصوّرة من أرض المصنع ومنطقة التحميل — إدخال واحد لكل دفعة." data-ru="Фотоотчёты из цеха и зоны погрузки — одна запись на партию.">Photo records from the factory floor and the loading bay — one entry per batch.</p>
+      </div>
+
+      <div class="chips" data-filter-bar="#updateGrid" role="group" aria-label="Filter updates">
+        <button class="chip is-active" type="button" data-filter="all" aria-pressed="true"><span data-en="All">All</span></button>
+        <button class="chip" type="button" data-filter="inspection" aria-pressed="false"><span data-en="Inspection">Inspection</span></button>
+        <button class="chip" type="button" data-filter="loading" aria-pressed="false"><span data-en="Container loading">Container loading</span></button>
+      </div>
+
+      <div class="card-grid" id="updateGrid"></div>
+
+      <p class="section__desc" data-render-error hidden style="text-align:center; padding: 40px 0">
+        <span data-en="Content could not be loaded. Check your connection and refresh the page.">Content could not be loaded. Check your connection and refresh the page.</span>
+      </p>
+
+      <p class="section__desc is-hidden" data-empty style="text-align:center; padding: 40px 0">
+        <span data-en="No posts in this filter yet — check back next week.">No posts in this filter yet — check back next week.</span>
+      </p>
+
+      <div class="section__foot">
+        <a class="btn btn--ghost" href="https://wa.me/8615515445998" target="_blank" rel="noopener" data-en="Get updates on WhatsApp">Get updates on WhatsApp</a>
       </div>
     </div>
   </section>
@@ -290,9 +311,9 @@
   </div>
 </footer>
 
-<script src="assets/js/i18n-ar.js?v=202612260500"></script>
-<script src="assets/js/i18n-ru.js?v=202612260500"></script>
-<script src="assets/js/app.js?v=202612260500"></script>
+<script src="assets/js/i18n-ar.js?v=202612260600"></script>
+<script src="assets/js/i18n-ru.js?v=202612260600"></script>
+<script src="assets/js/app.js?v=202612260600"></script>
 <div class="wa">
   <div class="wa__menu">
     <a href="https://wa.me/8615515445998" target="_blank" rel="noopener"><b>Mariam</b><span>+86 155 1544 5998</span></a>

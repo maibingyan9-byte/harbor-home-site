@@ -10,7 +10,7 @@
   var doc = document;
   var root = doc.documentElement;
   var STORAGE_KEY = 'af-lang';
-  var ASSET_V = '202612260500';
+  var ASSET_V = '202612260600';
   var lang = 'en';
   var activeCategory = null;
   var rateInfo = null;
@@ -786,6 +786,12 @@
         if (!showDrafts) {
           items = items.filter(function (item) { return !item.draft; });
         }
+        if (config.onlyTags) {
+          items = items.filter(function (item) { return config.onlyTags.indexOf(item.tag) > -1; });
+        }
+        if (config.excludeTags) {
+          items = items.filter(function (item) { return config.excludeTags.indexOf(item.tag) === -1; });
+        }
         if (config.pinnedFirst) {
           items = items.map(function (item, index) {
             return { item: item, index: index };
@@ -937,7 +943,8 @@
   }
 
   renderList({ gridId: 'productGrid', url: 'content/products.json?v=' + ASSET_V, template: categoryRow });
-  renderList({ gridId: 'updateGrid', url: 'content/updates.json?v=' + ASSET_V, template: updateCard, pinnedFirst: true });
+  renderList({ gridId: 'caseGrid', url: 'content/updates.json?v=' + ASSET_V, template: updateCard, pinnedFirst: true, onlyTags: ['case'] });
+  renderList({ gridId: 'updateGrid', url: 'content/updates.json?v=' + ASSET_V, template: updateCard, pinnedFirst: true, excludeTags: ['case'] });
   renderList({ gridId: 'latestGrid', url: 'content/updates.json?v=' + ASSET_V, template: updateCard, limit: 3, pinnedFirst: true });
   renderCategoryPage();
   renderSocketPage();

@@ -1306,6 +1306,10 @@
         '<h2 id="inquiryTitle" data-en="Tell us what you need">Tell us what you need</h2>' +
         '<p class="inquiry__lead" data-en="Four details are enough for a quotation. We reply within one working day.">Four details are enough for a quotation. We reply within one working day.</p>' +
         '<form class="inquiry__form" id="inquiryForm" novalidate>' +
+          '<label for="inqName" data-en="Your name">Your name</label>' +
+          '<input id="inqName" name="Customer name" type="text" autocomplete="name" required maxlength="80" placeholder="Your name" data-placeholder-en="Your name">' +
+          '<label for="inqCompany" data-en="Company name / brand">Company name / brand</label>' +
+          '<input id="inqCompany" name="Company" type="text" autocomplete="organization" required maxlength="120" placeholder="Company or brand — e.g. ABC Lighting" data-placeholder-en="Company or brand — e.g. ABC Lighting">' +
           '<label for="inqCountry" data-en="Country">Country</label>' +
           '<select id="inqCountry" class="partner-country" name="Country" required>' +
             '<option value="" data-en="Select a country">' + esc(t('Select a country')) + '</option>' +
@@ -1406,7 +1410,7 @@
     doc.body.style.overflow = 'hidden';
     applyLang(lang, { silent: true });
     setTimeout(function () {
-      var first = inquiry.querySelector('#inqCountry');
+      var first = inquiry.querySelector('#inqName');
       if (first) first.focus();
     }, 30);
   }
@@ -1419,7 +1423,11 @@
   }
 
   function inquiryValues(box) {
+    var nameField = box.querySelector('#inqName');
+    var companyField = box.querySelector('#inqCompany');
     return {
+      name: nameField ? nameField.value.trim() : '',
+      company: companyField ? companyField.value.trim() : '',
       country: box.querySelector('#inqCountry').value.trim(),
       port: box.querySelector('#inqPort').value.trim(),
       product: box.querySelector('#inqProduct').value,
@@ -1431,6 +1439,8 @@
   function updateWhatsappLink(box) {
     var v = inquiryValues(box);
     var text = 'Hello Aofandisi Lighting,\n' +
+      'Name: ' + (v.name || '—') + '\n' +
+      'Company / brand: ' + (v.company || '—') + '\n' +
       'Country: ' + (v.country || '—') + '\n' +
       'Destination port: ' + (v.port || '—') + '\n' +
       'Product: ' + (v.product || '—') + '\n' +
@@ -1445,10 +1455,10 @@
     var button = box.querySelector('#inquirySubmit');
     var v = inquiryValues(box);
 
-    if (!v.country || !v.port || !v.product || !v.qty) {
+    if (!v.name || !v.company || !v.country || !v.port || !v.product || !v.qty) {
       status.hidden = false;
       status.className = 'inquiry__status is-error';
-      status.textContent = t('Please fill in country, destination port, product and quantity.');
+      status.textContent = t('Please fill in your name, company, country, destination port, product and quantity.');
       return;
     }
 
@@ -1461,6 +1471,8 @@
       _subject: 'New inquiry from aofandisi.com',
       _template: 'table',
       _captcha: 'false',
+      'Customer name': v.name,
+      Company: v.company,
       Country: v.country,
       'Destination port': v.port,
       Product: v.product,
@@ -1496,7 +1508,7 @@
         status.className = 'inquiry__status is-error';
         status.innerHTML = esc(t('The form could not be sent. Use WhatsApp or email — your details are already filled in.')) +
           ' <a href="mailto:1170315241@qq.com?subject=' + encodeURIComponent('Lighting inquiry') +
-          '&body=' + encodeURIComponent('Country: ' + v.country + '\nPort: ' + v.port + '\nProduct: ' + v.product + '\nQuantity: ' + v.qty + '\nContact: ' + v.contact) +
+          '&body=' + encodeURIComponent('Name: ' + v.name + '\nCompany / brand: ' + v.company + '\nCountry: ' + v.country + '\nPort: ' + v.port + '\nProduct: ' + v.product + '\nQuantity: ' + v.qty + '\nContact: ' + v.contact) +
           '">' + esc(t('Open email')) + '</a>.';
         button.disabled = false;
         button.textContent = t('Send inquiry');

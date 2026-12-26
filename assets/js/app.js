@@ -977,6 +977,7 @@
     var iconCopy = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1 1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1-1"/></svg>';
     var iconTg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.6 20c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 12.9 1.3 11.4c-1-.3-1-1 .2-1.5l19.1-7.4c.9-.3 1.6.2 1.3 1.8z"/></svg>';
     var iconLi = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.5 8.65 22 10.9 22 14.1V21h-4v-6.1c0-1.45-.03-3.3-2-3.3s-2.3 1.57-2.3 3.2V21H9z"/></svg>';
+    var iconWx = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.36 4 2 6.91 2 10.5c0 1.99 1.07 3.76 2.74 4.94l-.7 2.06 2.4-1.17c.63.16 1.29.25 1.98.26h.41A6.43 6.43 0 0 1 8 15c0-3.59 3.36-6.5 7.5-6.5.24 0 .48.01.71.03C15.42 5.95 12.72 4 9.5 4zM7 8a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm5 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/><path d="M23 15c0-3.04-2.91-5.5-6.5-5.5S10 11.96 10 15s2.91 5.5 6.5 5.5c.64 0 1.26-.07 1.85-.21L20.5 22l-.62-1.83C21.5 19.09 23 17.19 23 15zm-8.5-1.75a.875.875 0 1 0 0 1.75.875.875 0 0 0 0-1.75zm4 0a.875.875 0 1 0 0 1.75.875.875 0 0 0 0-1.75z"/></svg>';
 
     var toast = doc.querySelector('.share-toast');
     if (!toast) {
@@ -987,10 +988,10 @@
       doc.body.appendChild(toast);
     }
 
-    function copyLink() {
+    function copyLink(override) {
       function done(ok) {
         var msg = ok
-          ? { en: 'Link copied', ar: 'تم نسخ الرابط', ru: 'Ссылка скопирована' }
+          ? (override && override.en ? override : { en: 'Link copied', ar: 'تم نسخ الرابط', ru: 'Ссылка скопирована' })
           : { en: 'Could not copy the link', ar: 'تعذّر نسخ الرابط', ru: 'Не удалось скопировать ссылку' };
         toast.textContent = msg[lang] || msg.en;
         toast.classList.add('is-on');
@@ -1036,6 +1037,7 @@
         '<div class="share-modal__actions">' +
           (typeof navigator.share === 'function' ? '<button type="button" data-share="m-native">' + iconShare + '<span data-en="System share" data-ar="مشاركة النظام" data-ru="Система">System share</span></button>' : '') +
           '<a data-share="m-wa" href="#" target="_blank" rel="noopener">' + iconWa + '<span data-en="WhatsApp" data-ar="واتساب" data-ru="WhatsApp">WhatsApp</span></a>' +
+          '<button type="button" data-share="m-wx">' + iconWx + '<span data-en="WeChat" data-ar="وي تشات" data-ru="WeChat">WeChat</span></button>' +
           '<a data-share="m-tg" href="#" target="_blank" rel="noopener">' + iconTg + '<span data-en="Telegram" data-ar="تيليجرام" data-ru="Telegram">Telegram</span></a>' +
           '<a data-share="m-mail" href="#">' + iconMail + '<span data-en="Email" data-ar="البريد الإلكتروني" data-ru="Почта">Email</span></a>' +
           '<a data-share="m-li" href="#" target="_blank" rel="noopener">' + iconLi + '<span data-en="LinkedIn" data-ar="لينكدإن" data-ru="LinkedIn">LinkedIn</span></a>' +
@@ -1079,7 +1081,20 @@
       });
     }
 
-    modal.querySelector('[data-share="m-copy"]').addEventListener('click', copyLink);
+    modal.querySelector('[data-share="m-copy"]').addEventListener('click', function () { copyLink(); });
+
+    /* WeChat has no web share URL: copy the link, then try to open the app so
+       the visitor can paste it into a chat (WeChat renders the link card). */
+    modal.querySelector('[data-share="m-wx"]').addEventListener('click', function () {
+      copyLink({
+        en: 'Link copied — open WeChat and paste it into a chat',
+        ar: 'تم نسخ الرابط — افتح وي تشات والصقه في محادثة',
+        ru: 'Ссылка скопирована — откройте WeChat и вставьте её в чат'
+      });
+      if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) {
+        setTimeout(function () { window.location.href = 'weixin://'; }, 800);
+      }
+    });
   }
 
   /* ---------------- daily update tabs: one section at a time ---------------- */

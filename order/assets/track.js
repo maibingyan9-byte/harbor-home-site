@@ -1215,7 +1215,11 @@
     showView();
 
     try {
-      const { data, error } = await state.client.rpc('get_shared_order', { p_token: state.token });
+      const [orderResult, billsResult] = await Promise.all([
+        state.client.rpc('get_shared_order', { p_token: state.token }),
+        state.client.rpc('get_shared_factory_bills', { p_token: state.token })
+      ]);
+      const { data, error } = orderResult;
       if (error) throw error;
       const detail = normalisePayload(data);
       if (!detail) {
@@ -1225,6 +1229,8 @@
         ui.detail.replaceChildren();
         return;
       }
+      // 工厂账单是独立接口；未执行最新升级脚本时按空数组处理。
+      detail.factoryBills = !billsResult.error && Array.isArray(billsResult.data) ? billsResult.data : [];
       state.detail = detail;
       state.lastRefreshed = new Date();
       state.view = 'ready';

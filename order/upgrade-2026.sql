@@ -267,6 +267,44 @@ grant select, insert, update, delete on public.factory_bill_payments to authenti
 revoke all on public.factory_bills from anon;
 revoke all on public.factory_bill_payments from anon;
 
+-- 分享链接读取客户可见工厂账单的独立接口，保持 get_shared_order 体积不变。
+create or replace function public.get_shared_factory_bills(p_token uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+set row_security = off
+as $$
+    select coalesce(jsonb_agg(jsonb_build_object(
+        'id', fb.id,
+        'factory_batch_id', fb.factory_batch_id,
+        'factory_code', b.factory_code,
+        'amount', fb.amount,
+        'currency', fb.currency,
+        'note', fb.note,
+        'payments', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                'kind', bp.kind,
+                'amount', bp.amount,
+                'paid_on', bp.paid_on,
+                'method', bp.method,
+                'note', bp.note
+            ) order by bp.paid_on nulls last, bp.created_at)
+            from public.factory_bill_payments as bp
+            where bp.bill_id = fb.id
+        ), '[]'::jsonb)
+    ) order by b.factory_code), '[]'::jsonb)
+    from public.factory_bills as fb
+    join public.factory_batches as b on b.id = fb.factory_batch_id
+    join public.orders as o on o.id = fb.order_id
+    join public.customers as c on c.id = o.customer_id and c.active = true
+    where o.share_token = p_token;
+$$;
+
+revoke all on function public.get_shared_factory_bills(uuid) from public;
+grant execute on function public.get_shared_factory_bills(uuid) to anon, authenticated;
+
 -- 免登录分享页的唯一数据入口。只返回分享标识对应订单的客户可见内容；
 -- 草稿进度及其文件不会返回，其他客户订单也无法通过此函数查询。
 create or replace function public.get_shared_order(p_token uuid)
@@ -423,30 +461,6 @@ as $$
             from public.order_payments as p
             left join public.order_files as f on f.id = p.slip_file_id
             where exists (select 1 from shared as s where s.id = p.order_id)
-        ), '[]'::jsonb),
-        'factory_bills', coalesce((
-            select jsonb_agg(jsonb_build_object(
-                'id', fb.id,
-                'factory_batch_id', fb.factory_batch_id,
-                'factory_code', b.factory_code,
-                'amount', fb.amount,
-                'currency', fb.currency,
-                'note', fb.note,
-                'payments', coalesce((
-                    select jsonb_agg(jsonb_build_object(
-                        'kind', bp.kind,
-                        'amount', bp.amount,
-                        'paid_on', bp.paid_on,
-                        'method', bp.method,
-                        'note', bp.note
-                    ) order by bp.paid_on nulls last, bp.created_at)
-                    from public.factory_bill_payments as bp
-                    where bp.bill_id = fb.id
-                ), '[]'::jsonb)
-            ) order by b.factory_code)
-            from public.factory_bills as fb
-            join public.factory_batches as b on b.id = fb.factory_batch_id
-            where exists (select 1 from shared as s where s.id = fb.order_id)
         ), '[]'::jsonb)
     );
 $$;

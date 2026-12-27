@@ -2863,3 +2863,22 @@ html[dir="rtl"] .after-sales-modal textarea { text-align: right; }
 .contact-tabs__btn.is-active { background: var(--navy); border-color: var(--navy); color: #fff; }
 .contact-tabs__btn:not(.is-active):hover { border-color: var(--navy); color: var(--navy); }
 html[dir="rtl"] .contact-tabs { margin: 0 0 16px 34px; }
+
+/* shareable claim result inside the after-sales modal */
+.claim-result {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #c9e6d5;
+  border-radius: 10px;
+  background: #eaf6ef;
+}
+.claim-result p { font-size: 12.5px; line-height: 1.6; color: #1f5f43; margin-bottom: 8px; }
+.claim-result__url {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+  text-decoration: underline;
+  word-break: break-all;
+}

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>After-sales claim — Aofandisi Lighting</title>
+<style>
+  :root { --ink:#14201b; --body:#4e5b54; --muted:#7c8781; --navy:#16382d; --accent:#c08a4e; --line:#e2e6e0; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:28px 16px 48px; background:#f4f6f3; color:var(--body);
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",sans-serif; font-size:14px; line-height:1.65; }
+  .sheet { max-width:720px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:14px; padding:28px 26px; }
+  .head { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; border-bottom:2px solid var(--navy); padding-bottom:16px; }
+  .brand { color:var(--ink); font-weight:700; letter-spacing:.08em; font-size:18px; }
+  .brand small { display:block; font-weight:500; letter-spacing:.04em; font-size:11px; color:var(--muted); }
+  h1 { margin:0 0 4px; font-size:22px; color:var(--ink); }
+  .meta { font-size:12.5px; color:var(--muted); }
+  .meta b { color:var(--navy); }
+  table { width:100%; border-collapse:collapse; margin:18px 0 6px; }
+  th, td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); font-size:13.5px; }
+  th { width:38%; color:var(--muted); font-weight:600; }
+  td { color:var(--ink); font-weight:500; word-break:break-word; }
+  .notes { margin-top:16px; padding:14px 16px; background:#f8f5f0; border-radius:10px; font-size:12.5px; }
+  .notes b { color:var(--ink); display:block; margin-bottom:6px; }
+  .notes li { margin:4px 0; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 18px;
+    border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-weight:600;
+    font-size:13px; cursor:pointer; text-decoration:none; }
+  .btn--primary { background:var(--accent); border-color:var(--accent); color:#23180c; }
+  .privacy { margin-top:14px; font-size:11.5px; color:var(--muted); }
+  .foot { margin-top:22px; padding-top:14px; border-top:1px solid var(--line); font-size:11.5px; color:var(--muted); }
+  html[dir="rtl"] th, html[dir="rtl"] td { text-align:right; }
+  @media print {
+    body { background:#fff; padding:0; }
+    .sheet { border:0; border-radius:0; padding:0; max-width:none; }
+    .no-print { display:none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <div class="head">
+    <div class="brand">AOFANDISI<small>Zhongshan Aofandisi Lighting Co., Ltd.</small></div>
+    <div class="meta" id="claimMeta"></div>
+  </div>
+  <h1 id="claimTitle" style="margin-top:16px">After-sales claim</h1>
+  <table><tbody id="claimRows"></tbody></table>
+  <div class="notes">
+    <b id="notesTitle"></b>
+    <ul id="notesList"></ul>
+  </div>
+  <div class="actions no-print">
+    <button class="btn btn--primary" id="printBtn" type="button">Print / Save as PDF</button>
+    <button class="btn" id="copyBtn" type="button">Copy claim link</button>
+    <a class="btn" id="waShare" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+  </div>
+  <p class="privacy no-print" id="privacyNote"></p>
+  <div class="foot">Guzhen, Zhongshan, Guangdong, China · aofandisi.com · WhatsApp +86 155 1544 5998</div>
+</main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var lang = q.get('lang');
+  if (lang !== 'ar' && lang !== 'ru') lang = 'en';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+  var T = {
+    en: {
+      title: 'After-sales claim', claim: 'Claim ID', date: 'Submitted',
+      name: 'Customer name', company: 'Company / brand', country: 'Country',
+      order: 'Order / PI number', product: 'Product model / category',
+      qty: 'Quantity affected', issue: 'Issue type', desc: 'Description',
+      notesTitle: 'How this claim is handled',
+      notes: [
+        'Initial assessment within 2 working days after complete information is received.',
+        'Covered faults are solved with the free claim spare parts shipped with the order (3% of order quantity), or a free replacement if parts are not enough.',
+        'Defective items are never returned; photos and video are the claim evidence.',
+        'Full warranty terms: aofandisi.com/cooperation.html#warranty'
+      ],
+      print: 'Print / Save as PDF', copy: 'Copy claim link', copied: 'Link copied',
+      share: 'Share on WhatsApp',
+      privacy: 'Anyone with this link can view the claim. Share it with the colleague who handles the factory side.'
+    },
+    ar: {
+      title: 'مطالبة ما بعد البيع', claim: 'رقم المطالبة', date: 'تاريخ الإرسال',
+      name: 'اسم العميل', company: 'الشركة / العلامة التجارية', country: 'الدولة',
+      order: 'رقم الطلب / PI', product: 'موديل المنتج / الفئة',
+      qty: 'الكمية المتأثرة', issue: 'نوع المشكلة', desc: 'الوصف',
+      notesTitle: 'كيفية معالجة هذه المطالبة',
+      notes: [
+        'تقييم مبدئي خلال يومي عمل بعد استلام المعلومات كاملة.',
+        'تُحلّ الأعطال المشمولة بقطع الغيار المجانية المرسلة مع الطلب (3% من كمية الطلب) أو باستبدال مجاني إذا لم تكفِ القطع.',
+        'لا يُرجع أي منتج معيب أبدًا؛ الصور والفيديو هي دليل المطالبة.',
+        'شروط الضمان الكاملة: aofandisi.com/cooperation.html#warranty'
+      ],
+      print: 'طباعة / حفظ PDF', copy: 'نسخ رابط المطالبة', copied: 'تم نسخ الرابط',
+      share: 'مشاركة عبر واتساب',
+      privacy: 'أي شخص لديه هذا الرابط يمكنه الاطلاع على المطالبة. شاركه مع الزميل المسؤول عن التعامل مع المصنع.'
+    },
+    ru: {
+      title: 'Сервисная заявка', claim: 'Номер заявки', date: 'Отправлено',
+      name: 'Имя клиента', company: 'Компания / бренд', country: 'Страна',
+      order: 'Номер заказа / PI', product: 'Модель / категория',
+      qty: 'Количество с дефектом', issue: 'Тип проблемы', desc: 'Описание',
+      notesTitle: 'Как обрабатывается заявка',
+      notes: [
+        'Первичная оценка в течение 2 рабочих дней после получения полной информации.',
+        'Гарантийные случаи решаются бесплатными запчастями, отправленными с заказом (3% от количества), либо бесплатной заменой, если запчастей недостаточно.',
+        'Брак не возвращается никогда; доказательства — фото и видео.',
+        'Полные условия гарантии: aofandisi.com/cooperation.html#warranty'
+      ],
+      print: 'Печать / Сохранить PDF', copy: 'Копировать ссылку', copied: 'Ссылка скопирована',
+      share: 'Поделиться в WhatsApp',
+      privacy: 'Любой, у кого есть ссылка, может просмотреть заявку. Перешлите её сотруднику, который работает с фабрикой.'
+    }
+  }[lang];
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function val(k) { return q.get(k) || '—'; }
+
+  document.getElementById('claimTitle').textContent = T.title;
+  document.getElementById('claimMeta').innerHTML =
+    esc(T.claim) + ': <b>' + esc(val('id')) + '</b><br>' + esc(T.date) + ': ' + esc(val('date'));
+
+  var fields = ['name', 'company', 'country', 'order', 'product', 'qty', 'issue', 'desc'];
+  var rows = '';
+  fields.forEach(function (k) {
+    if (k === 'desc' && !q.get('desc')) return;
+    rows += '<tr><th>' + esc(T[k]) + '</th><td>' + esc(val(k)) + '</td></tr>';
+  });
+  document.getElementById('claimRows').innerHTML = rows;
+
+  document.getElementById('notesTitle').textContent = T.notesTitle;
+  document.getElementById('notesList').innerHTML = T.notes.map(function (n) {
+    return '<li>' + esc(n) + '</li>';
+  }).join('');
+
+  var printBtn = document.getElementById('printBtn');
+  printBtn.textContent = T.print;
+  printBtn.addEventListener('click', function () { window.print(); });
+
+  var copyBtn = document.getElementById('copyBtn');
+  copyBtn.textContent = T.copy;
+  copyBtn.addEventListener('click', function () {
+    function done() {
+      copyBtn.textContent = T.copied;
+      setTimeout(function () { copyBtn.textContent = T.copy; }, 2000);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(location.href).then(done, done);
+    } else {
+      var f = document.createElement('textarea');
+      f.value = location.href;
+      document.body.appendChild(f);
+      f.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(f);
+      done();
+    }
+  });
+
+  var wa = document.getElementById('waShare');
+  wa.textContent = T.share;
+  wa.href = 'https://wa.me/?text=' + encodeURIComponent(T.title + ' ' + val('id') + '\n' + location.href);
+
+  document.getElementById('privacyNote').textContent = T.privacy;
+  document.title = T.title + ' ' + val('id') + ' — Aofandisi Lighting';
+})();
+</script>
+</body>
+</html>

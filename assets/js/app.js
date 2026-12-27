@@ -1145,6 +1145,11 @@
           '<button class="btn btn--primary btn--block" type="submit" data-en="Send on WhatsApp" data-ar="أرسل عبر واتساب" data-ru="Отправить в WhatsApp">Send on WhatsApp</button>' +
           '<p class="inquiry__privacy" data-en="Defective items never need to be returned. Your order includes 3% free claim spare parts." data-ar="لا حاجة لإرجاع المنتجات المعيبة أبدًا. يشمل طلبك 3% قطع غيار مجانية للمطالبات." data-ru="Брак возвращать не нужно. С вашим заказом идут 3% бесплатных запчастей.">Defective items never need to be returned. Your order includes 3% free claim spare parts.</p>' +
         '</form>' +
+        '<div class="claim-result" id="claimResult" hidden>' +
+          '<p data-en="Claim link ready — it is also included in the WhatsApp message. Forward it to your team; the page can be printed or saved as a PDF." data-ar="رابط المطالبة جاهز — وهو مضمّن أيضًا في رسالة واتساب. أعد توجيهه إلى فريقك؛ يمكن طباعة الصفحة أو حفظها بصيغة PDF." data-ru="Ссылка на заявку готова — она также есть в сообщении WhatsApp. Перешлите её сотрудникам; страницу можно распечатать или сохранить в PDF.">Claim link ready — it is also included in the WhatsApp message. Forward it to your team; the page can be printed or saved as a PDF.</p>' +
+          '<a class="claim-result__url" href="#" target="_blank" rel="noopener">claim</a>' +
+          '<button type="button" class="btn btn--light btn--sm" data-claim-copy data-en="Copy claim link" data-ar="نسخ رابط المطالبة" data-ru="Копировать ссылку">Copy claim link</button>' +
+        '</div>' +
       '</div>';
     doc.body.appendChild(box);
 
@@ -1163,6 +1168,27 @@
         var el = box.querySelector('#' + id);
         return el ? el.value.trim() : '';
       }
+      var desc = val('asDesc');
+      var stamp = new Date();
+      var claimId = 'AS-' + stamp.toISOString().slice(0, 10).replace(/-/g, '') + '-' +
+        Math.random().toString(36).slice(2, 6).toUpperCase();
+      var claimParams = [
+        ['id', claimId],
+        ['date', stamp.toISOString().slice(0, 10)],
+        ['name', val('asName')],
+        ['company', val('asCompany')],
+        ['country', val('asCountry')],
+        ['order', val('asOrder')],
+        ['product', val('asProduct')],
+        ['qty', val('asQty')],
+        ['issue', val('asIssue')],
+        ['lang', lang]
+      ];
+      if (desc) claimParams.push(['desc', desc]);
+      var claimUrl = 'https://aofandisi.com/claim.html?' + claimParams.map(function (pair) {
+        return pair[0] + '=' + encodeURIComponent(pair[1]);
+      }).join('&');
+
       var lines = [
         'After-sales request — aofandisi.com',
         'Name: ' + val('asName'),
@@ -1173,12 +1199,38 @@
         'Quantity affected: ' + val('asQty'),
         'Issue: ' + val('asIssue')
       ];
-      var desc = val('asDesc');
       if (desc) lines.push('Description: ' + desc);
+      lines.push('Claim ID: ' + claimId);
+      lines.push('Claim link: ' + claimUrl);
       lines.push('(Photos / video will follow in this chat.)');
       var link = 'https://wa.me/8615515445998?text=' + encodeURIComponent(lines.join('\n'));
       var win = window.open(link, '_blank');
       if (!win) window.location.href = link;
+
+      var result = box.querySelector('#claimResult');
+      result.hidden = false;
+      var urlEl = result.querySelector('.claim-result__url');
+      urlEl.href = claimUrl;
+      urlEl.textContent = claimId;
+      var copyBtn = result.querySelector('[data-claim-copy]');
+      copyBtn.onclick = function () {
+        function copied() {
+          copyBtn.textContent = lang === 'ar' ? 'تم النسخ' : lang === 'ru' ? 'Скопировано' : 'Copied';
+          setTimeout(function () { applyLang(lang, { silent: true }); }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(claimUrl).then(copied, copied);
+        } else {
+          var f = doc.createElement('textarea');
+          f.value = claimUrl;
+          doc.body.appendChild(f);
+          f.select();
+          try { doc.execCommand('copy'); } catch (err) {}
+          doc.body.removeChild(f);
+          copied();
+        }
+      };
+      result.scrollIntoView({ block: 'nearest' });
     });
 
     box.querySelector('[data-inquiry-open]').addEventListener('click', closeAfterSales);

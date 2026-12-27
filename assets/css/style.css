@@ -2842,3 +2842,11 @@ html[dir="rtl"] .warranty-summary__points li::before { left: auto; right: 0; }
 }
 .after-sales-modal textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 html[dir="rtl"] .after-sales-modal textarea { text-align: right; }
+
+/* after-sales entry inside the inquiry / contact modal */
+.inquiry__aftersales {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.inquiry__aftersales p:not(.eyebrow) { margin: 6px 0 12px; font-size: 13px; line-height: 1.65; color: var(--body); }

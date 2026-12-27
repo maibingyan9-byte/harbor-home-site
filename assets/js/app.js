@@ -1476,6 +1476,11 @@
           '<a class="btn btn--light btn--block" id="inquiryWhatsapp" href="https://wa.me/8615837848108" target="_blank" rel="noopener" data-en="Send on WhatsApp instead">Send on WhatsApp instead</a>' +
           '<p class="inquiry__status" id="inquiryStatus" role="status" aria-live="polite" hidden></p>' +
         '</form>' +
+        '<div class="inquiry__aftersales">' +
+          '<p class="eyebrow" data-en="After-sales support" data-ar="الدعم بعد البيع" data-ru="Послепродажное обслуживание">After-sales support</p>' +
+          '<p data-en="Warranty claim or a product issue? Use the after-sales form — initial assessment within 2 working days." data-ar="مطالبة ضمان أو مشكلة في المنتج؟ استخدم نموذج ما بعد البيع — التقييم المبدئي خلال يومي عمل." data-ru="Гарантийный случай или проблема с товаром? Откройте форму сервиса — первичная оценка за 2 рабочих дня.">Warranty claim or a product issue? Use the after-sales form — initial assessment within 2 working days.</p>' +
+          '<button class="btn btn--light btn--block" type="button" data-after-sales-open data-en="Go to after-sales support" data-ar="انتقل إلى الدعم بعد البيع" data-ru="Перейти к сервисной заявке">Go to after-sales support</button>' +
+        '</div>' +
       '</div>';
     doc.body.appendChild(box);
 
@@ -1518,6 +1523,11 @@
         var chosen = productField.options[productField.selectedIndex];
         fillQuantity(qtyField, moqNote, productField.value, chosen ? chosen.textContent : '');
       });
+    }
+
+    var afterSalesBtn = box.querySelector('[data-after-sales-open]');
+    if (afterSalesBtn) {
+      afterSalesBtn.addEventListener('click', closeInquiry);
     }
 
     return box;

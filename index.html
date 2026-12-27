@@ -21,7 +21,7 @@
 <link rel="icon" href="assets/img/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
-<link rel="stylesheet" href="assets/css/style.css?v=202612261500">
+<link rel="stylesheet" href="assets/css/style.css?v=202612261600">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="alternate" hreflang="en" href="https://aofandisi.com/">
 <link rel="alternate" hreflang="ar" href="https://aofandisi.com/?lang=ar">
@@ -500,6 +500,63 @@
           </a>
         </div>
     </div>
+
+    <div class="after-sales reveal" id="after-sales">
+      <div class="after-sales__head">
+        <p class="eyebrow" data-en="After-sales support" data-ar="الدعم بعد البيع" data-ru="Послепродажное обслуживание">After-sales support</p>
+        <h3 data-en="Warranty claim or product issue" data-ar="مطالبة ضمان أو مشكلة في المنتج" data-ru="Гарантийный случай или проблема с товаром">Warranty claim or product issue</h3>
+        <p data-en="Fill this in and it opens WhatsApp with your details ready to send — photos and video of the fault go straight into the chat. Defective items never need to be returned; initial assessment within 2 working days." data-ar="املأ النموذج ليفتح واتساب مع بياناتك جاهزة للإرسال — تُرسل صور وفيديو العطل مباشرة في المحادثة. لا حاجة لإرجاع المنتجات المعيبة أبدًا؛ التقييم المبدئي خلال يومي عمل." data-ru="Заполните форму — откроется WhatsApp с готовым сообщением; фото и видео неисправности отправьте прямо в чат. Брак возвращать не нужно; первичная оценка — в течение 2 рабочих дней.">Fill this in and it opens WhatsApp with your details ready to send — photos and video of the fault go straight into the chat. Defective items never need to be returned; initial assessment within 2 working days.</p>
+      </div>
+      <form id="afterSalesForm" class="channel-form after-sales__form" novalidate>
+        <div class="as-field">
+          <label for="asName" data-en="Your name" data-ar="اسمك" data-ru="Ваше имя">Your name</label>
+          <input id="asName" type="text" required maxlength="80" autocomplete="name">
+        </div>
+        <div class="as-field">
+          <label for="asCompany" data-en="Company name / brand" data-ar="اسم الشركة / العلامة التجارية" data-ru="Компания / бренд">Company name / brand</label>
+          <input id="asCompany" type="text" required maxlength="120" autocomplete="organization">
+        </div>
+        <div class="as-field">
+          <label for="asCountry" data-en="Country" data-ar="الدولة" data-ru="Страна">Country</label>
+          <select id="asCountry" class="partner-country" required>
+            <option value="" data-en="Select a country" data-ar="اختر الدولة" data-ru="Выберите страну">Select a country</option>
+          </select>
+        </div>
+        <div class="as-field">
+          <label for="asOrder" data-en="Order / PI number" data-ar="رقم الطلب / PI" data-ru="Номер заказа / PI">Order / PI number</label>
+          <input id="asOrder" type="text" required maxlength="60" placeholder="AFHA18">
+        </div>
+        <div class="as-field">
+          <label for="asProduct" data-en="Product model / category" data-ar="موديل المنتج / الفئة" data-ru="Модель / категория">Product model / category</label>
+          <input id="asProduct" type="text" required maxlength="120">
+        </div>
+        <div class="as-field">
+          <label for="asQty" data-en="Quantity affected" data-ar="الكمية المتأثرة" data-ru="Количество с дефектом">Quantity affected</label>
+          <input id="asQty" type="text" inputmode="numeric" required maxlength="20">
+        </div>
+        <div class="as-field as-wide">
+          <label for="asIssue" data-en="Issue type" data-ar="نوع المشكلة" data-ru="Тип проблемы">Issue type</label>
+          <select id="asIssue" required>
+            <option value="" data-en="Select an issue" data-ar="اختر نوع المشكلة" data-ru="Выберите проблему">Select an issue</option>
+            <option value="Driver failure" data-en="Driver failure" data-ar="عطل في محول القيادة" data-ru="Неисправность драйвера">Driver failure</option>
+            <option value="LEDs not lighting or flickering" data-en="LEDs not lighting or flickering" data-ar="الصمامات لا تضيء أو تومض" data-ru="Диоды не горят или мерцают">LEDs not lighting or flickering</option>
+            <option value="Colour temperature deviation" data-en="Colour temperature deviation" data-ar="انحراف درجة حرارة اللون" data-ru="Отклонение цветовой температуры">Colour temperature deviation</option>
+            <option value="Excessive lumen depreciation" data-en="Excessive lumen depreciation" data-ar="تدهور مفرط في التدفق الضوئي" data-ru="Чрезмерная деградация светового потока">Excessive lumen depreciation</option>
+            <option value="Solder or connector defect" data-en="Solder or connector defect" data-ar="عيب في اللحام أو الموصلات" data-ru="Дефект пайки или соединителей">Solder or connector defect</option>
+            <option value="Damage on arrival" data-en="Damage on arrival" data-ar="تلف عند الوصول" data-ru="Повреждение при доставке">Damage on arrival</option>
+            <option value="Other" data-en="Other" data-ar="أخرى" data-ru="Другое">Other</option>
+          </select>
+        </div>
+        <div class="as-field as-wide">
+          <label for="asDesc" data-en="Description (optional)" data-ar="الوصف (اختياري)" data-ru="Описание (необязательно)">Description (optional)</label>
+          <textarea id="asDesc" rows="3" maxlength="600"></textarea>
+        </div>
+        <div class="as-field as-wide">
+          <button class="btn btn--primary btn--block" type="submit" data-en="Send on WhatsApp" data-ar="أرسل عبر واتساب" data-ru="Отправить в WhatsApp">Send on WhatsApp</button>
+          <p class="form-note" data-en="Your order ships with 3% free claim spare parts; we tell you which one to use or arrange a free replacement." data-ar="يشمل طلبك 3% قطع غيار مجانية للمطالبات؛ نحدد لك القطعة المناسبة أو نرتب استبدالًا مجانيًا." data-ru="С вашим заказом идут 3% бесплатных запчастей; подскажем нужную деталь или организуем бесплатную замену.">Your order ships with 3% free claim spare parts; we tell you which one to use or arrange a free replacement.</p>
+        </div>
+      </form>
+    </div>
   </section>
 
 </main>
@@ -549,9 +606,9 @@
   </div>
 </footer>
 
-<script src="assets/js/i18n-ar.js?v=202612261500"></script>
-<script src="assets/js/i18n-ru.js?v=202612261500"></script>
-<script src="assets/js/app.js?v=202612261500"></script>
+<script src="assets/js/i18n-ar.js?v=202612261600"></script>
+<script src="assets/js/i18n-ru.js?v=202612261600"></script>
+<script src="assets/js/app.js?v=202612261600"></script>
 <div class="wa">
   <div class="wa__menu">
     <a href="https://wa.me/8615515445998" target="_blank" rel="noopener"><b>Mariam</b><span>+86 155 1544 5998</span></a>

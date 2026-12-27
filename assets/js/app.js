@@ -961,6 +961,7 @@
   }
 
   initShare();
+  initAfterSales();
   applyLang(lang);
 
   /* ---------------- filters ---------------- */
@@ -1094,6 +1095,47 @@
       if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) {
         setTimeout(function () { window.location.href = 'weixin://'; }, 800);
       }
+    });
+  }
+
+  /* ---------------- after-sales form: prefill the service WhatsApp ---------------- */
+  function initAfterSales() {
+    var form = doc.getElementById('afterSalesForm');
+    if (!form) return;
+
+    var countrySelect = doc.getElementById('asCountry');
+    ensureCountries().then(function (countries) {
+      buildCountryOptions(countrySelect, countries);
+      applyLang(lang, { silent: true });
+      refreshPartnerGroupLabels();
+    }).catch(function () { /* keep the placeholder option */ });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      function val(id) {
+        var el = doc.getElementById(id);
+        return el ? el.value.trim() : '';
+      }
+      var lines = [
+        'After-sales request — aofandisi.com',
+        'Name: ' + val('asName'),
+        'Company / brand: ' + val('asCompany'),
+        'Country: ' + val('asCountry'),
+        'Order / PI: ' + val('asOrder'),
+        'Product: ' + val('asProduct'),
+        'Quantity affected: ' + val('asQty'),
+        'Issue: ' + val('asIssue')
+      ];
+      var desc = val('asDesc');
+      if (desc) lines.push('Description: ' + desc);
+      lines.push('(Photos / video will follow in this chat.)');
+      var link = 'https://wa.me/8615515445998?text=' + encodeURIComponent(lines.join('\n'));
+      var win = window.open(link, '_blank');
+      if (!win) window.location.href = link;
     });
   }
 

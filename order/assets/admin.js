@@ -293,21 +293,23 @@
     fxCopyShare: $('fx-copy-share'),
     fxOpenShare: $('fx-open-share'),
     fxShareStatus: $('fx-share-status'),
-    fxBillAmount: $('fx-bill-amount'),
-    fxBillCurrency: $('fx-bill-currency'),
-    fxBillNote: $('fx-bill-note'),
-    fxBillSave: $('fx-bill-save'),
-    fxBillStatus: $('fx-bill-status'),
-    fxBillSummary: $('fx-bill-summary'),
-    fxBillPayAmount: $('fx-bill-pay-amount'),
-    fxBillPaidOn: $('fx-bill-paid-on'),
-    fxBillKind: $('fx-bill-kind'),
-    fxBillMethod: $('fx-bill-method'),
-    fxBillPayNote: $('fx-bill-pay-note'),
-    fxBillAddPayment: $('fx-bill-add-payment'),
-    fxBillPayStatus: $('fx-bill-pay-status'),
-    fxBillList: $('fx-bill-list'),
-    fxBillOverview: $('fx-bill-overview'),
+    cbOrder: $('cb-order'),
+    cbBatch: $('cb-batch'),
+    fxBillAmount: $('cb-amount'),
+    fxBillCurrency: $('cb-currency'),
+    fxBillNote: $('cb-note'),
+    fxBillSave: $('cb-save'),
+    fxBillStatus: $('cb-status'),
+    fxBillSummary: $('cb-summary'),
+    fxBillPayAmount: $('cb-pay-amount'),
+    fxBillPaidOn: $('cb-paid-on'),
+    fxBillKind: $('cb-kind'),
+    fxBillMethod: $('cb-method'),
+    fxBillPayNote: $('cb-pay-note'),
+    fxBillAddPayment: $('cb-add-payment'),
+    fxBillPayStatus: $('cb-pay-status'),
+    fxBillList: $('cb-list'),
+    fxBillOverview: $('cb-overview'),
     progressForm: $('progress-form'),
     progressOrder: $('progress-order'),
     progressFactory: $('progress-factory'),
@@ -572,7 +574,7 @@
     els.manageItems.replaceChildren();
     els.manageForm.hidden = true;
     els.manageEmpty.hidden = false;
-    [els.orderCustomer, els.logoCustomer, els.importOrder, els.progressOrder, els.shipmentOrder, els.progressFactory, els.progressItems, els.shipmentRecord, els.fxOrder, els.fxBatch].forEach((select) => select.replaceChildren());
+    [els.orderCustomer, els.logoCustomer, els.importOrder, els.progressOrder, els.shipmentOrder, els.progressFactory, els.progressItems, els.shipmentRecord, els.fxOrder, els.fxBatch, els.cbOrder, els.cbBatch].forEach((select) => select.replaceChildren());
     els.fxSummary.replaceChildren();
     els.fxPayments.replaceChildren();
     els.fxPayments.hidden = true;
@@ -995,6 +997,7 @@
     renderManageOrder();
     renderClaimChoices();
     renderFactoryChoices();
+    renderCustomerBillChoices();
     renderStorage();
     renderActivity();
   }
@@ -1215,6 +1218,33 @@
     els.fxReference.value = '';
     els.fxPayNote.value = '';
     els.fxSlip.value = '';
+    hideStatus(els.fxStatus);
+    hideStatus(els.fxPayStatus);
+    hideStatus(els.fxShareStatus);
+    renderFactorySummary();
+    renderFactoryPayments();
+    renderFactoryOverview();
+    renderFactoryShare();
+  }
+
+  // 客户账目板块独立选择订单与工厂批次，不与工厂内部账目混在一起。
+  function renderCustomerBillChoices() {
+    if (!els.cbOrder) return;
+    const orderOptions = state.orders.map((order) => ({ value: order.id, label: orderLabel(order) }));
+    replaceOptions(els.cbOrder, orderOptions, t('fx.selectOrder'));
+    renderCustomerBillBatches();
+  }
+
+  function renderCustomerBillBatches(selectedValue) {
+    const orderId = els.cbOrder.value;
+    const batches = state.batches.filter((batch) => batch.order_id === orderId);
+    replaceOptions(els.cbBatch, batches.map((batch) => ({ value: batch.id, label: batch.factory_code })),
+      batches.length ? t('fx.selectBatch') : t('fx.noBatch'), selectedValue);
+    fillCustomerBillForm();
+  }
+
+  function fillCustomerBillForm() {
+    if (!els.cbBatch) return;
     const bill = currentFactoryBill();
     els.fxBillAmount.value = bill && bill.amount !== null && bill.amount !== undefined ? String(bill.amount) : '';
     els.fxBillCurrency.value = bill && bill.currency ? bill.currency : 'CNY';
@@ -1224,15 +1254,8 @@
     els.fxBillKind.value = 'deposit';
     els.fxBillMethod.value = '';
     els.fxBillPayNote.value = '';
-    hideStatus(els.fxStatus);
-    hideStatus(els.fxPayStatus);
-    hideStatus(els.fxShareStatus);
     hideStatus(els.fxBillStatus);
     hideStatus(els.fxBillPayStatus);
-    renderFactorySummary();
-    renderFactoryPayments();
-    renderFactoryOverview();
-    renderFactoryShare();
     renderBillSummary();
     renderBillPayments();
     renderBillOverview();
@@ -1271,7 +1294,7 @@
   }
 
   function currentFactoryBill() {
-    const batchId = els.fxBatch ? els.fxBatch.value : '';
+    const batchId = els.cbBatch ? els.cbBatch.value : '';
     if (!batchId) return null;
     return state.factoryBills.find((bill) => String(bill.factory_batch_id) === String(batchId)) || null;
   }
@@ -1287,7 +1310,7 @@
   function renderBillSummary() {
     if (!els.fxBillSummary) return;
     els.fxBillSummary.replaceChildren();
-    if (!els.fxBatch.value) {
+    if (!els.cbBatch.value) {
       els.fxBillSummary.append(factItem(t('fx.hint'), '—'));
       return;
     }
@@ -1349,7 +1372,7 @@
   function renderBillOverview() {
     if (!els.fxBillOverview) return;
     els.fxBillOverview.replaceChildren();
-    const orderId = els.fxOrder.value;
+    const orderId = els.cbOrder.value;
     const batches = orderId ? state.batches.filter((batch) => batch.order_id === orderId) : [];
     const rows = batches
       .map((batch) => ({ batch, bill: state.factoryBills.find((bill) => String(bill.factory_batch_id) === String(batch.id)) }))
@@ -1384,8 +1407,8 @@
 
   async function handleBillSave() {
     if (!requireAdmin()) return;
-    const orderId = els.fxOrder.value;
-    const batchId = els.fxBatch.value;
+    const orderId = els.cbOrder.value;
+    const batchId = els.cbBatch.value;
     if (!orderId || !batchId) {
       showStatus(els.fxBillStatus, 'error', t('fx.needSelection'));
       return;
@@ -1411,8 +1434,8 @@
         .upsert(payload, { onConflict: 'factory_batch_id' });
       if (saved.error) throw saved.error;
       await loadDashboard();
-      els.fxOrder.value = orderId;
-      renderFactoryBatches(batchId);
+      els.cbOrder.value = orderId;
+      renderCustomerBillBatches(batchId);
       showStatus(els.fxBillStatus, 'success', t('bill.saved'));
     } catch (error) {
       showStatus(els.fxBillStatus, 'error', errorWith(t('bill.saveFailed'), error));
@@ -1423,9 +1446,9 @@
 
   async function handleBillPayment() {
     if (!requireAdmin()) return;
-    const orderId = els.fxOrder.value;
+    const orderId = els.cbOrder.value;
     const bill = currentFactoryBill();
-    if (!orderId || !els.fxBatch.value || !bill) {
+    if (!orderId || !els.cbBatch.value || !bill) {
       showStatus(els.fxBillPayStatus, 'error', t('bill.needBill'));
       return;
     }
@@ -1450,10 +1473,10 @@
       });
       if (inserted.error) throw inserted.error;
 
-      const batchId = els.fxBatch.value;
+      const batchId = els.cbBatch.value;
       await loadDashboard();
-      els.fxOrder.value = orderId;
-      renderFactoryBatches(batchId);
+      els.cbOrder.value = orderId;
+      renderCustomerBillBatches(batchId);
       showStatus(els.fxBillPayStatus, 'success', t('bill.paymentSaved'));
     } catch (error) {
       showStatus(els.fxBillPayStatus, 'error', errorWith(t('bill.paymentFailed'), error));
@@ -1473,11 +1496,11 @@
       button.disabled = false;
       return;
     }
-    const orderId = els.fxOrder.value;
-    const batchId = els.fxBatch.value;
+    const orderId = els.cbOrder.value;
+    const batchId = els.cbBatch.value;
     await loadDashboard();
-    els.fxOrder.value = orderId;
-    renderFactoryBatches(batchId);
+    els.cbOrder.value = orderId;
+    renderCustomerBillBatches(batchId);
     showStatus(els.fxBillPayStatus, 'success', t('bill.paymentDeleted'));
   }
 
@@ -2489,6 +2512,8 @@
     els.fxBillList.addEventListener('click', handleBillPaymentAction);
     els.fxOrder.addEventListener('change', () => renderFactoryBatches(''));
     els.fxBatch.addEventListener('change', fillFactoryForm);
+    els.cbOrder.addEventListener('change', () => renderCustomerBillBatches(''));
+    els.cbBatch.addEventListener('change', fillCustomerBillForm);
     [els.fxContract, els.fxRate, els.fxCommission, els.fxCurrency].forEach((field) => {
       field.addEventListener('input', renderFactorySummary);
     });

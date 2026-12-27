@@ -215,7 +215,7 @@ html[dir="rtl"] .admin-editor-title { letter-spacing: 0; }
 
 /* 工厂账目：汇总沿用 customer 页的 detail-facts 结构，后台单独补样式。 */
 #fx-summary,
-#fx-bill-summary {
+#cb-summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 1px;
@@ -227,14 +227,14 @@ html[dir="rtl"] .admin-editor-title { letter-spacing: 0; }
 }
 
 #fx-summary .detail-fact,
-#fx-bill-summary .detail-fact {
+#cb-summary .detail-fact {
   min-width: 0;
   padding: 12px 14px;
   background: var(--order-white);
 }
 
 #fx-summary dt,
-#fx-bill-summary dt {
+#cb-summary dt {
   margin-bottom: 3px;
   color: var(--order-muted);
   font-size: .72rem;
@@ -242,7 +242,7 @@ html[dir="rtl"] .admin-editor-title { letter-spacing: 0; }
 }
 
 #fx-summary dd,
-#fx-bill-summary dd {
+#cb-summary dd {
   margin: 0;
   color: var(--order-green);
   font-size: .95rem;
@@ -252,12 +252,12 @@ html[dir="rtl"] .admin-editor-title { letter-spacing: 0; }
 
 #fx-payments,
 #fx-overview,
-#fx-bill-list,
-#fx-bill-overview { margin-top: 18px; }
+#cb-list,
+#cb-overview { margin-top: 18px; }
 #fx-payments .order-table { min-width: 680px; }
 #fx-overview .order-table { min-width: 560px; }
-#fx-bill-list .order-table { min-width: 640px; }
-#fx-bill-overview .order-table { min-width: 480px; }
+#cb-list .order-table { min-width: 640px; }
+#cb-overview .order-table { min-width: 480px; }
 
 /* 工厂对账链接：输入框与按钮同一行，手机上自动换行。 */
 .admin-share {
@@ -272,8 +272,8 @@ html[dir="rtl"] .admin-editor-title { letter-spacing: 0; }
 
 #fx-payments > .order-eyebrow,
 #fx-overview > .order-eyebrow,
-#fx-bill-list > .order-eyebrow,
-#fx-bill-overview > .order-eyebrow {
+#cb-list > .order-eyebrow,
+#cb-overview > .order-eyebrow {
   margin: 0;
   padding: 12px 14px 4px;
   background: var(--order-white);

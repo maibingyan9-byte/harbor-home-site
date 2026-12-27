@@ -114,6 +114,29 @@
 .factory-entry__amount { color: var(--order-green); font-size: 1rem; }
 .factory-entry__date { margin-left: auto; color: var(--order-muted); font-size: .78rem; }
 .factory-entry__meta { margin: 6px 0 0; color: var(--order-muted); font-size: .8rem; overflow-wrap: anywhere; }
+.factory-entry__slip {
+  display: inline-flex;
+  margin-top: 8px;
+  padding: 4px 11px;
+  border: 1px solid var(--order-line);
+  border-radius: 999px;
+  color: var(--order-green);
+  background: var(--order-white);
+  font-size: .75rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.factory-entry__slip:hover { border-color: var(--order-gold); }
+.factory-entry__slip-image {
+  display: block;
+  width: min(240px, 100%);
+  margin-top: 10px;
+  overflow: hidden;
+  border: 1px solid var(--order-line);
+  border-radius: 10px;
+  background: var(--order-white);
+}
+.factory-entry__slip-image img { display: block; width: 100%; height: auto; }
 
 .factory-note {
   max-width: 760px;

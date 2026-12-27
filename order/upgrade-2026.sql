@@ -652,6 +652,9 @@ as $$
     select jsonb_build_object(
         'factory_code', b.factory_code,
         'currency', s.currency,
+        'contract', s.contract_amount,
+        'commission', coalesce(s.commission_amount, s.contract_amount * s.commission_rate / 100),
+        'commission_mode', s.commission_mode,
         'payable', case
             when s.contract_amount is null then null
             when s.commission_mode = 'charge'
@@ -666,7 +669,10 @@ as $$
                     'amount', p.amount,
                     'kind', p.kind,
                     'method', p.method,
-                    'reference', p.reference
+                    'reference', p.reference,
+                    'slip_path', f.storage_path,
+                    'slip_name', f.original_name,
+                    'slip_mime', f.mime_type
                 ) order by p.paid_on nulls last, p.created_at
             ) filter (where p.id is not null),
             '[]'::jsonb
@@ -675,6 +681,7 @@ as $$
     from public.factory_settlements as s
     join public.factory_batches as b on b.id = s.factory_batch_id
     left join public.factory_payments as p on p.settlement_id = s.id
+    left join public.order_files as f on f.id = p.slip_file_id
     where s.share_token = p_token
     group by s.id, b.factory_code;
 $$;

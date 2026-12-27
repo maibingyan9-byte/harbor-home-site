@@ -14,11 +14,11 @@
   <meta name="theme-color" content="#16382d">
   <link rel="stylesheet" href="../assets/css/style.css?v=202612271300">
   <link rel="stylesheet" href="assets/order.css">
-  <link rel="stylesheet" href="assets/admin.css?v=202612272200">
+  <link rel="stylesheet" href="assets/admin.css?v=202612272300">
   <script src="assets/config.js" defer></script>
   <script src="assets/vendor/supabase-js.js" defer></script>
   <script src="assets/vendor/xlsx.full.min.js" defer></script>
-  <script src="assets/admin.js?v=202612272200" defer></script>
+  <script src="assets/admin.js?v=202612272300" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Roboto:wght@400;500;700&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
@@ -94,6 +94,7 @@
         <a href="#shipments">物流</a>
         <a href="#after-sales-admin">售后</a>
         <a href="#factory-settlements">工厂账目</a>
+        <a href="#customer-bills">客户账目</a>
         <a href="#activity">访问记录</a>
       </nav>
 
@@ -578,7 +579,7 @@
           <div>
             <p class="order-eyebrow">内部账目</p>
             <h2 id="factory-title" class="order-card__title">工厂账目</h2>
-            <p class="order-card__desc">内部结算（总款、提点、付款与内部水单）仅管理员可见。下方“客户账单（客户可见）”填写客户应看到的对客金额与定金/尾款，不含工厂真实价与提点。</p>
+            <p class="order-card__desc">内部结算（总款、提点、付款与内部水单）仅管理员可见。对客户展示的金额请到“客户账目”板块单独填写，两块互不影响。</p>
           </div>
         </div>
         <div class="order-form">
@@ -676,62 +677,77 @@
         </div>
         <div id="fx-payments" class="order-table-wrap" hidden></div>
         <div id="fx-overview" class="order-table-wrap" hidden></div>
+      </section>
 
-        <div class="order-form admin-subform">
-          <p class="order-eyebrow">客户账单（客户可见）</p>
-          <p class="order-card__desc">客户看到的是这里填写的对客金额与付款记录，保存后自动出现在客户的订单中心与分享链接中。不会出现工厂真实价、提点或内部水单；客户直接把定金付给工厂的，也记在这里。</p>
+      <section id="customer-bills" class="order-card admin-section" aria-labelledby="customer-bills-title">
+        <div class="order-card__head">
+          <div>
+            <p class="order-eyebrow">对客账目</p>
+            <h2 id="customer-bills-title" class="order-card__title">客户账目</h2>
+            <p class="order-card__desc">按工厂记录客户看到的对客金额与定金/尾款，保存后自动出现在客户订单中心与分享链接。不会出现工厂真实价、提点或内部水单；客户直接付给工厂的现金也记在这里。</p>
+          </div>
+        </div>
+        <div class="order-form">
           <div class="order-form-grid admin-form-grid--three">
             <div class="order-field">
-              <label for="fx-bill-amount">对客金额</label>
-              <input id="fx-bill-amount" class="order-input admin-ltr" type="number" min="0" step="0.01" placeholder="客户看到的总金额">
+              <label for="cb-order">订单</label>
+              <select id="cb-order" class="order-select"></select>
             </div>
             <div class="order-field">
-              <label for="fx-bill-currency">币种</label>
-              <input id="fx-bill-currency" class="order-input admin-ltr" type="text" maxlength="10" value="CNY">
+              <label for="cb-batch">工厂批次</label>
+              <select id="cb-batch" class="order-select"></select>
             </div>
             <div class="order-field">
-              <label for="fx-bill-note">客户可见备注</label>
-              <input id="fx-bill-note" class="order-input" type="text" maxlength="300" placeholder="选填">
+              <label for="cb-currency">币种</label>
+              <input id="cb-currency" class="order-input admin-ltr" type="text" maxlength="10" value="CNY">
+            </div>
+            <div class="order-field">
+              <label for="cb-amount">对客金额</label>
+              <input id="cb-amount" class="order-input admin-ltr" type="number" min="0" step="0.01" placeholder="客户看到的总金额">
+            </div>
+            <div class="order-field order-field--full">
+              <label for="cb-note">客户可见备注</label>
+              <input id="cb-note" class="order-input" type="text" maxlength="300" placeholder="选填">
             </div>
           </div>
-          <button id="fx-bill-save" class="order-button order-button--gold" type="button">保存客户账单</button>
-          <p id="fx-bill-status" class="order-alert" role="status" aria-live="polite" hidden></p>
-          <dl id="fx-bill-summary" class="detail-facts"></dl>
+          <button id="cb-save" class="order-button order-button--gold" type="button">保存客户账单</button>
+          <p id="cb-status" class="order-alert" role="status" aria-live="polite" hidden></p>
+          <dl id="cb-summary" class="detail-facts"></dl>
         </div>
 
         <div class="order-form admin-subform">
           <p class="order-eyebrow">客户可见付款登记</p>
           <div class="order-form-grid admin-form-grid--three">
             <div class="order-field">
-              <label for="fx-bill-pay-amount">金额</label>
-              <input id="fx-bill-pay-amount" class="order-input admin-ltr" type="number" min="0.01" step="0.01" placeholder="付款金额">
+              <label for="cb-pay-amount">金额</label>
+              <input id="cb-pay-amount" class="order-input admin-ltr" type="number" min="0.01" step="0.01" placeholder="付款金额">
             </div>
             <div class="order-field">
-              <label for="fx-bill-paid-on">付款日期</label>
-              <input id="fx-bill-paid-on" class="order-input" type="date">
+              <label for="cb-paid-on">付款日期</label>
+              <input id="cb-paid-on" class="order-input" type="date">
             </div>
             <div class="order-field">
-              <label for="fx-bill-kind">类型</label>
-              <select id="fx-bill-kind" class="order-select">
+              <label for="cb-kind">类型</label>
+              <select id="cb-kind" class="order-select">
                 <option value="deposit" selected>定金</option>
                 <option value="balance">尾款</option>
                 <option value="other">其他</option>
               </select>
             </div>
             <div class="order-field">
-              <label for="fx-bill-method">方式</label>
-              <input id="fx-bill-method" class="order-input" type="text" maxlength="80" placeholder="现金、电汇…">
+              <label for="cb-method">方式</label>
+              <input id="cb-method" class="order-input" type="text" maxlength="80" placeholder="现金、电汇…">
             </div>
             <div class="order-field">
-              <label for="fx-bill-pay-note">客户可见备注</label>
-              <input id="fx-bill-pay-note" class="order-input" type="text" maxlength="300" placeholder="选填">
+              <label for="cb-pay-note">客户可见备注</label>
+              <input id="cb-pay-note" class="order-input" type="text" maxlength="300" placeholder="选填">
             </div>
           </div>
-          <button id="fx-bill-add-payment" class="order-button order-button--secondary" type="button">登记客户可见付款</button>
-          <p id="fx-bill-pay-status" class="order-alert" role="status" aria-live="polite" hidden></p>
+          <button id="cb-add-payment" class="order-button order-button--secondary" type="button">登记客户可见付款</button>
+          <p id="cb-pay-status" class="order-alert" role="status" aria-live="polite" hidden></p>
         </div>
-        <div id="fx-bill-list" class="order-table-wrap" hidden></div>
-        <div id="fx-bill-overview" class="order-table-wrap" hidden></div>
+        <div id="cb-list" class="order-table-wrap" hidden></div>
+        <div id="cb-overview" class="order-table-wrap" hidden></div>
       </section>
 
       <section id="storage" class="order-card admin-section" aria-labelledby="storage-title">

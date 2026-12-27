@@ -56,19 +56,23 @@
       <div class="order-hero">
         <p class="order-eyebrow">私人工作区</p>
         <h1 id="auth-title" class="order-title">管理员登录</h1>
-        <p class="order-lead">请使用管理员邮箱。我们会发送一条安全登录链接，无需密码。</p>
+        <p class="order-lead">请输入管理员邮箱和密码。登录状态会保存在本设备，下次打开无需重复输入。</p>
       </div>
       <div class="order-card">
         <form id="login-form" class="order-form">
           <div class="order-field">
             <label for="login-email">管理员邮箱</label>
-            <input id="login-email" class="order-input admin-ltr" name="email" type="email" autocomplete="email" required placeholder="admin@example.com">
+            <input id="login-email" class="order-input admin-ltr" name="email" type="email" autocomplete="username" required placeholder="admin@example.com">
           </div>
-          <button class="order-button order-button--gold" type="submit">发送登录链接</button>
+          <div class="order-field">
+            <label for="login-password">密码</label>
+            <input id="login-password" class="order-input admin-ltr" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="order-button order-button--gold" type="submit">登录</button>
         </form>
         <p id="auth-status" class="order-alert order-alert--neutral" role="status" aria-live="polite" hidden></p>
         <p id="access-alert" class="order-alert order-alert--error" role="alert" hidden></p>
-        <button id="auth-signout" class="order-button order-button--secondary" type="button" hidden>退出登录并更换邮箱</button>
+        <button id="auth-signout" class="order-button order-button--secondary" type="button" hidden>退出登录并更换账号</button>
       </div>
     </section>
 

@@ -35,6 +35,10 @@
     'itemStatus.ready': '已完工',
     'itemStatus.delayed': '已延期',
     'auth.checking': '正在验证安全登录状态…',
+    'auth.signingIn': '正在登录…',
+    'auth.signedIn': '登录成功，正在加载后台数据…',
+    'auth.badCredentials': '邮箱或密码不正确，请检查后重试。',
+    'auth.loginFailed': '登录失败，请稍后再试。',
     'auth.sending': '正在发送登录链接…',
     'auth.sent': '登录链接已发送。请在本设备上打开邮件并点击链接返回此处。',
     'auth.sendFailed': '登录链接发送失败。',
@@ -1717,19 +1721,20 @@
     if (!state.client) return;
     hideStatus(els.accessAlert);
     const email = trimmed(els.authForm, 'email').toLowerCase();
-    setBusy(els.authForm, true);
-    showStatus(els.authStatus, 'loading', t('auth.sending'));
-    const result = await state.client.auth.signInWithOtp({
-      email: email,
-      options: { emailRedirectTo: window.location.origin + window.location.pathname }
-    });
-    setBusy(els.authForm, false);
-    if (result.error) {
-      showStatus(els.authStatus, 'error', errorWith(t('auth.sendFailed'), result.error));
+    const password = trimmed(els.authForm, 'password');
+    if (!email || !password) {
+      showStatus(els.authStatus, 'error', t('auth.badCredentials'));
       return;
     }
-    showStatus(els.authStatus, 'success', t('auth.sent'));
-    els.authForm.reset();
+    setBusy(els.authForm, true);
+    showStatus(els.authStatus, 'loading', t('auth.signingIn'));
+    const result = await state.client.auth.signInWithPassword({ email, password });
+    setBusy(els.authForm, false);
+    if (result.error) {
+      showStatus(els.authStatus, 'error', t('auth.badCredentials'));
+      return;
+    }
+    showStatus(els.authStatus, 'success', t('auth.signedIn'));
   }
 
   async function handleCustomer(event) {

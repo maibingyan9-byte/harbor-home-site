@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>工厂对账 · 奥梵帝斯</title>
+  <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="stylesheet" href="assets/order.css?v=202612271800">
+  <link rel="stylesheet" href="assets/factory.css?v=202612271800">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="order-body factory-page">
+  <header class="order-header">
+    <div class="order-header__inner">
+      <a class="order-brand" href="../index.html" aria-label="奥梵帝斯首页">
+        <img src="../assets/img/mark-ad.png" alt="AOFANDISI" width="46" height="33">
+        <span>
+          <strong>AOFANDISI</strong>
+          <small>工厂对账</small>
+        </span>
+      </a>
+      <div class="order-header__actions">
+        <a class="order-home" href="../index.html">返回主站</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="order-main factory-main">
+    <noscript>
+      <style>#loading-view{display:none!important}</style>
+      <section class="order-card">
+        <h1 class="order-title">需要启用 JavaScript</h1>
+        <p class="order-lead">请启用 JavaScript 后刷新页面，才能加载对账数据。</p>
+      </section>
+    </noscript>
+
+    <section id="loading-view" class="factory-state" aria-live="polite">
+      <span class="factory-spinner" aria-hidden="true"></span>
+      <p class="order-lead">正在加载对账数据…</p>
+    </section>
+
+    <section id="invalid-view" class="factory-state" hidden>
+      <p class="order-eyebrow">链接不可用</p>
+      <h1 class="order-title">对账链接无效或已失效</h1>
+      <p class="order-lead">请向奥梵帝斯业务负责人索取新的对账链接。</p>
+    </section>
+
+    <section id="error-view" class="factory-state" hidden role="alert">
+      <p class="order-eyebrow">连接错误</p>
+      <h1 class="order-title">暂时无法加载对账数据</h1>
+      <p class="order-lead">请检查网络后重试，页面上的金额不会被修改。</p>
+      <div class="order-actions">
+        <button id="retry-button" class="order-button" type="button">重试</button>
+      </div>
+    </section>
+
+    <section id="bill-view" hidden>
+      <div class="factory-hero">
+        <div>
+          <p class="order-eyebrow">工厂对账 · PAYMENT RECONCILIATION</p>
+          <h1 id="factory-name" class="order-title">—</h1>
+          <p class="order-lead">本页由中山奥梵帝斯灯饰生成，用于装柜前核对付款进度。金额与时间线以我方记录为准。</p>
+        </div>
+        <div class="factory-hero__actions">
+          <button id="print-button" class="order-button order-button--secondary order-button--small" type="button">打印 / 保存 PDF</button>
+          <button id="refresh-button" class="order-button order-button--small" type="button">刷新</button>
+        </div>
+      </div>
+
+      <dl id="bill-totals" class="factory-totals"></dl>
+
+      <div class="order-card factory-card">
+        <div class="order-card__head">
+          <div>
+            <h2 class="order-card__title">付款记录</h2>
+            <p id="bill-sub" class="order-card__desc">按付款时间顺序排列。</p>
+          </div>
+          <span id="updated-at" class="factory-updated"></span>
+        </div>
+        <ol id="bill-timeline" class="factory-timeline"></ol>
+        <p id="bill-empty" class="order-empty" hidden>暂无付款记录。</p>
+      </div>
+
+      <p class="factory-note">如对金额或日期有疑问，请直接联系奥梵帝斯业务负责人。本页仅用于对账，不作为收款凭证。</p>
+    </section>
+  </main>
+
+  <footer class="order-footer">
+    <span>奥梵帝斯 · 工厂对账 · 仅用于付款核对</span>
+  </footer>
+
+  <script src="assets/config.js" defer></script>
+  <script src="assets/vendor/supabase-js.js" defer></script>
+  <script src="assets/factory.js?v=202612271800" defer></script>
+</body>
+</html>

@@ -514,6 +514,63 @@ grant select, insert, update, delete on public.factory_payments to authenticated
 revoke all on public.factory_settlements from anon;
 revoke all on public.factory_payments from anon;
 
+-- 工厂对账分享：每份结算单一个不可猜测的令牌，可发给工厂核对装柜前付款。
+alter table public.factory_settlements
+    add column if not exists share_token uuid not null default gen_random_uuid();
+create unique index if not exists factory_settlements_share_token_key
+    on public.factory_settlements (share_token);
+
+-- 工厂付款区分定金、尾款与其他，便于对账页分类汇总。
+alter table public.factory_payments
+    add column if not exists kind text not null default 'deposit';
+alter table public.factory_payments
+    drop constraint if exists factory_payments_kind_check;
+alter table public.factory_payments
+    add constraint factory_payments_kind_check check (kind in ('deposit', 'balance', 'other'));
+
+-- 免登录工厂对账：只返回工厂名称、应付总额与付款时间线。
+-- 提点、成本、内部备注、客户订单号与文件均不返回，令牌不对则返回空。
+create or replace function public.get_shared_factory_settlement(p_token uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+set row_security = off
+as $$
+    select jsonb_build_object(
+        'factory_code', b.factory_code,
+        'currency', s.currency,
+        'payable', case
+            when s.contract_amount is null then null
+            when s.commission_mode = 'charge'
+                then s.contract_amount + coalesce(s.commission_amount, s.contract_amount * s.commission_rate / 100)
+            else s.contract_amount - coalesce(s.commission_amount, s.contract_amount * s.commission_rate / 100)
+        end,
+        'paid', coalesce(sum(p.amount), 0),
+        'payments', coalesce(
+            jsonb_agg(
+                jsonb_build_object(
+                    'paid_on', p.paid_on,
+                    'amount', p.amount,
+                    'kind', p.kind,
+                    'method', p.method,
+                    'reference', p.reference
+                ) order by p.paid_on nulls last, p.created_at
+            ) filter (where p.id is not null),
+            '[]'::jsonb
+        )
+    )
+    from public.factory_settlements as s
+    join public.factory_batches as b on b.id = s.factory_batch_id
+    left join public.factory_payments as p on p.settlement_id = s.id
+    where s.share_token = p_token
+    group by s.id, b.factory_code;
+$$;
+
+revoke all on function public.get_shared_factory_settlement(uuid) from public;
+grant execute on function public.get_shared_factory_settlement(uuid) to anon, authenticated;
+
 commit;
 
 -- 分享链接内的照片和单据需要可直接打开。对象路径含订单 UUID 和随机 UUID，

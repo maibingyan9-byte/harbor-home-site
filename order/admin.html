@@ -14,11 +14,11 @@
   <meta name="theme-color" content="#16382d">
   <link rel="stylesheet" href="../assets/css/style.css?v=202612271300">
   <link rel="stylesheet" href="assets/order.css">
-  <link rel="stylesheet" href="assets/admin.css?v=202612271400">
+  <link rel="stylesheet" href="assets/admin.css?v=202612271800">
   <script src="assets/config.js" defer></script>
   <script src="assets/vendor/supabase-js.js" defer></script>
   <script src="assets/vendor/xlsx.full.min.js" defer></script>
-  <script src="assets/admin.js?v=202612271400" defer></script>
+  <script src="assets/admin.js?v=202612271800" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Roboto:wght@400;500;700&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
@@ -620,6 +620,16 @@
           <button id="fx-save" class="order-button order-button--gold" type="button">保存结算</button>
           <p id="fx-status" class="order-alert" role="status" aria-live="polite" hidden></p>
           <dl id="fx-summary" class="detail-facts"></dl>
+          <div class="order-field order-field--full admin-share">
+            <label for="fx-share-link">工厂对账链接</label>
+            <div class="order-actions">
+              <input id="fx-share-link" class="order-input admin-ltr" type="text" readonly placeholder="保存结算后自动生成">
+              <button id="fx-copy-share" class="order-button order-button--secondary" type="button">复制对账链接</button>
+              <a id="fx-open-share" class="order-button order-button--secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>打开对账页</a>
+            </div>
+            <p class="order-help">发给工厂的对账页只显示：工厂名称、结算总额、定金与尾款付款时间线。提点、成本、内部备注与客户订单信息不会出现。</p>
+            <p id="fx-share-status" class="order-alert" role="status" aria-live="polite" hidden></p>
+          </div>
         </div>
 
         <div class="order-form admin-subform">
@@ -632,6 +642,14 @@
             <div class="order-field">
               <label for="fx-paid-on">付款日期</label>
               <input id="fx-paid-on" class="order-input" type="date">
+            </div>
+            <div class="order-field">
+              <label for="fx-kind">类型</label>
+              <select id="fx-kind" class="order-select">
+                <option value="deposit" selected>定金</option>
+                <option value="balance">尾款</option>
+                <option value="other">其他</option>
+              </select>
             </div>
             <div class="order-field">
               <label for="fx-method">方式</label>

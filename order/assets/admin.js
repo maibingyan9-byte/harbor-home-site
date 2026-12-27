@@ -172,6 +172,10 @@
     'fx.colPaid': '已付',
     'fx.colOutstanding': '未付',
     'fx.colMethod': '方式',
+    'fx.colKind': '类型',
+    'fx.shareMissing': '请先保存该工厂的结算信息，再复制对账链接。',
+    'fx.shareCopied': '工厂对账链接已复制，请发送给工厂。',
+    'fx.shareCopyFailed': '复制失败，请手动选中链接后复制。',
     'fx.slipInvalid': '内部水单只支持 PDF 或图片文件。',
     'fx.paymentNeedsSettlement': '请先保存该工厂的结算信息',
     'fx.paymentInvalid': '请输入大于 0 的付款金额。',
@@ -259,6 +263,7 @@
     fxSummary: $('fx-summary'),
     fxAmount: $('fx-amount'),
     fxPaidOn: $('fx-paid-on'),
+    fxKind: $('fx-kind'),
     fxMethod: $('fx-method'),
     fxReference: $('fx-reference'),
     fxPayNote: $('fx-pay-note'),
@@ -267,6 +272,10 @@
     fxPayStatus: $('fx-pay-status'),
     fxPayments: $('fx-payments'),
     fxOverview: $('fx-overview'),
+    fxShareLink: $('fx-share-link'),
+    fxCopyShare: $('fx-copy-share'),
+    fxOpenShare: $('fx-open-share'),
+    fxShareStatus: $('fx-share-status'),
     progressForm: $('progress-form'),
     progressOrder: $('progress-order'),
     progressFactory: $('progress-factory'),
@@ -534,6 +543,10 @@
     els.fxPayments.hidden = true;
     els.fxOverview.replaceChildren();
     els.fxOverview.hidden = true;
+    els.fxShareLink.value = '';
+    els.fxCopyShare.disabled = true;
+    els.fxOpenShare.hidden = true;
+    hideStatus(els.fxShareStatus);
     if (els.claimId) els.claimId.replaceChildren();
     els.sessionEmail.textContent = '';
   }
@@ -1062,7 +1075,7 @@
     const table = makeNode('table', 'order-table');
     const thead = makeNode('thead');
     const head = makeNode('tr');
-    ['payment.colDate', 'payment.colAmount', 'fx.colMethod', 'payment.colReference', 'payment.colSlip', 'storage.actions']
+    ['payment.colDate', 'fx.colKind', 'payment.colAmount', 'fx.colMethod', 'payment.colReference', 'payment.colSlip', 'storage.actions']
       .forEach((key) => head.append(makeNode('th', '', t(key))));
     thead.append(head);
     table.append(thead);
@@ -1071,6 +1084,9 @@
     rows.forEach((payment) => {
       const tr = makeNode('tr');
       tr.append(makeNode('td', 'admin-ltr', payment.paid_on || '—'));
+      const kindKey = 'payment.' + (payment.kind || 'deposit');
+      const kindText = t(kindKey);
+      tr.append(makeNode('td', '', kindText === kindKey ? (payment.kind || '—') : kindText));
       tr.append(makeNode('td', 'admin-ltr', formatMoney(payment.amount, currency)));
       tr.append(makeNode('td', '', payment.method || '—'));
       tr.append(makeNode('td', 'admin-ltr', payment.reference || '—'));
@@ -1147,15 +1163,50 @@
     els.fxNote.value = settlement && settlement.note ? settlement.note : '';
     els.fxAmount.value = '';
     els.fxPaidOn.value = today();
+    els.fxKind.value = 'deposit';
     els.fxMethod.value = '';
     els.fxReference.value = '';
     els.fxPayNote.value = '';
     els.fxSlip.value = '';
     hideStatus(els.fxStatus);
     hideStatus(els.fxPayStatus);
+    hideStatus(els.fxShareStatus);
     renderFactorySummary();
     renderFactoryPayments();
     renderFactoryOverview();
+    renderFactoryShare();
+  }
+
+  // 工厂侧对账页地址：令牌在保存结算时由数据库自动生成。
+  function renderFactoryShare() {
+    if (!els.fxShareLink) return;
+    const settlement = currentFactorySettlement();
+    const shareUrl = settlement && settlement.share_token
+      ? new URL('factory.html?t=' + encodeURIComponent(settlement.share_token), window.location.href).href
+      : '';
+    els.fxShareLink.value = shareUrl;
+    els.fxCopyShare.disabled = !shareUrl;
+    els.fxOpenShare.hidden = !shareUrl;
+    els.fxOpenShare.href = shareUrl || '#';
+  }
+
+  async function handleFactoryShareCopy() {
+    const settlement = currentFactorySettlement();
+    if (!settlement || !els.fxShareLink.value) {
+      showStatus(els.fxShareStatus, 'error', t('fx.shareMissing'));
+      return;
+    }
+    let copied = false;
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(els.fxShareLink.value);
+      copied = true;
+    } catch (_) {
+      els.fxShareLink.focus();
+      els.fxShareLink.select();
+      try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
+    }
+    showStatus(els.fxShareStatus, copied ? 'success' : 'error', t(copied ? 'fx.shareCopied' : 'fx.shareCopyFailed'));
   }
 
   function renderFactoryBatches(selectedValue) {
@@ -2091,6 +2142,7 @@
         settlement_id: settlement.id,
         amount,
         paid_on: els.fxPaidOn.value || null,
+        kind: els.fxKind.value === 'balance' || els.fxKind.value === 'other' ? els.fxKind.value : 'deposit',
         method: nullable(els.fxMethod.value),
         reference: nullable(els.fxReference.value),
         note: nullable(els.fxPayNote.value),
@@ -2159,6 +2211,7 @@
     els.fxSave.addEventListener('click', handleFactorySave);
     els.fxAddPayment.addEventListener('click', handleFactoryPayment);
     els.fxPayments.addEventListener('click', handleFactoryPaymentAction);
+    els.fxCopyShare.addEventListener('click', handleFactoryShareCopy);
     els.fxOrder.addEventListener('change', () => renderFactoryBatches(''));
     els.fxBatch.addEventListener('change', fillFactoryForm);
     [els.fxContract, els.fxRate, els.fxCommission, els.fxCurrency].forEach((field) => {

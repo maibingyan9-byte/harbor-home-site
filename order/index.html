@@ -10,9 +10,9 @@
   <meta name="description" content="Private Aofandisi customer access to order progress, inspection updates, documents and shipment details.">
   <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
-  <link rel="stylesheet" href="../assets/css/style.css?v=202612260700">
-  <link rel="stylesheet" href="assets/order.css?v=202612260700">
-  <link rel="stylesheet" href="assets/customer.css?v=202612260700">
+  <link rel="stylesheet" href="../assets/css/style.css?v=202612270930">
+  <link rel="stylesheet" href="assets/order.css?v=202612270930">
+  <link rel="stylesheet" href="assets/customer.css?v=202612270930">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Roboto:wght@400;500;700&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
@@ -87,26 +87,30 @@
 
       <section id="loginView" class="customer-login" hidden>
         <div class="customer-login__intro">
-          <p class="eyebrow" data-en="Secure sign in" data-ar="تسجيل دخول آمن">Secure sign in</p>
-          <h2 data-en="Sign in with your work email" data-ar="سجّل الدخول باستخدام بريد العمل">Sign in with your work email</h2>
-          <p data-en="We will email you a one-time sign-in link. Open it on this device to access your orders." data-ar="سنرسل لك رابط تسجيل دخول لمرة واحدة عبر البريد الإلكتروني. افتحه على هذا الجهاز للوصول إلى طلباتك.">We will email you a one-time sign-in link. Open it on this device to access your orders.</p>
+          <p class="eyebrow" data-en="Secure sign in" data-ar="تسجيل دخول آمن" data-ru="Безопасный вход">Secure sign in</p>
+          <h2 data-en="Your email + customer code" data-ar="بريدك الإلكتروني + رمز العميل" data-ru="Ваша почта + код клиента">Your email + customer code</h2>
+          <p data-en="Use your registered email and the customer code sent by your Aofandisi sales representative. No email link is needed for normal sign-in." data-ar="استخدم بريدك المسجل ورمز العميل الذي أرسله ممثل مبيعات أفندي. لا تحتاج إلى رابط بريد إلكتروني لتسجيل الدخول المعتاد." data-ru="Используйте зарегистрированную почту и код клиента, который прислал менеджер Aofandisi. Для обычного входа ссылка в письме не нужна.">Use your registered email and the customer code sent by your Aofandisi sales representative. No email link is needed for normal sign-in.</p>
           <ul class="customer-login__points">
-            <li data-en="No password to remember" data-ar="لا توجد كلمة مرور تحتاج إلى تذكرها">No password to remember</li>
-            <li data-en="Only your authorised orders are visible" data-ar="يمكنك رؤية طلباتك المصرح بها فقط">Only your authorised orders are visible</li>
-            <li data-en="Documents and photos use private, expiring links" data-ar="تستخدم المستندات والصور روابط خاصة محدودة الصلاحية">Documents and photos use private, expiring links</li>
+            <li data-en="Simple sign in without waiting for an email link" data-ar="دخول بسيط دون انتظار رابط البريد الإلكتروني" data-ru="Простой вход без ожидания ссылки в письме">Simple sign in without waiting for an email link</li>
+            <li data-en="Only your authorised orders are visible" data-ar="يمكنك رؤية طلباتك المصرح بها فقط" data-ru="Видны только разрешённые вам заказы">Only your authorised orders are visible</li>
+            <li data-en="Your sales representative can also send a no-login progress link" data-ar="يمكن لممثل المبيعات أيضاً إرسال رابط تقدم لا يتطلب تسجيل الدخول" data-ru="Менеджер также может прислать ссылку на прогресс без входа">Your sales representative can also send a no-login progress link</li>
           </ul>
-          <p class="customer-login__demo"><a href="demo.html" data-en="Not a customer yet? Open the public demo order — no sign-in needed." data-ar="لست عميلاً بعد؟ افتح الطلب التجريبي العام — دون تسجيل دخول.">Not a customer yet? Open the public demo order — no sign-in needed.</a></p>
+          <p class="customer-login__demo"><a href="demo.html" data-en="Not a customer yet? Open the public demo order — no sign-in needed." data-ar="لست عميلاً بعد؟ افتح الطلب التجريبي العام — دون تسجيل دخول." data-ru="Ещё не клиент? Откройте демонстрационный заказ — вход не нужен.">Not a customer yet? Open the public demo order — no sign-in needed.</a></p>
         </div>
         <div class="customer-login__card">
-          <h3 data-en="Email me a sign-in link" data-ar="أرسل لي رابط تسجيل الدخول">Email me a sign-in link</h3>
-          <p data-en="Use the email address registered with Aofandisi." data-ar="استخدم عنوان البريد الإلكتروني المسجل لدى أفندي.">Use the email address registered with Aofandisi.</p>
+          <h3 data-en="Sign in to your orders" data-ar="سجّل الدخول إلى طلباتك" data-ru="Войти в заказы">Sign in to your orders</h3>
+          <p data-en="Your customer code is your password." data-ar="رمز العميل هو كلمة المرور الخاصة بك." data-ru="Ваш код клиента — это пароль.">Your customer code is your password.</p>
           <form id="loginForm" novalidate>
-            <label for="loginEmail" data-en="Work email address" data-ar="عنوان البريد الإلكتروني للعمل">Work email address</label>
-            <input id="loginEmail" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" placeholder="name@company.com" data-placeholder-en="name@company.com" data-placeholder-ar="name@company.com">
-            <button id="loginSubmit" class="btn btn--dark btn--block" type="submit" data-en="Send secure sign-in link" data-ar="إرسال رابط تسجيل دخول آمن">Send secure sign-in link</button>
-            <p class="customer-form__note" data-en="The link expires automatically. Do not forward it to anyone else." data-ar="تنتهي صلاحية الرابط تلقائياً. لا ترسله إلى أي شخص آخر.">The link expires automatically. Do not forward it to anyone else.</p>
+            <label for="loginEmail" data-en="Registered email address" data-ar="عنوان البريد الإلكتروني المسجل" data-ru="Зарегистрированная почта">Registered email address</label>
+            <input id="loginEmail" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" placeholder="name@company.com" data-placeholder-en="name@company.com" data-placeholder-ar="name@company.com" data-placeholder-ru="name@company.com">
+            <label for="loginCode" data-en="Customer code (password)" data-ar="رمز العميل (كلمة المرور)" data-ru="Код клиента (пароль)">Customer code (password)</label>
+            <input id="loginCode" name="customer_code" type="password" autocomplete="current-password" required minlength="6" maxlength="60" placeholder="Your 6+ character code" data-placeholder-en="Your 6+ character code" data-placeholder-ar="رمزك المكوّن من 6 أحرف أو أكثر" data-placeholder-ru="Ваш код из 6+ символов">
+            <button id="loginSubmit" class="btn btn--dark btn--block" type="submit" data-en="Sign in" data-ar="تسجيل الدخول" data-ru="Войти">Sign in</button>
+            <button id="emailLogin" class="btn btn--ghost btn--block" type="button" data-en="Use a one-time email link instead" data-ar="استخدام رابط بريد إلكتروني لمرة واحدة بدلاً من ذلك" data-ru="Использовать одноразовую ссылку в письме">Use a one-time email link instead</button>
+            <p class="customer-form__note" data-en="First use may require one email confirmation to secure your account. After that, use only your email and customer code." data-ar="قد يتطلب أول استخدام تأكيد البريد الإلكتروني مرة واحدة لتأمين حسابك. بعد ذلك، استخدم بريدك ورمز العميل فقط." data-ru="При первом входе может потребоваться одно подтверждение почты. После этого используйте только почту и код клиента.">First use may require one email confirmation to secure your account. After that, use only your email and customer code.</p>
           </form>
           <div id="authMessage" class="customer-message" role="status" aria-live="polite" hidden></div>
+          <p class="customer-form__note"><a href="../payment.html" data-en="Verify official payment details before transferring money →" data-ar="تحقق من بيانات الدفع الرسمية قبل تحويل الأموال ←" data-ru="Проверьте официальные платёжные данные перед переводом →">Verify official payment details before transferring money →</a></p>
         </div>
       </section>
 
@@ -122,6 +126,16 @@
           </div>
           <button id="logoutButton" class="btn btn--ghost btn--sm" type="button" data-en="Sign out" data-ar="تسجيل الخروج">Sign out</button>
         </div>
+
+        <section id="codeSetupView" class="customer-login__card customer-code-setup" hidden>
+          <h3 data-en="Finish customer-code sign-in" data-ar="إكمال الدخول برمز العميل" data-ru="Завершить вход по коду клиента">Finish customer-code sign-in</h3>
+          <p data-en="Your email is confirmed. Enter the customer code once more on this device to finish the secure setup." data-ar="تم تأكيد بريدك الإلكتروني. أدخل رمز العميل مرة أخرى على هذا الجهاز لإكمال الإعداد الآمن." data-ru="Почта подтверждена. Введите код клиента ещё раз на этом устройстве, чтобы завершить настройку.">Your email is confirmed. Enter the customer code once more on this device to finish the secure setup.</p>
+          <form id="codeSetupForm">
+            <label for="setupCode" data-en="Customer code" data-ar="رمز العميل" data-ru="Код клиента">Customer code</label>
+            <input id="setupCode" type="password" autocomplete="current-password" required minlength="6" maxlength="60">
+            <button id="codeSetupSubmit" class="btn btn--dark" type="submit" data-en="Save code and open my orders" data-ar="حفظ الرمز وفتح طلباتي" data-ru="Сохранить код и открыть заказы">Save code and open my orders</button>
+          </form>
+        </section>
 
         <div id="portalNotice" class="customer-message customer-message--error" role="alert" hidden></div>
 
@@ -195,9 +209,9 @@
   <script>window.AOFANDISI_ORDER_CONFIG={supabaseUrl:'',supabaseAnonKey:''};</script>
   <script src="assets/config.js" defer></script>
   <script src="assets/vendor/supabase-js.js" defer></script>
-  <script src="../assets/js/i18n-ar.js?v=202612260700" defer></script>
-  <script src="../assets/js/i18n-ru.js?v=202612260700" defer></script>
-  <script src="assets/i18n.js?v=202612260700" defer></script>
-  <script src="assets/customer.js?v=202612260700" defer></script>
+  <script src="../assets/js/i18n-ar.js?v=202612270930" defer></script>
+  <script src="../assets/js/i18n-ru.js?v=202612270930" defer></script>
+  <script src="assets/i18n.js?v=202612270930" defer></script>
+  <script src="assets/customer.js?v=202612270930" defer></script>
 </body>
 </html>

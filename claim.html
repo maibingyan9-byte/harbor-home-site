@@ -30,6 +30,12 @@
     font-size:13px; cursor:pointer; text-decoration:none; }
   .btn--primary { background:var(--accent); border-color:var(--accent); color:#23180c; }
   .privacy { margin-top:14px; font-size:11.5px; color:var(--muted); }
+  .claim-status { margin:16px 0 0; padding:14px 16px; border:1px solid #d9e4dc; border-radius:10px; background:#f2f8f4; }
+  .claim-status__badge { display:inline-flex; padding:4px 10px; border-radius:999px; background:var(--navy); color:#fff; font-size:12px; font-weight:700; }
+  .claim-status p { margin:8px 0 0; color:var(--ink); white-space:pre-wrap; }
+  .claim-status small { display:block; margin-top:6px; color:var(--muted); }
+  .claim-status[data-status="resolved"] { background:#eef8ef; border-color:#bcd9c0; }
+  .claim-status[data-status="assessing"] { background:#fff8eb; border-color:#ead3a8; }
   .foot { margin-top:22px; padding-top:14px; border-top:1px solid var(--line); font-size:11.5px; color:var(--muted); }
   html[dir="rtl"] th, html[dir="rtl"] td { text-align:right; }
   @media print {
@@ -46,6 +52,11 @@
     <div class="meta" id="claimMeta"></div>
   </div>
   <h1 id="claimTitle" style="margin-top:16px">After-sales claim</h1>
+  <section class="claim-status" id="claimStatus" data-status="received" aria-live="polite">
+    <span class="claim-status__badge" id="claimStatusBadge">Checking status…</span>
+    <p id="claimStatusNote" hidden></p>
+    <small id="claimStatusUpdated" hidden></small>
+  </section>
   <table><tbody id="claimRows"></tbody></table>
   <div class="notes">
     <b id="notesTitle"></b>
@@ -59,6 +70,7 @@
   <p class="privacy no-print" id="privacyNote"></p>
   <div class="foot">Guzhen, Zhongshan, Guangdong, China · aofandisi.com · WhatsApp +86 155 1544 5998</div>
 </main>
+<script src="order/assets/config.js"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
@@ -70,6 +82,12 @@
   var T = {
     en: {
       title: 'After-sales claim', claim: 'Claim ID', date: 'Submitted',
+      statusUpdated: 'Last updated {date}',
+      status_loading: 'Checking status…', status_unavailable: 'Status temporarily unavailable',
+      status_not_found: 'Status not synced yet',
+      status_received: 'Received', status_assessing: 'Assessing',
+      status_parts_replacement: 'Parts replacement approved',
+      status_replacement_shipped: 'Replacement shipped', status_resolved: 'Resolved',
       name: 'Customer name', company: 'Company / brand', country: 'Country',
       order: 'Order / PI number', product: 'Product model / category',
       qty: 'Quantity affected', issue: 'Issue type', desc: 'Description',
@@ -86,6 +104,12 @@
     },
     ar: {
       title: 'مطالبة ما بعد البيع', claim: 'رقم المطالبة', date: 'تاريخ الإرسال',
+      statusUpdated: 'آخر تحديث {date}',
+      status_loading: 'جارٍ التحقق من الحالة…', status_unavailable: 'الحالة غير متاحة مؤقتاً',
+      status_not_found: 'لم تتم مزامنة الحالة بعد',
+      status_received: 'تم الاستلام', status_assessing: 'قيد التقييم',
+      status_parts_replacement: 'تمت الموافقة على استبدال القطع',
+      status_replacement_shipped: 'تم شحن الاستبدال', status_resolved: 'تم الحل',
       name: 'اسم العميل', company: 'الشركة / العلامة التجارية', country: 'الدولة',
       order: 'رقم الطلب / PI', product: 'موديل المنتج / الفئة',
       qty: 'الكمية المتأثرة', issue: 'نوع المشكلة', desc: 'الوصف',
@@ -102,6 +126,12 @@
     },
     ru: {
       title: 'Сервисная заявка', claim: 'Номер заявки', date: 'Отправлено',
+      statusUpdated: 'Обновлено {date}',
+      status_loading: 'Проверка статуса…', status_unavailable: 'Статус временно недоступен',
+      status_not_found: 'Статус ещё не синхронизирован',
+      status_received: 'Получена', status_assessing: 'Оценивается',
+      status_parts_replacement: 'Замена деталей одобрена',
+      status_replacement_shipped: 'Замена отправлена', status_resolved: 'Решена',
       name: 'Имя клиента', company: 'Компания / бренд', country: 'Страна',
       order: 'Номер заказа / PI', product: 'Модель / категория',
       qty: 'Количество с дефектом', issue: 'Тип проблемы', desc: 'Описание',
@@ -135,6 +165,51 @@
     rows += '<tr><th>' + esc(T[k]) + '</th><td>' + esc(val(k)) + '</td></tr>';
   });
   document.getElementById('claimRows').innerHTML = rows;
+
+  function renderClaimStatus(record, fallbackStatus) {
+    var status = record && T['status_' + record.status] ? record.status : (fallbackStatus || 'not_found');
+    var box = document.getElementById('claimStatus');
+    box.dataset.status = status;
+    document.getElementById('claimStatusBadge').textContent = T['status_' + status];
+    var note = record && (record['note_' + lang] || record.note_en || '');
+    var noteEl = document.getElementById('claimStatusNote');
+    noteEl.hidden = !note;
+    noteEl.textContent = note || '';
+    var updatedEl = document.getElementById('claimStatusUpdated');
+    var updated = record && record.updated_at ? new Date(record.updated_at) : null;
+    updatedEl.hidden = !updated || isNaN(updated.getTime());
+    if (updated && !isNaN(updated.getTime())) {
+      updatedEl.textContent = T.statusUpdated.replace('{date}', updated.toLocaleString(lang === 'ar' ? 'ar-EG' : lang === 'ru' ? 'ru-RU' : 'en-GB'));
+    }
+  }
+
+  function loadClaimStatus() {
+    var config = window.AOFANDISI_ORDER_CONFIG || {};
+    var claimId = q.get('id');
+    if (!claimId || !config.supabaseUrl || !config.supabaseAnonKey) {
+      renderClaimStatus(null, 'unavailable');
+      return;
+    }
+    fetch(config.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/get_after_sales_claim', {
+      method: 'POST',
+      headers: {
+        apikey: config.supabaseAnonKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ p_claim_id: claimId })
+    }).then(function (response) {
+      if (!response.ok) throw new Error('Status HTTP ' + response.status);
+      return response.json();
+    }).then(function (record) {
+      renderClaimStatus(record || null);
+    }).catch(function () {
+      renderClaimStatus(null, 'unavailable');
+    });
+  }
+
+  renderClaimStatus(null, 'loading');
+  loadClaimStatus();
+  window.setInterval(loadClaimStatus, 60000);
 
   document.getElementById('notesTitle').textContent = T.notesTitle;
   document.getElementById('notesList').innerHTML = T.notes.map(function (n) {

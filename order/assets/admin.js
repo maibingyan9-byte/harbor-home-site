@@ -47,7 +47,11 @@
     'data.loading': { en: 'Loading customers, orders, models and shipments…', ar: 'جارٍ تحميل العملاء والطلبات والطرازات والشحنات…' },
     'data.failed': { en: 'Some dashboard data could not be loaded.', ar: 'تعذر تحميل بعض بيانات لوحة التحكم.' },
     'customer.saving': { en: 'Creating the customer record…', ar: 'جارٍ إنشاء سجل العميل…' },
-    'customer.success': { en: 'Customer created. The record is ready before the customer’s first login.', ar: 'تم إنشاء العميل. السجل جاهز قبل أول تسجيل دخول للعميل.' },
+    'customer.success': {
+      en: 'Customer created. Send the registered email and exact customer code to the customer for sign-in.',
+      ar: 'تم إنشاء العميل. أرسل البريد المسجل ورمز العميل الدقيق للعميل لتسجيل الدخول.',
+      ru: 'Клиент создан. Отправьте ему зарегистрированную почту и точный код клиента для входа.'
+    },
     'customer.failed': { en: 'The customer could not be created.', ar: 'تعذر إنشاء العميل.' },
     'customer.logoInvalid': { en: 'The logo must be an image file.', ar: 'يجب أن يكون الشعار ملف صورة.' },
     'customer.logoFailed': { en: 'The logo could not be saved.', ar: 'تعذر حفظ الشعار.' },
@@ -124,7 +128,27 @@
     'status_loaded': { en: 'Loaded', ar: 'تم التحميل' },
     'status_shipping': { en: 'Shipping', ar: 'قيد الشحن' },
     'status_completed': { en: 'Completed', ar: 'مكتمل' },
-    'page.title': { en: 'Order administration', ar: 'إدارة الطلبات' }
+    'documents.uploading': {
+      en: 'Uploading document {current} of {total}…',
+      ar: 'جارٍ رفع المستند {current} من {total}…',
+      ru: 'Загрузка документа {current} из {total}…'
+    },
+    'documents.success': {
+      en: 'Documents uploaded. They are now available in the customer order and shared progress page.',
+      ar: 'تم رفع المستندات. هي الآن متاحة في طلب العميل وصفحة التقدم المشتركة.',
+      ru: 'Документы загружены и доступны в заказе клиента и на общей странице прогресса.'
+    },
+    'documents.failed': { en: 'The documents could not be uploaded.', ar: 'تعذر رفع المستندات.', ru: 'Не удалось загрузить документы.' },
+    'documents.invalid': { en: 'Choose at least one PDF or image file.', ar: 'اختر ملف PDF أو صورة واحداً على الأقل.', ru: 'Выберите хотя бы один PDF или изображение.' },
+    'share.copied': { en: 'Progress link copied. Send it to your customer.', ar: 'تم نسخ رابط التقدم. أرسله إلى عميلك.', ru: 'Ссылка скопирована. Отправьте её клиенту.' },
+    'share.copyFailed': { en: 'Copy failed. Select the link and copy it manually.', ar: 'فشل النسخ. حدد الرابط وانسخه يدوياً.', ru: 'Не удалось скопировать. Выделите ссылку и скопируйте вручную.' },
+    'share.missing': { en: 'Run upgrade-2026.sql in Supabase to create the share link.', ar: 'نفّذ upgrade-2026.sql في Supabase لإنشاء رابط المشاركة.', ru: 'Выполните upgrade-2026.sql в Supabase, чтобы создать ссылку.' },
+    'claims.select': { en: 'Select a claim', ar: 'اختر المطالبة', ru: 'Выберите заявку' },
+    'claims.empty': { en: 'No claims submitted yet', ar: 'لا توجد مطالبات مرسلة بعد', ru: 'Заявок пока нет' },
+    'claims.saving': { en: 'Publishing the claim status…', ar: 'جارٍ نشر حالة المطالبة…', ru: 'Публикация статуса заявки…' },
+    'claims.success': { en: 'Claim status updated on the shared claim page.', ar: 'تم تحديث حالة المطالبة على صفحة المطالبة المشتركة.', ru: 'Статус заявки обновлён на общей странице.' },
+    'claims.failed': { en: 'The claim status could not be updated.', ar: 'تعذر تحديث حالة المطالبة.', ru: 'Не удалось обновить статус заявки.' },
+    'page.title': { en: 'Order administration', ar: 'إدارة الطلبات', ru: 'Управление заказами' }
   };
 
   const $ = (id) => document.getElementById(id);
@@ -167,6 +191,17 @@
     managePiFile: $('manage-pi-file'),
     managePiButton: $('manage-pi-button'),
     managePiStatus: $('manage-pi-status'),
+    shareLink: $('share-link'),
+    copyShareLink: $('copy-share-link'),
+    openShareLink: $('open-share-link'),
+    shareStatus: $('share-status'),
+    documentKind: $('document-kind'),
+    documentFiles: $('document-files'),
+    documentUpload: $('document-upload'),
+    documentStatus: $('document-status'),
+    claimForm: $('claim-form'),
+    claimId: $('claim-id'),
+    claimStatus: $('claim-status-message'),
     progressForm: $('progress-form'),
     progressOrder: $('progress-order'),
     progressFactory: $('progress-factory'),
@@ -202,6 +237,7 @@
     batches: [],
     items: [],
     shipments: [],
+    claims: [],
     storageUsage: [],
     activity: [],
     selectedOrderId: null
@@ -411,6 +447,7 @@
     state.batches = [];
     state.items = [];
     state.shipments = [];
+    state.claims = [];
     state.storageUsage = [];
     state.selectedOrderId = null;
     els.orderList.replaceChildren();
@@ -418,6 +455,7 @@
     els.manageForm.hidden = true;
     els.manageEmpty.hidden = false;
     [els.orderCustomer, els.logoCustomer, els.importOrder, els.progressOrder, els.shipmentOrder, els.progressFactory, els.progressItems, els.shipmentRecord].forEach((select) => select.replaceChildren());
+    if (els.claimId) els.claimId.replaceChildren();
     els.sessionEmail.textContent = '';
   }
 
@@ -429,7 +467,7 @@
     showStatus(els.dashboardStatus, 'loading', t('data.loading'));
 
     try {
-      const [customers, orders, batches, items, shipments, usage, activity] = await Promise.all([
+      const [customers, orders, batches, items, shipments, usage, activity, claims] = await Promise.all([
         state.client.from('customers').select('*').order('company_name'),
         state.client.from('orders').select('*').order('order_number'),
         state.client.from('factory_batches').select('*').order('factory_code'),
@@ -440,7 +478,8 @@
           .from('access_logs')
           .select('id,action,detail,created_at,orders(order_number),customers(company_name)')
           .order('created_at', { ascending: false })
-          .limit(60)
+          .limit(60),
+        state.client.from('after_sales_claims').select('*').order('created_at', { ascending: false }).limit(300)
       ]);
       const failure = [customers, orders, batches, items, shipments, usage, activity].find((result) => result.error);
       if (failure) throw failure.error;
@@ -453,6 +492,7 @@
       state.shipments = shipments.data || [];
       state.storageUsage = usage.data || [];
       state.activity = activity.data || [];
+      state.claims = claims.error ? [] : claims.data || [];
       if (state.selectedOrderId && !state.orders.some((order) => order.id === state.selectedOrderId)) {
         state.selectedOrderId = null;
       }
@@ -611,6 +651,13 @@
 
     els.manageTitle.textContent = order.order_number;
     els.manageCustomer.textContent = customerLabel(order.customer_id);
+    const shareUrl = order.share_token
+      ? new URL('track.html?token=' + encodeURIComponent(order.share_token), window.location.href).href
+      : '';
+    els.shareLink.value = shareUrl;
+    els.copyShareLink.disabled = !shareUrl;
+    els.openShareLink.hidden = !shareUrl;
+    els.openShareLink.href = shareUrl || '#';
     setSelectValue(els.manageStatusSelect, order.status, 'orderStatus');
     const items = state.items.filter((item) => item.order_id === order.id).sort((a, b) => {
       const factoryA = (state.batches.find((batch) => batch.id === a.factory_batch_id) || {}).factory_code || '';
@@ -657,8 +704,12 @@
     els.manageTableWrap.hidden = items.length === 0;
     els.manageNoItems.hidden = items.length !== 0;
     els.managePiFile.value = '';
+    els.documentFiles.value = '';
     hideStatus(els.manageStatus);
     hideStatus(els.managePiStatus);
+    hideStatus(els.documentStatus);
+    if (shareUrl) hideStatus(els.shareStatus);
+    else showStatus(els.shareStatus, 'error', t('share.missing'));
   }
 
   function renderProgressFilters(preserve) {
@@ -698,10 +749,34 @@
     replaceOptions(els.shipmentRecord, records, t('shipment.new'), previous);
   }
 
+  function fillClaimForm() {
+    if (!els.claimForm) return;
+    const claim = state.claims.find((entry) => String(entry.id) === String(els.claimId.value));
+    const submit = els.claimForm.querySelector('button[type="submit"]');
+    submit.disabled = !claim;
+    els.claimForm.elements.status.value = claim ? claim.status : 'received';
+    ['note_en', 'note_ar', 'note_ru'].forEach((name) => {
+      els.claimForm.elements[name].value = claim && claim[name] ? claim[name] : '';
+    });
+    hideStatus(els.claimStatus);
+  }
+
+  function renderClaimChoices() {
+    if (!els.claimId) return;
+    const previous = els.claimId.value;
+    const options = state.claims.map((claim) => ({
+      value: claim.id,
+      label: claim.claim_id + ' · ' + claim.company_name + ' · ' + claim.order_reference
+    }));
+    replaceOptions(els.claimId, options, state.claims.length ? t('claims.select') : t('claims.empty'), previous);
+    fillClaimForm();
+  }
+
   function renderAll() {
     renderOrderChoices();
     renderOrderList();
     renderManageOrder();
+    renderClaimChoices();
     renderStorage();
     renderActivity();
   }
@@ -1359,6 +1434,88 @@
     setBusy(els.shipmentForm, false);
   }
 
+  async function handleShareCopy() {
+    if (!els.shareLink.value) return;
+    let copied = false;
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(els.shareLink.value);
+      copied = true;
+    } catch (_) {
+      els.shareLink.focus();
+      els.shareLink.select();
+      try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
+    }
+    showStatus(els.shareStatus, copied ? 'success' : 'error', t(copied ? 'share.copied' : 'share.copyFailed'));
+  }
+
+  async function handleDocumentUpload() {
+    if (!requireAdmin() || !state.selectedOrderId) return;
+    const files = Array.from(els.documentFiles.files || []);
+    if (!files.length || files.some((file) => !isPdf(file) && !isImage(file))) {
+      showStatus(els.documentStatus, 'error', t('documents.invalid'));
+      return;
+    }
+    const kind = els.documentKind.value;
+    els.documentUpload.disabled = true;
+    try {
+      for (let index = 0; index < files.length; index += 1) {
+        const file = files[index];
+        showStatus(els.documentStatus, 'loading', t('documents.uploading', {
+          current: index + 1,
+          total: files.length
+        }));
+        const filename = safeFileName(file.name);
+        const path = state.selectedOrderId + '/' + crypto.randomUUID() + '-' + filename;
+        const uploaded = await state.client.storage.from(BUCKET).upload(path, file, {
+          contentType: file.type || undefined,
+          upsert: false
+        });
+        if (uploaded.error) throw uploaded.error;
+        const record = await state.client.from('order_files').insert({
+          order_id: state.selectedOrderId,
+          progress_update_id: null,
+          kind,
+          storage_path: path,
+          original_name: file.name,
+          mime_type: file.type || null,
+          size_bytes: file.size
+        });
+        if (record.error) throw record.error;
+      }
+      els.documentFiles.value = '';
+      showStatus(els.documentStatus, 'success', t('documents.success'));
+    } catch (error) {
+      showStatus(els.documentStatus, 'error', errorWith(t('documents.failed'), error));
+    } finally {
+      els.documentUpload.disabled = false;
+    }
+  }
+
+  async function handleClaim(event) {
+    event.preventDefault();
+    if (!requireAdmin()) return;
+    const claimId = trimmed(els.claimForm, 'claim_id');
+    if (!claimId) return;
+    const payload = {
+      status: trimmed(els.claimForm, 'status'),
+      note_en: nullable(trimmed(els.claimForm, 'note_en')),
+      note_ar: nullable(trimmed(els.claimForm, 'note_ar')),
+      note_ru: nullable(trimmed(els.claimForm, 'note_ru'))
+    };
+    setBusy(els.claimForm, true);
+    showStatus(els.claimStatus, 'loading', t('claims.saving'));
+    const result = await state.client.from('after_sales_claims').update(payload).eq('id', claimId);
+    if (result.error) {
+      showStatus(els.claimStatus, 'error', errorWith(t('claims.failed'), result.error));
+      setBusy(els.claimForm, false);
+      return;
+    }
+    await loadDashboard();
+    setBusy(els.claimForm, false);
+    showStatus(els.claimStatus, 'success', t('claims.success'));
+  }
+
   function bindEvents() {
     els.authForm.addEventListener('submit', handleLogin);
     els.headerSignout.addEventListener('click', signOut);
@@ -1380,6 +1537,10 @@
     els.templateDownload.addEventListener('click', downloadTemplate);
     els.manageForm.addEventListener('submit', handleManage);
     els.managePiButton.addEventListener('click', handleManagePi);
+    els.copyShareLink.addEventListener('click', handleShareCopy);
+    els.documentUpload.addEventListener('click', handleDocumentUpload);
+    els.claimForm.addEventListener('submit', handleClaim);
+    els.claimId.addEventListener('change', fillClaimForm);
     els.progressForm.addEventListener('submit', handleProgress);
     els.shipmentForm.addEventListener('submit', handleShipment);
 

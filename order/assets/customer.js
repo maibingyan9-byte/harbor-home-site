@@ -4,6 +4,7 @@
   const FILE_BUCKET = 'order-files';
   const SIGNED_URL_SECONDS = 3600;
   const ORDER_SELECT = 'id,customer_id,order_number,client_order_number,pi_number,status,confirmed_on,created_at,currency,incoterm,deposit_percent,total_amount,planned_inspection_on,planned_loading_on,notes_en,notes_ar,customers(company_name,code,logo_url)';
+  const PENDING_ACCESS_KEY = 'aofandisi-order-password-setup';
 
   const dictionary = {
     en: {
@@ -14,12 +15,28 @@
       notAvailable: 'Not available',
       enterEmail: 'Enter your email address.',
       validEmail: 'Enter a valid email address.',
-      sending: 'Sending secure link…',
+      sending: 'Signing in…',
       signingOut: 'Signing out…',
       magicSent: 'Check your inbox. We sent a secure sign-in link to {email}. The link can only be used for a limited time.',
       authSendError: 'We could not send the sign-in link. Check the email address and your connection, then try again.',
       sessionRestoreError: 'We could not restore your session. Please request a new sign-in link.',
       logoutError: 'We could not sign you out. Please try again.',
+      validCode: 'Enter your customer code (at least 6 characters).',
+      invalidAccess: 'The email and customer code do not match. Use the exact code sent by your sales representative.',
+      authFailed: 'We could not complete sign-in. Check your details and connection, then try again.',
+      firstLoginSent: 'First-time setup: check {email} and open our confirmation link once. After that, your email and customer code are enough.',
+      passwordSetupError: 'Your orders are available, but customer-code sign-in is not saved yet. Please sign out and use the email confirmation once more, or contact sales.',
+      documentsTitle: 'Document centre',
+      documentsDescription: 'Download the latest PI, packing list, B/L, inspection and QC documents for this order.',
+      noDocuments: 'Documents will appear here as they are uploaded.',
+      kind_pi: 'Final PI',
+      kind_packing_list: 'Packing list',
+      kind_bl: 'Bill of lading',
+      kind_qc: 'QC report',
+      kind_inspection: 'Inspection report',
+      kind_production: 'Production file',
+      kind_loading: 'Loading file',
+      kind_other: 'Order document',
       orderDetailsRegion: 'Order details',
       orderOverview: 'Order overview',
       clientOrder: 'Client order',
@@ -112,12 +129,28 @@
       notAvailable: 'غير متاح',
       enterEmail: 'أدخل عنوان بريدك الإلكتروني.',
       validEmail: 'أدخل عنوان بريد إلكتروني صحيحاً.',
-      sending: 'جارٍ إرسال الرابط الآمن…',
+      sending: 'جارٍ تسجيل الدخول…',
       signingOut: 'جارٍ تسجيل الخروج…',
       magicSent: 'تحقق من بريدك الوارد. أرسلنا رابط تسجيل دخول آمن إلى {email}. يمكن استخدام الرابط لفترة محدودة فقط.',
       authSendError: 'تعذر إرسال رابط تسجيل الدخول. تحقق من البريد الإلكتروني والاتصال ثم حاول مرة أخرى.',
       sessionRestoreError: 'تعذر استعادة جلستك. يرجى طلب رابط تسجيل دخول جديد.',
       logoutError: 'تعذر تسجيل خروجك. يرجى المحاولة مرة أخرى.',
+      validCode: 'أدخل رمز العميل (6 أحرف على الأقل).',
+      invalidAccess: 'البريد الإلكتروني ورمز العميل غير متطابقين. استخدم الرمز الذي أرسله ممثل المبيعات كما هو.',
+      authFailed: 'تعذر إكمال تسجيل الدخول. تحقق من بياناتك والاتصال ثم حاول مرة أخرى.',
+      firstLoginSent: 'الإعداد لأول مرة: تحقق من {email} وافتح رابط التأكيد مرة واحدة. بعد ذلك يكفي بريدك الإلكتروني ورمز العميل.',
+      passwordSetupError: 'طلباتك متاحة، لكن لم يُحفظ الدخول برمز العميل بعد. سجّل الخروج واستخدم تأكيد البريد مرة أخرى، أو تواصل مع المبيعات.',
+      documentsTitle: 'مركز المستندات',
+      documentsDescription: 'نزّل أحدث فاتورة مبدئية وقائمة تعبئة وبوليصة شحن وتقارير فحص وجودة لهذا الطلب.',
+      noDocuments: 'ستظهر المستندات هنا فور رفعها.',
+      kind_pi: 'الفاتورة المبدئية النهائية',
+      kind_packing_list: 'قائمة التعبئة',
+      kind_bl: 'بوليصة الشحن',
+      kind_qc: 'تقرير مراقبة الجودة',
+      kind_inspection: 'تقرير الفحص',
+      kind_production: 'ملف الإنتاج',
+      kind_loading: 'ملف التحميل',
+      kind_other: 'مستند الطلب',
       orderDetailsRegion: 'تفاصيل الطلب',
       orderOverview: 'نظرة عامة على الطلب',
       clientOrder: 'طلب العميل',
@@ -210,12 +243,28 @@
             "notAvailable": "Недоступно",
             "enterEmail": "Введите адрес электронной почты.",
             "validEmail": "Введите корректный адрес электронной почты.",
-            "sending": "Отправка защищённой ссылки…",
+            "sending": "Вход…",
             "signingOut": "Выход…",
             "magicSent": "Проверьте почту. Мы отправили защищённую ссылку для входа на {email}. Ссылка действует ограниченное время.",
             "authSendError": "Не удалось отправить ссылку для входа. Проверьте адрес почты и подключение и повторите попытку.",
             "sessionRestoreError": "Не удалось восстановить сеанс. Запросите новую ссылку для входа.",
             "logoutError": "Не удалось выйти. Повторите попытку.",
+            "validCode": "Введите код клиента (не менее 6 символов).",
+            "invalidAccess": "Почта и код клиента не совпадают. Используйте точный код, присланный вашим менеджером.",
+            "authFailed": "Не удалось войти. Проверьте данные и подключение, затем повторите попытку.",
+            "firstLoginSent": "Первичная настройка: проверьте {email} и один раз откройте ссылку подтверждения. После этого достаточно почты и кода клиента.",
+            "passwordSetupError": "Заказы доступны, но вход по коду клиента ещё не сохранён. Выйдите и повторите подтверждение почты или свяжитесь с менеджером.",
+            "documentsTitle": "Центр документов",
+            "documentsDescription": "Скачайте актуальные PI, упаковочный лист, B/L, инспекционные и QC-документы по этому заказу.",
+            "noDocuments": "Документы появятся здесь после загрузки.",
+            "kind_pi": "Финальный PI",
+            "kind_packing_list": "Упаковочный лист",
+            "kind_bl": "Коносамент B/L",
+            "kind_qc": "Отчёт QC",
+            "kind_inspection": "Отчёт инспекции",
+            "kind_production": "Производственный файл",
+            "kind_loading": "Файл погрузки",
+            "kind_other": "Документ заказа",
             "orderDetailsRegion": "Детали заказа",
             "orderOverview": "Обзор заказа",
             "clientOrder": "Заказ клиента",
@@ -311,7 +360,13 @@
     portal: document.getElementById('portalView'),
     loginForm: document.getElementById('loginForm'),
     loginEmail: document.getElementById('loginEmail'),
+    loginCode: document.getElementById('loginCode'),
     loginSubmit: document.getElementById('loginSubmit'),
+    emailLogin: document.getElementById('emailLogin'),
+    codeSetup: document.getElementById('codeSetupView'),
+    codeSetupForm: document.getElementById('codeSetupForm'),
+    setupCode: document.getElementById('setupCode'),
+    codeSetupSubmit: document.getElementById('codeSetupSubmit'),
     authMessage: document.getElementById('authMessage'),
     logout: document.getElementById('logoutButton'),
     accountName: document.getElementById('accountName'),
@@ -342,6 +397,7 @@
     authMessage: null,
     portalMessage: null,
     authBusy: false,
+    codeSetupBusy: false,
     logoutBusy: false,
     ordersRequest: 0,
     detailRequest: 0
@@ -448,6 +504,9 @@
   function updateAuthControls() {
     ui.loginSubmit.disabled = state.authBusy;
     ui.loginSubmit.textContent = state.authBusy ? t('sending') : staticText(ui.loginSubmit);
+    ui.emailLogin.disabled = state.authBusy;
+    ui.codeSetupSubmit.disabled = state.codeSetupBusy;
+    ui.codeSetupSubmit.textContent = state.codeSetupBusy ? t('sending') : staticText(ui.codeSetupSubmit);
     ui.logout.disabled = state.logoutBusy;
     ui.logout.textContent = state.logoutBusy ? t('signingOut') : staticText(ui.logout);
   }
@@ -549,7 +608,7 @@
   }
 
   function locale() {
-    return lang() === 'ar' ? 'ar-EG-u-ca-gregory' : 'en-GB';
+    return lang() === 'ar' ? 'ar-EG-u-ca-gregory' : lang() === 'ru' ? 'ru-RU' : 'en-GB';
   }
 
   function parseDate(value) {
@@ -603,7 +662,7 @@
   function localised(record, field) {
     if (!record) return '';
     const preferred = record[`${field}_${lang()}`];
-    const fallback = record[`${field}_${lang() === 'ar' ? 'en' : 'ar'}`];
+    const fallback = record[`${field}_${lang() === 'en' ? 'ar' : 'en'}`];
     return preferred || fallback || '';
   }
 
@@ -668,8 +727,12 @@
     state.portalMessage = null;
     state.authMessage = null;
     state.logoutBusy = false;
+    state.codeSetupBusy = false;
+    ui.codeSetup.hidden = true;
+    ui.codeSetupForm.reset();
     ui.loginForm.reset();
     ui.loginEmail.removeAttribute('aria-invalid');
+    ui.loginCode.removeAttribute('aria-invalid');
     showMessage(ui.portalNotice, null);
     showMessage(ui.authMessage, null);
     showPrimaryView('login');
@@ -692,6 +755,7 @@
     showPrimaryView('portal');
     renderAccount();
     loadOrders();
+    completePasswordSetup(session);
     if (session && session.user) logAccess('sign_in', {});
   }
 
@@ -713,10 +777,121 @@
       });
   }
 
+  function rememberPendingCode(email, code) {
+    try {
+      localStorage.setItem(PENDING_ACCESS_KEY, JSON.stringify({ email, code }));
+    } catch (_) { /* 无本地存储时，邮件回来后可在页面重新输入编号。 */ }
+  }
+
+  function setupRequested() {
+    return new URL(window.location.href).searchParams.get('setup') === '1';
+  }
+
+  function clearSetupRequest() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('setup');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }
+
+  async function completePasswordSetup(session, enteredCode) {
+    let pending = null;
+    try {
+      pending = JSON.parse(localStorage.getItem(PENDING_ACCESS_KEY) || 'null');
+    } catch (_) { pending = null; }
+    if (enteredCode && session && session.user) {
+      pending = { email: session.user.email, code: enteredCode };
+    }
+    if (!session || !session.user) return;
+    if (!pending || String(session.user.email || '').toLowerCase() !== String(pending.email || '').toLowerCase()) {
+      ui.codeSetup.hidden = !setupRequested();
+      return;
+    }
+
+    state.codeSetupBusy = true;
+    updateAuthControls();
+    try {
+      const linked = await state.client.rpc('link_customer_with_code', { p_code: pending.code });
+      if (linked.error) throw linked.error;
+      if (!linked.data) {
+        state.portalMessage = { type: 'error', key: 'invalidAccess' };
+        ui.codeSetup.hidden = false;
+        showMessage(ui.portalNotice, state.portalMessage);
+        return;
+      }
+      const updated = await state.client.auth.updateUser({ password: pending.code });
+      if (updated.error) {
+        state.portalMessage = { type: 'error', key: 'passwordSetupError' };
+        ui.codeSetup.hidden = false;
+        showMessage(ui.portalNotice, state.portalMessage);
+        return;
+      }
+      try { localStorage.removeItem(PENDING_ACCESS_KEY); } catch (_) { /* no-op */ }
+      state.portalMessage = null;
+      showMessage(ui.portalNotice, null);
+      ui.codeSetup.hidden = true;
+      ui.codeSetupForm.reset();
+      clearSetupRequest();
+      loadOrders();
+    } catch (_) {
+      state.portalMessage = { type: 'error', key: 'passwordSetupError' };
+      ui.codeSetup.hidden = false;
+      showMessage(ui.portalNotice, state.portalMessage);
+    } finally {
+      state.codeSetupBusy = false;
+      updateAuthControls();
+    }
+  }
+
+  function handleCodeSetup(event) {
+    event.preventDefault();
+    const code = ui.setupCode.value.trim();
+    if (code.length < 6) {
+      state.portalMessage = { type: 'error', key: 'validCode' };
+      showMessage(ui.portalNotice, state.portalMessage);
+      ui.setupCode.focus();
+      return;
+    }
+    completePasswordSetup(state.session, code);
+  }
+
+  async function handleEmailLogin() {
+    if (state.authBusy || !state.client) return;
+    const email = ui.loginEmail.value.trim().toLowerCase();
+    if (!email || !ui.loginEmail.validity.valid) {
+      state.authMessage = { type: 'error', key: email ? 'validEmail' : 'enterEmail' };
+      showMessage(ui.authMessage, state.authMessage);
+      ui.loginEmail.focus();
+      return;
+    }
+    state.authBusy = true;
+    state.authMessage = null;
+    showMessage(ui.authMessage, null);
+    updateAuthControls();
+    try {
+      const redirect = new URL(window.location.href);
+      redirect.hash = '';
+      redirect.search = '';
+      try { localStorage.removeItem(PENDING_ACCESS_KEY); } catch (_) { /* no-op */ }
+      const { error } = await state.client.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: redirect.href }
+      });
+      if (error) throw error;
+      state.authMessage = { type: 'success', key: 'magicSent', values: { email } };
+    } catch (_) {
+      state.authMessage = { type: 'error', key: 'authSendError' };
+    } finally {
+      state.authBusy = false;
+      showMessage(ui.authMessage, state.authMessage);
+      updateAuthControls();
+    }
+  }
+
   async function handleLogin(event) {
     event.preventDefault();
     if (state.authBusy || !state.client) return;
-    const email = ui.loginEmail.value.trim();
+    const email = ui.loginEmail.value.trim().toLowerCase();
+    const code = ui.loginCode.value.trim();
     ui.loginEmail.value = email;
     if (!email) {
       ui.loginEmail.setAttribute('aria-invalid', 'true');
@@ -732,27 +907,63 @@
       ui.loginEmail.focus();
       return;
     }
+    if (code.length < 6) {
+      ui.loginCode.setAttribute('aria-invalid', 'true');
+      state.authMessage = { type: 'error', key: 'validCode' };
+      showMessage(ui.authMessage, state.authMessage);
+      ui.loginCode.focus();
+      return;
+    }
 
     ui.loginEmail.removeAttribute('aria-invalid');
+    ui.loginCode.removeAttribute('aria-invalid');
     state.authBusy = true;
     state.authMessage = null;
     showMessage(ui.authMessage, null);
     updateAuthControls();
 
     try {
+      try { localStorage.removeItem(PENDING_ACCESS_KEY); } catch (_) { /* no-op */ }
+      const passwordLogin = await state.client.auth.signInWithPassword({ email, password: code });
+      if (!passwordLogin.error) return;
+
+      // 老客户或第一次使用者可能没有密码账号。先尝试直接创建；若项目要求
+      // 邮箱确认或账号已存在，再用一次性邮件完成一次绑定，之后始终用编号登录。
       const redirect = new URL(window.location.href);
       redirect.hash = '';
-      redirect.search = '';
-      const { error } = await state.client.auth.signInWithOtp({
+      redirect.searchParams.set('setup', '1');
+      rememberPendingCode(email, code);
+      const registered = await state.client.auth.signUp({
         email,
-        options: { emailRedirectTo: redirect.href }
+        password: code,
+        options: {
+          emailRedirectTo: redirect.href,
+          data: { customer_code: code }
+        }
       });
-      if (error) throw error;
-      state.authMessage = { type: 'success', key: 'magicSent', values: { email } };
+      if (!registered.error) {
+        if (registered.data && registered.data.session) return;
+        const identities = registered.data && registered.data.user && registered.data.user.identities;
+        if (Array.isArray(identities) && identities.length > 0) {
+          state.authMessage = { type: 'success', key: 'firstLoginSent', values: { email } };
+          return;
+        }
+      }
+
+      const magic = await state.client.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: redirect.href,
+          data: { customer_code: code }
+        }
+      });
+      if (magic.error) throw magic.error;
+      state.authMessage = { type: 'success', key: 'firstLoginSent', values: { email } };
     } catch (_) {
-      state.authMessage = { type: 'error', key: 'authSendError' };
+      state.authMessage = { type: 'error', key: 'authFailed' };
     } finally {
       state.authBusy = false;
+      ui.loginCode.value = '';
       showMessage(ui.authMessage, state.authMessage);
       updateAuthControls();
     }
@@ -1170,6 +1381,11 @@
     return figure;
   }
 
+  function documentKind(file) {
+    const key = `kind_${normalise(file.kind)}`;
+    return hasTranslation(key) ? t(key) : file.kind || t('attachment');
+  }
+
   function attachmentLink(file) {
     if (!file.signedUrl) return node('p', 'file-error', `${file.original_name || t('attachment')}: ${t('fileUnavailable')}`);
     const name = file.original_name || t('attachment');
@@ -1182,7 +1398,7 @@
     const body = node('span', 'file-link__body');
     append(body,
       node('span', 'file-link__name', name),
-      node('span', 'file-link__meta', [file.kind || t('attachment'), fileSize(file.size_bytes)].filter(Boolean).join(' · '))
+      node('span', 'file-link__meta', [documentKind(file), fileSize(file.size_bytes)].filter(Boolean).join(' · '))
     );
     append(link, node('span', 'file-link__type', fileType(file)), body);
     return link;
@@ -1273,6 +1489,25 @@
     append(body, updateFiles(update, detail.files));
     append(entry, rail, body);
     return entry;
+  }
+
+  function renderDocuments(detail) {
+    const section = node('section', 'detail-section detail-documents');
+    section.appendChild(sectionHeading(t('documentsTitle'), t('documentsDescription')));
+    const kinds = new Set(['pi', 'packing_list', 'bl', 'qc', 'inspection', 'other']);
+    const documents = detail.files.filter((file) => kinds.has(normalise(file.kind)));
+    if (!documents.length) {
+      section.appendChild(node('p', 'detail-inline-empty', t('noDocuments')));
+      return section;
+    }
+    const list = node('div', 'file-list document-centre-list');
+    documents.slice().sort((a, b) => {
+      const kindOrder = ['pi', 'packing_list', 'bl', 'qc', 'inspection', 'other'];
+      const difference = kindOrder.indexOf(normalise(a.kind)) - kindOrder.indexOf(normalise(b.kind));
+      return difference || (parseDate(b.created_at) || new Date(0)) - (parseDate(a.created_at) || new Date(0));
+    }).forEach((file) => list.appendChild(attachmentLink(file)));
+    section.appendChild(list);
+    return section;
   }
 
   function renderTimeline(detail) {
@@ -1372,6 +1607,7 @@
     append(ui.detail,
       renderOverview(detail),
       renderItems(detail),
+      renderDocuments(detail),
       renderTimeline(detail),
       renderShipments(detail)
     );
@@ -1385,6 +1621,9 @@
     }
     ui.loginForm.addEventListener('submit', handleLogin);
     ui.loginEmail.addEventListener('input', () => ui.loginEmail.removeAttribute('aria-invalid'));
+    ui.loginCode.addEventListener('input', () => ui.loginCode.removeAttribute('aria-invalid'));
+    ui.emailLogin.addEventListener('click', handleEmailLogin);
+    ui.codeSetupForm.addEventListener('submit', handleCodeSetup);
     ui.logout.addEventListener('click', handleLogout);
     ui.backToOrders.addEventListener('click', backToOrders);
     document.getElementById('retryOrdersButton').addEventListener('click', loadOrders);

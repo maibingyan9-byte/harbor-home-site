@@ -1,0 +1,323 @@
+-- AOFANDISI 2026-12-27 功能升级：邮箱+客户编号登录、订单分享、单据中心、售后状态。
+-- 在 Supabase 控制台 → SQL Editor 新建查询，完整粘贴并执行一次。
+-- 本脚本可重复执行，不删除订单、客户、文件或售后数据。
+
+begin;
+
+-- 删除早期升级方案中的匿名编号校验接口（如曾执行过该草案）。
+drop function if exists public.customer_access_is_valid(text, text);
+
+-- 每张订单拥有不可猜测的公开分享标识。现有订单也会自动获得标识。
+alter table public.orders
+    add column if not exists share_token uuid not null default gen_random_uuid();
+create unique index if not exists orders_share_token_uidx
+    on public.orders (share_token);
+
+-- 单据中心在原有 PI、生产和装柜文件之外，增加 PL、B/L 与 QC 类型。
+alter table public.order_files
+    drop constraint if exists order_files_kind_check;
+alter table public.order_files
+    add constraint order_files_kind_check check (
+        kind in ('pi', 'production', 'inspection', 'loading', 'packing_list', 'bl', 'qc', 'other')
+    );
+
+-- 邮件确认后，由已登录账号重新提交客户编号完成绑定。函数只接受当前
+-- Auth 用户的邮箱，匿名访客不能调用，也不会返回客户或订单资料。
+create or replace function public.link_customer_with_code(p_code text)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+set row_security = off
+as $$
+declare
+    target_customer_id uuid;
+begin
+    if auth.uid() is null then
+        return false;
+    end if;
+
+    select c.id into target_customer_id
+    from public.customers as c
+    join auth.users as u on u.id = auth.uid()
+    where c.active = true
+      and c.contact_email is not null
+      and lower(c.contact_email) = lower(u.email)
+      and c.code = btrim(p_code)
+    limit 1;
+
+    if target_customer_id is null then
+        return false;
+    end if;
+
+    insert into public.customer_users (user_id, customer_id)
+    values (auth.uid(), target_customer_id)
+    on conflict (user_id, customer_id) do nothing;
+    return true;
+end;
+$$;
+
+revoke all on function public.link_customer_with_code(text) from public;
+grant execute on function public.link_customer_with_code(text) to authenticated;
+revoke execute on function public.link_customer_with_code(text) from anon;
+
+-- 新密码账号注册时，只有注册元数据中的编号与客户记录完全匹配才自动绑定。
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+set row_security = off
+as $$
+begin
+    insert into public.profiles (user_id, role, display_name)
+    values (new.id, 'customer', new.raw_user_meta_data ->> 'display_name')
+    on conflict (user_id) do nothing;
+
+    if new.email is not null and new.raw_user_meta_data ->> 'customer_code' is not null then
+        insert into public.customer_users (user_id, customer_id)
+        select new.id, c.id
+        from public.customers as c
+        where c.active = true
+          and lower(c.contact_email) = lower(new.email)
+          and c.code = new.raw_user_meta_data ->> 'customer_code'
+        on conflict (user_id, customer_id) do nothing;
+    end if;
+    return new;
+end;
+$$;
+
+-- 免登录分享页的唯一数据入口。只返回分享标识对应订单的客户可见内容；
+-- 草稿进度及其文件不会返回，其他客户订单也无法通过此函数查询。
+create or replace function public.get_shared_order(p_token uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+set row_security = off
+as $$
+    with shared as (
+        select o.*
+        from public.orders as o
+        join public.customers as c on c.id = o.customer_id and c.active = true
+        where o.share_token = p_token
+        limit 1
+    )
+    select jsonb_build_object(
+        'order', (
+            select jsonb_build_object(
+                'id', s.id,
+                'customer_id', s.customer_id,
+                'order_number', s.order_number,
+                'client_order_number', s.client_order_number,
+                'pi_number', s.pi_number,
+                'status', s.status,
+                'confirmed_on', s.confirmed_on,
+                'currency', s.currency,
+                'incoterm', s.incoterm,
+                'deposit_percent', s.deposit_percent,
+                'total_amount', s.total_amount,
+                'planned_inspection_on', s.planned_inspection_on,
+                'planned_loading_on', s.planned_loading_on,
+                'notes_en', s.notes_en,
+                'notes_ar', s.notes_ar,
+                'company_name', c.company_name,
+                'logo_url', c.logo_url
+            )
+            from shared as s
+            join public.customers as c on c.id = s.customer_id
+        ),
+        'batches', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                'id', b.id, 'order_id', b.order_id, 'factory_code', b.factory_code
+            ) order by b.factory_code)
+            from public.factory_batches as b
+            where exists (select 1 from shared as s where s.id = b.order_id)
+        ), '[]'::jsonb),
+        'items', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                'id', i.id,
+                'order_id', i.order_id,
+                'factory_batch_id', i.factory_batch_id,
+                'model', i.model,
+                'description_en', i.description_en,
+                'description_ar', i.description_ar,
+                'color', i.color,
+                'wattage', i.wattage,
+                'size_info', i.size_info,
+                'quantity', i.quantity,
+                'completed_quantity', i.completed_quantity,
+                'unit', i.unit,
+                'status', i.status
+            ) order by i.model)
+            from public.order_items as i
+            where exists (select 1 from shared as s where s.id = i.order_id)
+        ), '[]'::jsonb),
+        'updates', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                'id', u.id,
+                'order_id', u.order_id,
+                'factory_batch_id', u.factory_batch_id,
+                'stage', u.stage,
+                'title_en', u.title_en,
+                'title_ar', u.title_ar,
+                'note_en', u.note_en,
+                'note_ar', u.note_ar,
+                'occurred_on', u.occurred_on,
+                'published_at', u.published_at,
+                'created_at', u.created_at
+            ) order by u.occurred_on nulls first, u.created_at)
+            from public.progress_updates as u
+            where u.published_at is not null
+              and exists (select 1 from shared as s where s.id = u.order_id)
+        ), '[]'::jsonb),
+        'links', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                'progress_update_id', l.progress_update_id,
+                'order_item_id', l.order_item_id
+            ))
+            from public.progress_update_items as l
+            join public.progress_updates as u
+              on u.id = l.progress_update_id and u.published_at is not null
+            where exists (select 1 from shared as s where s.id = u.order_id)
+        ), '[]'::jsonb),
+        'files', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                'id', f.id,
+                'order_id', f.order_id,
+                'progress_update_id', f.progress_update_id,
+                'kind', f.kind,
+                'storage_path', f.storage_path,
+                'original_name', f.original_name,
+                'mime_type', f.mime_type,
+                'size_bytes', f.size_bytes,
+                'created_at', f.created_at
+            ) order by f.created_at)
+            from public.order_files as f
+            where exists (select 1 from shared as s where s.id = f.order_id)
+              and (
+                  f.progress_update_id is null
+                  or exists (
+                      select 1 from public.progress_updates as u
+                      where u.id = f.progress_update_id and u.published_at is not null
+                  )
+              )
+        ), '[]'::jsonb),
+        'shipments', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                'id', sh.id,
+                'order_id', sh.order_id,
+                'vessel_name', sh.vessel_name,
+                'voyage', sh.voyage,
+                'container_no', sh.container_no,
+                'bl_no', sh.bl_no,
+                'etd', sh.etd,
+                'eta', sh.eta,
+                'current_location', sh.current_location,
+                'carrier_tracking_url', sh.carrier_tracking_url,
+                'status', sh.status,
+                'last_updated', sh.last_updated
+            ) order by sh.last_updated desc)
+            from public.shipments as sh
+            where exists (select 1 from shared as s where s.id = sh.order_id)
+        ), '[]'::jsonb)
+    );
+$$;
+
+revoke all on function public.get_shared_order(uuid) from public;
+grant execute on function public.get_shared_order(uuid) to anon, authenticated;
+
+-- 售后表单创建工单；客户页面只通过工单号读取处理状态，不开放工单列表。
+create table if not exists public.after_sales_claims (
+    id uuid primary key default gen_random_uuid(),
+    claim_id text not null unique,
+    submitted_on date not null default current_date,
+    customer_name text not null,
+    company_name text not null,
+    country text not null,
+    order_reference text not null,
+    product_reference text not null,
+    quantity_affected text not null,
+    issue_type text not null,
+    description text,
+    status text not null default 'received'
+        constraint after_sales_claims_status_check check (
+            status in ('received', 'assessing', 'parts_replacement', 'replacement_shipped', 'resolved')
+        ),
+    note_en text,
+    note_ar text,
+    note_ru text,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+create index if not exists after_sales_claims_created_at_idx
+    on public.after_sales_claims (created_at desc);
+
+alter table public.after_sales_claims enable row level security;
+
+drop trigger if exists after_sales_claims_set_updated_at on public.after_sales_claims;
+create trigger after_sales_claims_set_updated_at
+    before update on public.after_sales_claims
+    for each row execute function public.set_updated_at();
+
+drop policy if exists after_sales_claims_admin_all on public.after_sales_claims;
+create policy after_sales_claims_admin_all
+    on public.after_sales_claims for all to authenticated
+    using (public.is_admin())
+    with check (public.is_admin());
+
+-- 网站访客只能新建“已收到”状态的工单，不能读取或修改其他工单。
+drop policy if exists after_sales_claims_anon_insert on public.after_sales_claims;
+create policy after_sales_claims_anon_insert
+    on public.after_sales_claims for insert to anon
+    with check (
+        status = 'received'
+        and note_en is null and note_ar is null and note_ru is null
+        and char_length(claim_id) <= 40
+        and char_length(customer_name) <= 80
+        and char_length(company_name) <= 120
+        and char_length(country) <= 120
+        and char_length(order_reference) <= 60
+        and char_length(product_reference) <= 120
+        and char_length(quantity_affected) <= 20
+        and char_length(issue_type) <= 160
+        and (description is null or char_length(description) <= 600)
+    );
+
+create or replace function public.get_after_sales_claim(p_claim_id text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+set row_security = off
+as $$
+    select jsonb_build_object(
+        'claim_id', c.claim_id,
+        'submitted_on', c.submitted_on,
+        'status', c.status,
+        'note_en', c.note_en,
+        'note_ar', c.note_ar,
+        'note_ru', c.note_ru,
+        'updated_at', c.updated_at
+    )
+    from public.after_sales_claims as c
+    where c.claim_id = p_claim_id
+    limit 1;
+$$;
+
+revoke all on function public.get_after_sales_claim(text) from public;
+grant execute on function public.get_after_sales_claim(text) to anon, authenticated;
+
+grant select, insert, update, delete on public.after_sales_claims to authenticated;
+grant insert on public.after_sales_claims to anon;
+revoke select, update, delete on public.after_sales_claims from anon;
+
+commit;
+
+-- 分享链接内的照片和单据需要可直接打开。对象路径含订单 UUID 和随机 UUID，
+-- 不公开展示文件列表；只有取得订单分享链接的人能取得这些文件地址。
+-- 若此行提示权限不足，请在 Storage → order-files → Settings 开启 Public bucket。
+update storage.buckets set public = true where id = 'order-files';

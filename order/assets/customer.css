@@ -224,6 +224,8 @@
 .customer-account__identity #accountEmail { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .customer-account .btn { flex: none; }
 .customer-portal > .customer-message { margin: 0 0 20px; }
+.customer-code-setup { margin: 0 0 20px; box-shadow: none; }
+.customer-code-setup form { max-width: 560px; }
 
 .customer-workspace { display: grid; gap: 20px; align-items: start; min-width: 0; }
 .customer-orders {

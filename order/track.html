@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>(function(){try{var p=new URLSearchParams(location.search).get("lang");var l=p||localStorage.getItem("aofandisi-order-lang")||localStorage.getItem("af-lang")||"en";if(l!=="ar"&&l!=="ru")l="en";document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";}catch(e){}})();</script>
+  <meta name="robots" content="noindex,nofollow">
+  <title data-en="Shared Order Progress | Aofandisi Lighting" data-ar="تقدم الطلب المشترك | أفندي للإضاءة" data-ru="Прогресс заказа | Aofandisi Lighting">Shared Order Progress | Aofandisi Lighting</title>
+  <meta name="description" content="Shared Aofandisi order progress, factory updates, documents and shipment details.">
+  <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="stylesheet" href="../assets/css/style.css?v=202612270930">
+  <link rel="stylesheet" href="assets/order.css?v=202612270930">
+  <link rel="stylesheet" href="assets/customer.css?v=202612270930">
+  <link rel="stylesheet" href="assets/track.css?v=202612270930">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Roboto:wght@400;500;700&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="customer-page track-page">
+  <a class="customer-skip" href="#orderApp" data-en="Skip to shared order" data-ar="انتقل إلى الطلب المشترك" data-ru="Перейти к заказу">Skip to shared order</a>
+
+  <header class="site-header customer-header">
+    <div class="container header__inner">
+      <a class="brand" href="../index.html" aria-label="Aofandisi home">
+        <img class="brand__mark" src="../assets/img/mark-ad.png" alt="Aofandisi" width="46" height="33">
+        <span class="brand__text">
+          <strong>AOFANDISI</strong>
+          <small data-en="Shared order progress" data-ar="تقدم الطلب المشترك" data-ru="Прогресс заказа">Shared order progress</small>
+        </span>
+      </a>
+      <div class="customer-header__actions">
+        <a class="customer-home-link" href="../index.html" data-en="Main website" data-ar="الموقع الرئيسي" data-ru="Главный сайт">Main website</a>
+        <div class="lang" role="group" aria-label="Language / اللغة / Язык">
+          <button class="lang__btn is-active" type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button class="lang__btn" type="button" data-lang-btn="ar" aria-pressed="false">العربية</button>
+          <button class="lang__btn" type="button" data-lang-btn="ru" aria-pressed="false">RU</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="orderApp" class="customer-main" tabindex="-1">
+    <section class="customer-hero">
+      <div class="container customer-hero__inner">
+        <div>
+          <p class="eyebrow" data-en="No-login order sharing" data-ar="مشاركة الطلب دون تسجيل الدخول" data-ru="Доступ к заказу без входа">No-login order sharing</p>
+          <h1 data-en="Your order progress, always up to date." data-ar="تقدم طلبك، محدث دائماً." data-ru="Актуальный прогресс вашего заказа.">Your order progress, always up to date.</h1>
+          <p class="customer-hero__lead" data-en="Follow confirmed quantities, factory updates, documents and shipment details — no sign-in required." data-ar="تابع الكميات المؤكدة وتحديثات المصنع والمستندات وتفاصيل الشحن — دون تسجيل الدخول." data-ru="Следите за количеством, обновлениями фабрик, документами и отгрузкой — вход не требуется.">Follow confirmed quantities, factory updates, documents and shipment details — no sign-in required.</p>
+        </div>
+        <div class="customer-hero__seal">
+          <span class="customer-hero__seal-mark" aria-hidden="true"></span>
+          <span data-en="Private sharing link · Latest data every 60 seconds" data-ar="رابط مشاركة خاص · أحدث البيانات كل 60 ثانية" data-ru="Приватная ссылка · Обновление каждые 60 секунд">Private sharing link · Latest data every 60 seconds</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="container customer-content track-content">
+      <noscript>
+        <style>#loadingView,#trackToolbar,#autoRefreshHint{display:none!important}</style>
+        <section class="customer-state customer-state--error">
+          <h2 data-en="JavaScript is required" data-ar="JavaScript مطلوب" data-ru="Требуется JavaScript">JavaScript is required</h2>
+          <p data-en="Please enable JavaScript to load the latest shared order information." data-ar="يرجى تفعيل JavaScript لتحميل أحدث معلومات الطلب المشترك." data-ru="Включите JavaScript, чтобы загрузить актуальную информацию о заказе.">Please enable JavaScript to load the latest shared order information.</p>
+        </section>
+      </noscript>
+
+      <div id="trackToolbar" class="track-toolbar">
+        <div class="track-toolbar__status" role="status" aria-live="polite">
+          <span class="track-live-dot" aria-hidden="true"></span>
+          <span id="refreshStatus">Loading latest order data…</span>
+        </div>
+        <div class="track-toolbar__actions" role="group" data-aria-en="Sharing and refresh tools" data-aria-ar="أدوات المشاركة والتحديث" data-aria-ru="Инструменты доступа и обновления" aria-label="Sharing and refresh tools">
+          <button id="copyLinkButton" class="btn btn--ghost btn--sm" type="button" data-en="Copy link" data-ar="نسخ الرابط" data-ru="Копировать ссылку">Copy link</button>
+          <button id="printButton" class="btn btn--ghost btn--sm" type="button" data-en="Print / Save PDF" data-ar="طباعة / حفظ PDF" data-ru="Печать / сохранить PDF" disabled>Print / Save PDF</button>
+          <button id="refreshButton" class="btn btn--dark btn--sm" type="button" data-en="Refresh" data-ar="تحديث" data-ru="Обновить" disabled>Refresh</button>
+        </div>
+      </div>
+
+      <div id="trackNotice" class="customer-message track-notice" role="status" aria-live="polite" hidden></div>
+
+      <section id="loadingView" class="customer-state" aria-live="polite">
+        <span class="customer-spinner" aria-hidden="true"></span>
+        <h2 data-en="Loading the latest order progress" data-ar="جارٍ تحميل أحدث تقدم للطلب" data-ru="Загрузка актуального прогресса заказа">Loading the latest order progress</h2>
+        <p data-en="Retrieving published factory updates, documents and shipment details." data-ar="جارٍ استرداد تحديثات المصنع المنشورة والمستندات وتفاصيل الشحن." data-ru="Получаем опубликованные обновления, документы и данные отгрузки.">Retrieving published factory updates, documents and shipment details.</p>
+      </section>
+
+      <section id="invalidView" class="customer-state customer-state--error" role="alert" hidden>
+        <span class="customer-state__symbol" aria-hidden="true">AD</span>
+        <p class="eyebrow" data-en="Unavailable sharing link" data-ar="رابط المشاركة غير متاح" data-ru="Ссылка недоступна">Unavailable sharing link</p>
+        <h2 data-en="This sharing link is not valid" data-ar="رابط المشاركة هذا غير صالح" data-ru="Эта ссылка на заказ недействительна">This sharing link is not valid</h2>
+        <p data-en="The link may be incomplete, revoked or no longer available. Please ask your Aofandisi sales representative for a new link." data-ar="قد يكون الرابط غير مكتمل أو ملغى أو لم يعد متاحاً. يرجى طلب رابط جديد من ممثل مبيعات أفندي." data-ru="Ссылка может быть неполной, отозванной или более недоступной. Запросите новую ссылку у менеджера Aofandisi.">The link may be incomplete, revoked or no longer available. Please ask your Aofandisi sales representative for a new link.</p>
+        <a class="btn btn--dark" href="../index.html#contact" data-en="Contact sales" data-ar="تواصل مع المبيعات" data-ru="Связаться с менеджером">Contact sales</a>
+      </section>
+
+      <section id="errorView" class="customer-state customer-state--error" role="alert" hidden>
+        <p class="eyebrow" data-en="Connection error" data-ar="خطأ في الاتصال" data-ru="Ошибка соединения">Connection error</p>
+        <h2 data-en="We could not load this order" data-ar="تعذر تحميل هذا الطلب" data-ru="Не удалось загрузить заказ">We could not load this order</h2>
+        <p data-en="Check your connection and try again. No order information has been changed." data-ar="تحقق من اتصالك وحاول مرة أخرى. لم يتم تغيير أي معلومات في الطلب." data-ru="Проверьте подключение и повторите попытку. Данные заказа не изменены.">Check your connection and try again. No order information has been changed.</p>
+        <button id="retryButton" class="btn btn--dark" type="button" data-en="Try again" data-ar="حاول مرة أخرى" data-ru="Повторить">Try again</button>
+      </section>
+
+      <article id="orderDetail" class="customer-order-detail track-order" data-aria-en="Shared order details" data-aria-ar="تفاصيل الطلب المشترك" data-aria-ru="Детали заказа" aria-label="Shared order details" hidden></article>
+
+      <p id="autoRefreshHint" class="track-auto-hint" data-en="This page refreshes automatically every 60 seconds. Reopening the link always retrieves the latest published data." data-ar="يتم تحديث هذه الصفحة تلقائياً كل 60 ثانية. وعند فتح الرابط مجدداً يتم دائماً استرداد أحدث البيانات المنشورة." data-ru="Страница обновляется автоматически каждые 60 секунд. При повторном открытии ссылки всегда загружаются последние опубликованные данные.">This page refreshes automatically every 60 seconds. Reopening the link always retrieves the latest published data.</p>
+    </div>
+  </main>
+
+  <footer class="customer-footer">
+    <div class="container customer-footer__inner">
+      <div class="customer-footer__brand">
+        <img src="../assets/img/mark-ad-cream.png" alt="Aofandisi" width="40" height="29">
+        <span data-en="ZHONGSHAN AOFANDISI LIGHTING CO., LTD." data-ar="شركة تشونغشان أفندي للإضاءة المحدودة" data-ru="ZHONGSHAN AOFANDISI LIGHTING CO., LTD.">ZHONGSHAN AOFANDISI LIGHTING CO., LTD.</span>
+      </div>
+      <p data-en="Shared order information · Keep this link private" data-ar="معلومات طلب مشترك · احتفظ بهذا الرابط بخصوصية" data-ru="Информация о заказе · Не передавайте эту ссылку посторонним">Shared order information · Keep this link private</p>
+      <span>© <span data-year>2026</span> Aofandisi</span>
+    </div>
+  </footer>
+
+  <script src="assets/config.js" defer></script>
+  <script src="assets/vendor/supabase-js.js" defer></script>
+  <script src="assets/i18n.js?v=202612270930" defer></script>
+  <script src="assets/track.js?v=202612270930" defer></script>
+</body>
+</html>

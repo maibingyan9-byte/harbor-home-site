@@ -1101,6 +1101,24 @@
   /* ---------------- after-sales: summary card opens the claim form ---------------- */
   var afterSalesModal = null;
 
+  function syncAfterSalesClaim(record) {
+    var config = window.AOFANDISI_ORDER_CONFIG || {};
+    if (!config.supabaseUrl || !config.supabaseAnonKey) {
+      return Promise.reject(new Error('Claim storage is not configured'));
+    }
+    return fetch(config.supabaseUrl.replace(/\/$/, '') + '/rest/v1/after_sales_claims', {
+      method: 'POST',
+      headers: {
+        apikey: config.supabaseAnonKey,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify(record)
+    }).then(function (response) {
+      if (!response.ok) throw new Error('Claim sync HTTP ' + response.status);
+    });
+  }
+
   function buildAfterSales() {
     var box = doc.createElement('div');
     box.className = 'inquiry after-sales-modal';
@@ -1143,6 +1161,7 @@
           '<label for="asDesc" data-en="Description (optional)" data-ar="الوصف (اختياري)" data-ru="Описание (необязательно)">Description (optional)</label>' +
           '<textarea id="asDesc" rows="3" maxlength="600"></textarea>' +
           '<button class="btn btn--primary btn--block" type="submit" data-en="Send on WhatsApp" data-ar="أرسل عبر واتساب" data-ru="Отправить в WhatsApp">Send on WhatsApp</button>' +
+          '<p class="inquiry__status" id="claimSyncStatus" role="status" aria-live="polite" hidden></p>' +
           '<p class="inquiry__privacy" data-en="Defective items never need to be returned. Your order includes 3% free claim spare parts." data-ar="لا حاجة لإرجاع المنتجات المعيبة أبدًا. يشمل طلبك 3% قطع غيار مجانية للمطالبات." data-ru="Брак возвращать не нужно. С вашим заказом идут 3% бесплатных запчастей.">Defective items never need to be returned. Your order includes 3% free claim spare parts.</p>' +
         '</form>' +
         '<div class="claim-result" id="claimResult" hidden>' +
@@ -1171,7 +1190,7 @@
       var desc = val('asDesc');
       var stamp = new Date();
       var claimId = 'AS-' + stamp.toISOString().slice(0, 10).replace(/-/g, '') + '-' +
-        Math.random().toString(36).slice(2, 6).toUpperCase();
+        Math.random().toString(36).slice(2, 8).toUpperCase();
       var claimParams = [
         ['id', claimId],
         ['date', stamp.toISOString().slice(0, 10)],
@@ -1189,48 +1208,84 @@
         return pair[0] + '=' + encodeURIComponent(pair[1]);
       }).join('&');
 
-      var lines = [
-        'After-sales request — aofandisi.com',
-        'Name: ' + val('asName'),
-        'Company / brand: ' + val('asCompany'),
-        'Country: ' + val('asCountry'),
-        'Order / PI: ' + val('asOrder'),
-        'Product: ' + val('asProduct'),
-        'Quantity affected: ' + val('asQty'),
-        'Issue: ' + val('asIssue')
-      ];
-      if (desc) lines.push('Description: ' + desc);
-      lines.push('Claim ID: ' + claimId);
-      lines.push('Claim link: ' + claimUrl);
-      lines.push('(Photos / video will follow in this chat.)');
-      var link = 'https://wa.me/8615515445998?text=' + encodeURIComponent(lines.join('\n'));
-      var win = window.open(link, '_blank');
-      if (!win) window.location.href = link;
-
+      var submitButton = form.querySelector('button[type="submit"]');
+      var syncStatus = box.querySelector('#claimSyncStatus');
       var result = box.querySelector('#claimResult');
-      result.hidden = false;
-      var urlEl = result.querySelector('.claim-result__url');
-      urlEl.href = claimUrl;
-      urlEl.textContent = claimId;
-      var copyBtn = result.querySelector('[data-claim-copy]');
-      copyBtn.onclick = function () {
-        function copied() {
-          copyBtn.textContent = lang === 'ar' ? 'تم النسخ' : lang === 'ru' ? 'Скопировано' : 'Copied';
-          setTimeout(function () { applyLang(lang, { silent: true }); }, 1800);
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(claimUrl).then(copied, copied);
-        } else {
-          var f = doc.createElement('textarea');
-          f.value = claimUrl;
-          doc.body.appendChild(f);
-          f.select();
-          try { doc.execCommand('copy'); } catch (err) {}
-          doc.body.removeChild(f);
-          copied();
-        }
-      };
-      result.scrollIntoView({ block: 'nearest' });
+      submitButton.disabled = true;
+      result.hidden = true;
+      syncStatus.hidden = false;
+      syncStatus.className = 'inquiry__status';
+      syncStatus.textContent = t('Sending…');
+      var pendingWindow = window.open('about:blank', '_blank');
+
+      syncAfterSalesClaim({
+        claim_id: claimId,
+        submitted_on: stamp.toISOString().slice(0, 10),
+        customer_name: val('asName'),
+        company_name: val('asCompany'),
+        country: val('asCountry'),
+        order_reference: val('asOrder'),
+        product_reference: val('asProduct'),
+        quantity_affected: val('asQty'),
+        issue_type: val('asIssue'),
+        description: desc || null
+      }).then(function () {
+        var lines = [
+          'After-sales request — aofandisi.com',
+          'Name: ' + val('asName'),
+          'Company / brand: ' + val('asCompany'),
+          'Country: ' + val('asCountry'),
+          'Order / PI: ' + val('asOrder'),
+          'Product: ' + val('asProduct'),
+          'Quantity affected: ' + val('asQty'),
+          'Issue: ' + val('asIssue')
+        ];
+        if (desc) lines.push('Description: ' + desc);
+        lines.push('Claim ID: ' + claimId);
+        lines.push('Claim link: ' + claimUrl);
+        lines.push('(Photos / video will follow in this chat.)');
+        var link = 'https://wa.me/8615515445998?text=' + encodeURIComponent(lines.join('\n'));
+        if (pendingWindow && !pendingWindow.closed) pendingWindow.location.href = link;
+        else window.location.href = link;
+
+        syncStatus.hidden = true;
+        result.hidden = false;
+        var urlEl = result.querySelector('.claim-result__url');
+        urlEl.href = claimUrl;
+        urlEl.textContent = claimId;
+        var copyBtn = result.querySelector('[data-claim-copy]');
+        copyBtn.onclick = function () {
+          function copied() {
+            copyBtn.textContent = lang === 'ar' ? 'تم النسخ' : lang === 'ru' ? 'Скопировано' : 'Copied';
+            setTimeout(function () { applyLang(lang, { silent: true }); }, 1800);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(claimUrl).then(copied, copied);
+          } else {
+            var f = doc.createElement('textarea');
+            f.value = claimUrl;
+            doc.body.appendChild(f);
+            f.select();
+            try { doc.execCommand('copy'); } catch (err) {}
+            doc.body.removeChild(f);
+            copied();
+          }
+        };
+        result.scrollIntoView({ block: 'nearest' });
+      }).catch(function (error) {
+        if (pendingWindow && !pendingWindow.closed) pendingWindow.close();
+        syncStatus.hidden = false;
+        syncStatus.className = 'inquiry__status is-error';
+        syncStatus.textContent = lang === 'ar'
+          ? 'تعذر حفظ المطالبة. تحقق من الاتصال وحاول مرة أخرى؛ لم يتم فتح واتساب بعد.'
+          : lang === 'ru'
+            ? 'Не удалось сохранить заявку. Проверьте подключение и повторите; WhatsApp ещё не открыт.'
+            : 'The claim could not be saved. Check your connection and try again; WhatsApp has not been opened yet.';
+        console.warn('After-sales claim was not synced', error);
+      }).then(function () {
+        submitButton.disabled = false;
+        applyLang(lang, { silent: true });
+      });
     });
 
     box.querySelector('[data-inquiry-open]').addEventListener('click', closeAfterSales);
@@ -1538,6 +1593,8 @@
             '<option value="" data-en="Select a product first">' + esc(t('Select a product first')) + '</option>' +
           '</select>' +
           '<p class="inquiry__moq" id="inqMoqNote" hidden></p>' +
+          '<label for="inqPreviousOrder" data-en="Repeat order? Previous order / PI number (optional)" data-ar="طلب متكرر؟ رقم الطلب / PI السابق (اختياري)" data-ru="Повторный заказ? Предыдущий заказ / PI (необязательно)">Repeat order? Previous order / PI number (optional)</label>' +
+          '<input id="inqPreviousOrder" name="Previous order / PI" type="text" maxlength="100" placeholder="e.g. AFHA18" data-placeholder-en="e.g. AFHA18" data-placeholder-ar="مثال: AFHA18" data-placeholder-ru="Например: AFHA18">' +
           '<label for="inqContact" data-en="Email or WhatsApp (optional, so we can reply)">Email or WhatsApp (optional, so we can reply)</label>' +
           '<input id="inqContact" name="Contact" type="text" autocomplete="email" maxlength="120" placeholder="name@company.com or +20 …" data-placeholder-en="name@company.com or +20 …">' +
           '<p class="inquiry__privacy" data-en="Your details are used only to answer this inquiry. They are not published.">Your details are used only to answer this inquiry. They are not published.</p>' +
@@ -1648,6 +1705,7 @@
       port: box.querySelector('#inqPort').value.trim(),
       product: box.querySelector('#inqProduct').value,
       qty: box.querySelector('#inqQty').value.trim(),
+      previousOrder: box.querySelector('#inqPreviousOrder').value.trim(),
       contact: box.querySelector('#inqContact').value.trim()
     };
   }
@@ -1661,6 +1719,7 @@
       'Destination port: ' + (v.port || '—') + '\n' +
       'Product: ' + (v.product || '—') + '\n' +
       'Quantity: ' + (v.qty || '—') +
+      (v.previousOrder ? '\nRepeat of previous order / PI: ' + v.previousOrder : '') +
       (v.contact ? '\nContact: ' + v.contact : '');
     var link = box.querySelector('#inquiryWhatsapp');
     link.href = 'https://wa.me/8615837848108?text=' + encodeURIComponent(text);
@@ -1693,6 +1752,7 @@
       'Destination port': v.port,
       Product: v.product,
       Quantity: v.qty,
+      'Previous order / PI': v.previousOrder || 'Not provided',
       Contact: v.contact || 'Not provided',
       Page: window.location.href,
       Language: lang
@@ -1724,7 +1784,7 @@
         status.className = 'inquiry__status is-error';
         status.innerHTML = esc(t('The form could not be sent. Use WhatsApp or email — your details are already filled in.')) +
           ' <a href="mailto:1170315241@qq.com?subject=' + encodeURIComponent('Lighting inquiry') +
-          '&body=' + encodeURIComponent('Name: ' + v.name + '\nCompany / brand: ' + v.company + '\nCountry: ' + v.country + '\nPort: ' + v.port + '\nProduct: ' + v.product + '\nQuantity: ' + v.qty + '\nContact: ' + v.contact) +
+          '&body=' + encodeURIComponent('Name: ' + v.name + '\nCompany / brand: ' + v.company + '\nCountry: ' + v.country + '\nPort: ' + v.port + '\nProduct: ' + v.product + '\nQuantity: ' + v.qty + '\nPrevious order / PI: ' + (v.previousOrder || 'Not provided') + '\nContact: ' + v.contact) +
           '">' + esc(t('Open email')) + '</a>.';
         button.disabled = false;
         button.textContent = t('Send inquiry');

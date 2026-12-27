@@ -639,8 +639,8 @@ alter table public.factory_payments
 alter table public.factory_payments
     add constraint factory_payments_kind_check check (kind in ('deposit', 'balance', 'other'));
 
--- 免登录工厂对账：只返回工厂名称、应付总额与付款时间线。
--- 提点、成本、内部备注、客户订单号与文件均不返回，令牌不对则返回空。
+-- 免登录工厂对账：返回工厂名称、总款、折扣、应付、付款时间线与水单路径。
+-- 不返回内部备注、客户订单号或客户金额；令牌不对则返回空。
 create or replace function public.get_shared_factory_settlement(p_token uuid)
 returns jsonb
 language sql

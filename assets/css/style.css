@@ -2843,10 +2843,23 @@ html[dir="rtl"] .warranty-summary__points li::before { left: auto; right: 0; }
 .after-sales-modal textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 html[dir="rtl"] .after-sales-modal textarea { text-align: right; }
 
-/* after-sales entry inside the inquiry / contact modal */
-.inquiry__aftersales {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+/* side-by-side entries at the top of the contact / after-sales modals */
+.contact-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 34px 16px 0;
 }
-.inquiry__aftersales p:not(.eyebrow) { margin: 6px 0 12px; font-size: 13px; line-height: 1.65; color: var(--body); }
+.contact-tabs__btn {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.contact-tabs__btn.is-active { background: var(--navy); border-color: var(--navy); color: #fff; }
+.contact-tabs__btn:not(.is-active):hover { border-color: var(--navy); color: var(--navy); }
+html[dir="rtl"] .contact-tabs { margin: 0 0 16px 34px; }

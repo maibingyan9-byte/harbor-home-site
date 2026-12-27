@@ -1110,6 +1110,7 @@
     box.innerHTML =
       '<div class="inquiry__panel" role="document">' +
         '<button class="inquiry__close" type="button" aria-label="Close" data-aria-en="Close">✕</button>' +
+        contactTabs('aftersales') +
         '<p class="eyebrow" data-en="After-sales support" data-ar="الدعم بعد البيع" data-ru="Послепродажное обслуживание">After-sales support</p>' +
         '<h2 id="asTitle" data-en="Warranty claim or product issue" data-ar="مطالبة ضمان أو مشكلة في المنتج" data-ru="Гарантийный случай или проблема с товаром">Warranty claim or product issue</h2>' +
         '<p class="inquiry__lead" data-en="Fill this in and WhatsApp opens with your details ready to send. Add fault photos or video in the chat; initial assessment within 2 working days." data-ar="املأ النموذج ليفتح واتساب مع بياناتك جاهزة للإرسال. أرسل صورًا أو فيديو للعطل في المحادثة؛ التقييم المبدئي خلال يومي عمل." data-ru="Заполните форму — откроется WhatsApp с готовым сообщением. Фото или видео неисправности отправьте в чат; первичная оценка — в течение 2 рабочих дней.">Fill this in and WhatsApp opens with your details ready to send. Add fault photos or video in the chat; initial assessment within 2 working days.</p>' +
@@ -1179,6 +1180,8 @@
       var win = window.open(link, '_blank');
       if (!win) window.location.href = link;
     });
+
+    box.querySelector('[data-inquiry-open]').addEventListener('click', closeAfterSales);
 
     return box;
   }
@@ -1434,6 +1437,19 @@
     }
   }
 
+  /* Shared top tabs so the inquiry and after-sales entries sit side by side. */
+  function contactTabs(active) {
+    function btn(key, en, ar, ru, attr) {
+      var on = active === key;
+      return '<button type="button" class="contact-tabs__btn' + (on ? ' is-active' : '') + '"' + (on ? '' : ' ' + attr) +
+        ' data-en="' + en + '" data-ar="' + ar + '" data-ru="' + ru + '">' + en + '</button>';
+    }
+    return '<div class="contact-tabs">' +
+      btn('inquiry', 'New inquiry', 'استفسار جديد', 'Новый запрос', 'data-inquiry-open') +
+      btn('aftersales', 'After-sales', 'ما بعد البيع', 'Сервис', 'data-after-sales-open') +
+    '</div>';
+  }
+
   function buildInquiry() {
     var box = doc.createElement('div');
     box.className = 'inquiry';
@@ -1444,6 +1460,7 @@
     box.innerHTML =
       '<div class="inquiry__panel" role="document">' +
         '<button class="inquiry__close" type="button" aria-label="Close" data-aria-en="Close">✕</button>' +
+        contactTabs('inquiry') +
         '<p class="eyebrow" data-en="Inquiry">Inquiry</p>' +
         '<h2 id="inquiryTitle" data-en="Tell us what you need">Tell us what you need</h2>' +
         '<p class="inquiry__lead" data-en="Four details are enough for a quotation. We reply within one working day.">Four details are enough for a quotation. We reply within one working day.</p>' +
@@ -1476,11 +1493,6 @@
           '<a class="btn btn--light btn--block" id="inquiryWhatsapp" href="https://wa.me/8615837848108" target="_blank" rel="noopener" data-en="Send on WhatsApp instead">Send on WhatsApp instead</a>' +
           '<p class="inquiry__status" id="inquiryStatus" role="status" aria-live="polite" hidden></p>' +
         '</form>' +
-        '<div class="inquiry__aftersales">' +
-          '<p class="eyebrow" data-en="After-sales support" data-ar="الدعم بعد البيع" data-ru="Послепродажное обслуживание">After-sales support</p>' +
-          '<p data-en="Warranty claim or a product issue? Use the after-sales form — initial assessment within 2 working days." data-ar="مطالبة ضمان أو مشكلة في المنتج؟ استخدم نموذج ما بعد البيع — التقييم المبدئي خلال يومي عمل." data-ru="Гарантийный случай или проблема с товаром? Откройте форму сервиса — первичная оценка за 2 рабочих дня.">Warranty claim or a product issue? Use the after-sales form — initial assessment within 2 working days.</p>' +
-          '<button class="btn btn--light btn--block" type="button" data-after-sales-open data-en="Go to after-sales support" data-ar="انتقل إلى الدعم بعد البيع" data-ru="Перейти к сервисной заявке">Go to after-sales support</button>' +
-        '</div>' +
       '</div>';
     doc.body.appendChild(box);
 

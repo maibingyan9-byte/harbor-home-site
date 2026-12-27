@@ -37,6 +37,21 @@
       kind_production: 'Production file',
       kind_loading: 'Loading file',
       kind_other: 'Order document',
+      paymentsTitle: 'Payment records',
+      paymentsDescription: 'Deposit, balance and other payments recorded for this order, with the bank slips you sent.',
+      paymentsPaid: 'Recorded payments',
+      paymentsRemaining: 'Balance still due',
+      paymentsComplete: 'Fully paid as recorded',
+      noPayments: 'No payment records have been added yet.',
+      paymentDate: 'Date',
+      paymentType: 'Type',
+      paymentAmount: 'Amount',
+      paymentReference: 'Reference',
+      paymentSlip: 'Bank slip',
+      paymentOpenSlip: 'Open slip',
+      paymentDeposit: 'Deposit',
+      paymentBalance: 'Balance',
+      paymentOther: 'Other payment',
       orderDetailsRegion: 'Order details',
       orderOverview: 'Order overview',
       clientOrder: 'Client order',
@@ -151,6 +166,21 @@
       kind_production: 'ملف الإنتاج',
       kind_loading: 'ملف التحميل',
       kind_other: 'مستند الطلب',
+      paymentsTitle: 'سجلات الدفع',
+      paymentsDescription: 'الدفعة المقدمة والرصيد والمدفوعات الأخرى المسجلة لهذا الطلب، مع الإيصالات البنكية التي أرسلتها.',
+      paymentsPaid: 'المدفوعات المسجلة',
+      paymentsRemaining: 'الرصيد المتبقي',
+      paymentsComplete: 'مدفوع بالكامل حسب السجلات',
+      noPayments: 'لم تتم إضافة سجلات دفع بعد.',
+      paymentDate: 'التاريخ',
+      paymentType: 'النوع',
+      paymentAmount: 'المبلغ',
+      paymentReference: 'المرجع',
+      paymentSlip: 'الإيصال البنكي',
+      paymentOpenSlip: 'فتح الإيصال',
+      paymentDeposit: 'دفعة مقدمة',
+      paymentBalance: 'الرصيد',
+      paymentOther: 'دفعة أخرى',
       orderDetailsRegion: 'تفاصيل الطلب',
       orderOverview: 'نظرة عامة على الطلب',
       clientOrder: 'طلب العميل',
@@ -265,6 +295,21 @@
             "kind_production": "Производственный файл",
             "kind_loading": "Файл погрузки",
             "kind_other": "Документ заказа",
+            "paymentsTitle": "Платежи",
+            "paymentsDescription": "Предоплата, остаток и другие платежи по заказу вместе с присланными банковскими квитанциями.",
+            "paymentsPaid": "Учтённые платежи",
+            "paymentsRemaining": "Остаток к оплате",
+            "paymentsComplete": "Оплачено полностью по записям",
+            "noPayments": "Платежи пока не добавлены.",
+            "paymentDate": "Дата",
+            "paymentType": "Тип",
+            "paymentAmount": "Сумма",
+            "paymentReference": "Референс",
+            "paymentSlip": "Квитанция",
+            "paymentOpenSlip": "Открыть квитанцию",
+            "paymentDeposit": "Предоплата",
+            "paymentBalance": "Остаток",
+            "paymentOther": "Другой платёж",
             "orderDetailsRegion": "Детали заказа",
             "orderOverview": "Обзор заказа",
             "clientOrder": "Заказ клиента",
@@ -1053,13 +1098,14 @@
   }
 
   async function fetchOrderDetail(orderId) {
-    const [orderResult, batchResult, itemResult, updateResult, fileResult, shipmentResult] = await Promise.all([
+    const [orderResult, batchResult, itemResult, updateResult, fileResult, shipmentResult, paymentResult] = await Promise.all([
       state.client.from('orders').select(ORDER_SELECT).eq('id', orderId).single(),
       state.client.from('factory_batches').select('id,order_id,factory_code').eq('order_id', orderId).order('factory_code', { ascending: true }),
       state.client.from('order_items').select('id,order_id,factory_batch_id,model,description_en,description_ar,color,wattage,size_info,quantity,completed_quantity,unit,status').eq('order_id', orderId).order('model', { ascending: true }),
       state.client.from('progress_updates').select('id,order_id,factory_batch_id,stage,title_en,title_ar,note_en,note_ar,occurred_on,published_at').eq('order_id', orderId).not('published_at', 'is', null).order('occurred_on', { ascending: true }).order('created_at', { ascending: true }),
       state.client.from('order_files').select('id,order_id,progress_update_id,kind,storage_path,original_name,mime_type,size_bytes,created_at').eq('order_id', orderId).order('created_at', { ascending: true }),
-      state.client.from('shipments').select('id,order_id,vessel_name,voyage,container_no,bl_no,etd,eta,current_location,carrier_tracking_url,status,last_updated').eq('order_id', orderId).order('last_updated', { ascending: false })
+      state.client.from('shipments').select('id,order_id,vessel_name,voyage,container_no,bl_no,etd,eta,current_location,carrier_tracking_url,status,last_updated').eq('order_id', orderId).order('last_updated', { ascending: false }),
+      state.client.from('order_payments').select('id,order_id,kind,amount,currency,paid_on,method,reference,note_en,note_ar,note_ru,slip_file_id,created_at').eq('order_id', orderId).order('paid_on', { ascending: true })
     ]);
 
     if (orderResult.error) throw orderResult.error;
@@ -1073,6 +1119,8 @@
       (file) => !file.progress_update_id || publishedIds.has(file.progress_update_id)
     );
     const shipments = unwrap(shipmentResult);
+    // 付款记录属于新升级表；尚未执行升级脚本时不影响其余订单内容。
+    const payments = paymentResult.error ? [] : unwrap(paymentResult);
     const updateIds = updates.map((update) => update.id);
     let links = [];
     if (updateIds.length) {
@@ -1083,7 +1131,7 @@
       links = unwrap(linkResult);
     }
     const signedFiles = await Promise.all(files.map(signPrivateFile));
-    return { order: orderResult.data, batches, items, updates, files: signedFiles, shipments, links };
+    return { order: orderResult.data, batches, items, updates, files: signedFiles, shipments, links, payments };
   }
 
   async function selectOrder(orderId) {
@@ -1510,6 +1558,72 @@
     return section;
   }
 
+  function paymentKindLabel(kind) {
+    const map = { deposit: 'paymentDeposit', balance: 'paymentBalance', other: 'paymentOther' };
+    return t(map[normalise(kind)] || 'paymentOther');
+  }
+
+  function renderPayments(detail) {
+    const section = node('section', 'detail-section detail-payments');
+    section.appendChild(sectionHeading(t('paymentsTitle'), t('paymentsDescription')));
+    if (!detail.payments.length) {
+      section.appendChild(node('p', 'detail-inline-empty', t('noPayments')));
+      return section;
+    }
+
+    const currency = String(detail.order.currency || '').toUpperCase();
+    const paid = detail.payments
+      .filter((payment) => !currency || String(payment.currency || '').toUpperCase() === currency)
+      .reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+    const total = Number(detail.order.total_amount);
+    const facts = node('dl', 'detail-facts');
+    append(facts,
+      fact(t('paymentsPaid'), formatAmount(paid, currency)),
+      Number.isFinite(total) && total > 0
+        ? fact(t('paymentsRemaining'), formatAmount(Math.max(0, total - paid), currency))
+        : fact(t('paymentsRemaining'), t('notAvailable'))
+    );
+    section.appendChild(facts);
+
+    const tableWrap = node('div', 'items-table-wrap');
+    const table = node('table', 'items-table payment-table');
+    const head = node('thead');
+    const headRow = node('tr');
+    [t('paymentDate'), t('paymentType'), t('paymentAmount'), t('paymentReference'), t('paymentSlip')]
+      .forEach((label) => headRow.appendChild(node('th', '', label)));
+    head.appendChild(headRow);
+    const tbody = node('tbody');
+    detail.payments.forEach((payment) => {
+      const row = node('tr');
+      row.appendChild(node('td', '', payment.paid_on ? formatDate(payment.paid_on) : t('notAvailable')));
+      row.appendChild(node('td', '', paymentKindLabel(payment.kind)));
+      row.appendChild(node('td', '', formatAmount(payment.amount, payment.currency || currency)));
+      const reference = [payment.method, payment.reference].filter(Boolean).join(' · ');
+      const referenceCell = node('td', '');
+      append(referenceCell, node('span', '', reference || t('notAvailable')));
+      const note = localised(payment, 'note');
+      if (note) referenceCell.appendChild(node('small', 'item-specs', note));
+      row.appendChild(referenceCell);
+      const slipCell = node('td');
+      const slip = detail.files.find((file) => String(file.id) === String(payment.slip_file_id));
+      if (slip && slip.signedUrl) {
+        const link = node('a', 'btn btn--ghost btn--sm', t('paymentOpenSlip'));
+        link.href = slip.signedUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        slipCell.appendChild(link);
+      } else {
+        slipCell.textContent = slip ? t('fileUnavailable') : t('notAvailable');
+      }
+      row.appendChild(slipCell);
+      tbody.appendChild(row);
+    });
+    append(table, head, tbody);
+    tableWrap.appendChild(table);
+    section.appendChild(tableWrap);
+    return section;
+  }
+
   function renderTimeline(detail) {
     const section = node('section', 'detail-section');
     section.appendChild(sectionHeading(t('timelineTitle'), t('timelineDescription')));
@@ -1608,6 +1722,7 @@
       renderOverview(detail),
       renderItems(detail),
       renderDocuments(detail),
+      renderPayments(detail),
       renderTimeline(detail),
       renderShipments(detail)
     );

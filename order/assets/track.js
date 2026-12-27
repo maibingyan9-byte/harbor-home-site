@@ -62,6 +62,20 @@
       kind_qc: 'QC report',
       kind_inspection: 'Inspection report',
       kind_other: 'Other order document',
+      paymentsTitle: 'Payment records',
+      paymentsDescription: 'Deposit, balance and other payments recorded for this order, with the bank slips.',
+      paymentsPaid: 'Recorded payments',
+      paymentsRemaining: 'Balance still due',
+      noPayments: 'No payment records have been added yet.',
+      paymentDate: 'Date',
+      paymentType: 'Type',
+      paymentAmount: 'Amount',
+      paymentReference: 'Reference',
+      paymentSlip: 'Bank slip',
+      paymentOpenSlip: 'Open slip',
+      paymentDeposit: 'Deposit',
+      paymentBalance: 'Balance',
+      paymentOther: 'Other payment',
       shipmentsTitle: 'Shipment details',
       shipmentsDescription: 'Latest carrier schedule, container and tracking information for this order.',
       noShipments: 'Shipment details will appear here after booking is confirmed.',
@@ -164,6 +178,20 @@
       kind_qc: 'تقرير مراقبة الجودة',
       kind_inspection: 'تقرير الفحص',
       kind_other: 'مستند آخر للطلب',
+      paymentsTitle: 'سجلات الدفع',
+      paymentsDescription: 'الدفعة المقدمة والرصيد والمدفوعات الأخرى المسجلة لهذا الطلب، مع الإيصالات البنكية.',
+      paymentsPaid: 'المدفوعات المسجلة',
+      paymentsRemaining: 'الرصيد المتبقي',
+      noPayments: 'لم تتم إضافة سجلات دفع بعد.',
+      paymentDate: 'التاريخ',
+      paymentType: 'النوع',
+      paymentAmount: 'المبلغ',
+      paymentReference: 'المرجع',
+      paymentSlip: 'الإيصال البنكي',
+      paymentOpenSlip: 'فتح الإيصال',
+      paymentDeposit: 'دفعة مقدمة',
+      paymentBalance: 'الرصيد',
+      paymentOther: 'دفعة أخرى',
       shipmentsTitle: 'تفاصيل الشحنة',
       shipmentsDescription: 'أحدث جدول لشركة الشحن ومعلومات الحاوية والتتبع لهذا الطلب.',
       noShipments: 'ستظهر تفاصيل الشحنة هنا بعد تأكيد الحجز.',
@@ -266,6 +294,20 @@
       kind_qc: 'Отчёт QC',
       kind_inspection: 'Отчёт инспекции',
       kind_other: 'Другой документ заказа',
+      paymentsTitle: 'Платежи',
+      paymentsDescription: 'Предоплата, остаток и другие платежи по заказу с банковскими квитанциями.',
+      paymentsPaid: 'Учтённые платежи',
+      paymentsRemaining: 'Остаток к оплате',
+      noPayments: 'Платежи пока не добавлены.',
+      paymentDate: 'Дата',
+      paymentType: 'Тип',
+      paymentAmount: 'Сумма',
+      paymentReference: 'Референс',
+      paymentSlip: 'Квитанция',
+      paymentOpenSlip: 'Открыть квитанцию',
+      paymentDeposit: 'Предоплата',
+      paymentBalance: 'Остаток',
+      paymentOther: 'Другой платёж',
       shipmentsTitle: 'Данные об отгрузке',
       shipmentsDescription: 'Актуальное расписание перевозчика, данные контейнеров и отслеживание по этому заказу.',
       noShipments: 'Данные об отгрузке появятся здесь после подтверждения букинга.',
@@ -817,6 +859,73 @@
     return section;
   }
 
+  function paymentKindLabel(kind) {
+    const map = { deposit: 'paymentDeposit', balance: 'paymentBalance', other: 'paymentOther' };
+    return t(map[normalise(kind)] || 'paymentOther');
+  }
+
+  function renderPayments(detail) {
+    const section = node('section', 'detail-section detail-payments');
+    section.appendChild(sectionHeading(t('paymentsTitle'), t('paymentsDescription')));
+    if (!detail.payments.length) {
+      section.appendChild(node('p', 'detail-inline-empty', t('noPayments')));
+      return section;
+    }
+
+    const currency = String(detail.order.currency || '').toUpperCase();
+    const paid = detail.payments
+      .filter((payment) => !currency || String(payment.currency || '').toUpperCase() === currency)
+      .reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+    const total = Number(detail.order.total_amount);
+    const facts = node('dl', 'detail-facts');
+    append(facts,
+      fact(t('paymentsPaid'), formatAmount(paid, currency)),
+      fact(t('paymentsRemaining'), Number.isFinite(total) && total > 0
+        ? formatAmount(Math.max(0, total - paid), currency)
+        : t('notAvailable'))
+    );
+    section.appendChild(facts);
+
+    const tableWrap = node('div', 'items-table-wrap');
+    const table = node('table', 'items-table payment-table');
+    const head = node('thead');
+    const headRow = node('tr');
+    [t('paymentDate'), t('paymentType'), t('paymentAmount'), t('paymentReference'), t('paymentSlip')]
+      .forEach((label) => headRow.appendChild(node('th', '', label)));
+    head.appendChild(headRow);
+    const tbody = node('tbody');
+    detail.payments.forEach((payment) => {
+      const row = node('tr');
+      row.appendChild(node('td', '', payment.paid_on ? formatDate(payment.paid_on) : t('notAvailable')));
+      row.appendChild(node('td', '', paymentKindLabel(payment.kind)));
+      row.appendChild(node('td', '', formatAmount(payment.amount, payment.currency || currency)));
+      const reference = [payment.method, payment.reference].filter(Boolean).join(' · ');
+      const referenceCell = node('td', '');
+      append(referenceCell, node('span', '', reference || t('notAvailable')));
+      const note = localised(payment, 'note');
+      if (note) referenceCell.appendChild(node('small', 'item-specs', note));
+      row.appendChild(referenceCell);
+
+      const slipCell = node('td');
+      const url = payment.slip_path ? publicFileUrl({ storage_path: payment.slip_path }) : null;
+      if (url) {
+        const link = node('a', 'btn btn--ghost btn--sm', t('paymentOpenSlip'));
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        slipCell.appendChild(link);
+      } else {
+        slipCell.textContent = t('notAvailable');
+      }
+      row.appendChild(slipCell);
+      tbody.appendChild(row);
+    });
+    append(table, head, tbody);
+    tableWrap.appendChild(table);
+    section.appendChild(tableWrap);
+    return section;
+  }
+
   function renderDocuments(detail) {
     const section = node('section', 'detail-section detail-documents');
     section.appendChild(sectionHeading(t('documentsTitle'), t('documentsDescription')));
@@ -906,6 +1015,7 @@
       renderOverview(state.detail),
       renderItems(state.detail),
       renderTimeline(state.detail),
+      renderPayments(state.detail),
       renderDocuments(state.detail),
       renderShipments(state.detail)
     );
@@ -965,7 +1075,8 @@
       updates: Array.isArray(payload.updates) ? payload.updates : [],
       links: Array.isArray(payload.links) ? payload.links : [],
       files: Array.isArray(payload.files) ? payload.files : [],
-      shipments: Array.isArray(payload.shipments) ? payload.shipments : []
+      shipments: Array.isArray(payload.shipments) ? payload.shipments : [],
+      payments: Array.isArray(payload.payments) ? payload.payments : []
     };
   }
 

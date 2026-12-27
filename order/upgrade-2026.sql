@@ -18,8 +18,49 @@ alter table public.order_files
     drop constraint if exists order_files_kind_check;
 alter table public.order_files
     add constraint order_files_kind_check check (
-        kind in ('pi', 'production', 'inspection', 'loading', 'packing_list', 'bl', 'qc', 'other')
+        kind in ('pi', 'production', 'inspection', 'loading', 'packing_list', 'bl', 'qc', 'payment', 'other')
     );
+
+-- 客户付款记录：定金、尾款及其他款项，可关联一张水单文件。
+create table if not exists public.order_payments (
+    id uuid primary key default gen_random_uuid(),
+    order_id uuid not null references public.orders(id) on delete cascade,
+    kind text not null default 'deposit'
+        constraint order_payments_kind_check check (kind in ('deposit', 'balance', 'other')),
+    amount numeric not null
+        constraint order_payments_amount_check check (amount > 0),
+    currency text not null default 'USD',
+    paid_on date,
+    method text,
+    reference text,
+    note_en text,
+    note_ar text,
+    note_ru text,
+    slip_file_id uuid references public.order_files(id) on delete set null,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+create index if not exists order_payments_order_idx
+    on public.order_payments (order_id, paid_on);
+
+alter table public.order_payments enable row level security;
+
+drop trigger if exists order_payments_set_updated_at on public.order_payments;
+create trigger order_payments_set_updated_at
+    before update on public.order_payments
+    for each row execute function public.set_updated_at();
+
+drop policy if exists order_payments_admin_all on public.order_payments;
+create policy order_payments_admin_all
+    on public.order_payments for all to authenticated
+    using (public.is_admin())
+    with check (public.is_admin());
+
+drop policy if exists order_payments_select_accessible on public.order_payments;
+create policy order_payments_select_accessible
+    on public.order_payments for select to authenticated
+    using (public.can_access_order(order_id));
 
 -- 邮件确认后，由已登录账号重新提交客户编号完成绑定。函数只接受当前
 -- Auth 用户的邮箱，匿名访客不能调用，也不会返回客户或订单资料。
@@ -221,6 +262,27 @@ as $$
             ) order by sh.last_updated desc)
             from public.shipments as sh
             where exists (select 1 from shared as s where s.id = sh.order_id)
+        ), '[]'::jsonb),
+        'payments', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                'id', p.id,
+                'order_id', p.order_id,
+                'kind', p.kind,
+                'amount', p.amount,
+                'currency', p.currency,
+                'paid_on', p.paid_on,
+                'method', p.method,
+                'reference', p.reference,
+                'note_en', p.note_en,
+                'note_ar', p.note_ar,
+                'note_ru', p.note_ru,
+                'slip_path', f.storage_path,
+                'slip_name', f.original_name,
+                'slip_mime', f.mime_type
+            ) order by p.paid_on nulls last, p.created_at)
+            from public.order_payments as p
+            left join public.order_files as f on f.id = p.slip_file_id
+            where exists (select 1 from shared as s where s.id = p.order_id)
         ), '[]'::jsonb)
     );
 $$;
@@ -314,6 +376,10 @@ grant execute on function public.get_after_sales_claim(text) to anon, authentica
 grant select, insert, update, delete on public.after_sales_claims to authenticated;
 grant insert on public.after_sales_claims to anon;
 revoke select, update, delete on public.after_sales_claims from anon;
+
+-- 付款记录只允许登录客户读取、管理员维护；匿名分享页通过 get_shared_order 读取。
+grant select, insert, update, delete on public.order_payments to authenticated;
+revoke all on public.order_payments from anon;
 
 commit;
 

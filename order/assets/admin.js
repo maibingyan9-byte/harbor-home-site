@@ -148,6 +148,24 @@
     'claims.saving': { en: 'Publishing the claim status…', ar: 'جارٍ نشر حالة المطالبة…', ru: 'Публикация статуса заявки…' },
     'claims.success': { en: 'Claim status updated on the shared claim page.', ar: 'تم تحديث حالة المطالبة على صفحة المطالبة المشتركة.', ru: 'Статус заявки обновлён на общей странице.' },
     'claims.failed': { en: 'The claim status could not be updated.', ar: 'تعذر تحديث حالة المطالبة.', ru: 'Не удалось обновить статус заявки.' },
+    'payment.saving': { en: 'Saving the payment record…', ar: 'جارٍ حفظ سجل الدفع…', ru: 'Сохранение платежа…' },
+    'payment.success': { en: 'Payment record saved. The customer sees it in the order centre and shared progress link.', ar: 'تم حفظ سجل الدفع. يراه العميل في مركز الطلبات ورابط التقدم المشترك.', ru: 'Платёж сохранён. Клиент увидит его в кабинете и по ссылке на прогресс.' },
+    'payment.failed': { en: 'The payment record could not be saved.', ar: 'تعذر حفظ سجل الدفع.', ru: 'Не удалось сохранить платёж.' },
+    'payment.invalid': { en: 'Enter a payment amount greater than zero.', ar: 'أدخل مبلغ دفع أكبر من صفر.', ru: 'Введите сумму больше нуля.' },
+    'payment.delete': { en: 'Delete', ar: 'حذف', ru: 'Удалить' },
+    'payment.confirmDelete': { en: 'Delete this payment record?', ar: 'حذف سجل الدفع هذا؟', ru: 'Удалить эту платёжную запись?' },
+    'payment.deleted': { en: 'Payment record deleted.', ar: 'تم حذف سجل الدفع.', ru: 'Платёж удалён.' },
+    'payment.deleteFailed': { en: 'The payment record could not be deleted.', ar: 'تعذر حذف سجل الدفع.', ru: 'Не удалось удалить платёж.' },
+    'payment.colDate': { en: 'Date', ar: 'التاريخ', ru: 'Дата' },
+    'payment.colType': { en: 'Type', ar: 'النوع', ru: 'Тип' },
+    'payment.colAmount': { en: 'Amount', ar: 'المبلغ', ru: 'Сумма' },
+    'payment.colReference': { en: 'Reference', ar: 'المرجع', ru: 'Референс' },
+    'payment.colSlip': { en: 'Slip', ar: 'الإيصال', ru: 'Квитанция' },
+    'payment.empty': { en: 'No payment records for this order yet.', ar: 'لا توجد سجلات دفع لهذا الطلب بعد.', ru: 'Платежей по этому заказу пока нет.' },
+    'payment.deposit': { en: 'Deposit', ar: 'دفعة مقدمة', ru: 'Предоплата' },
+    'payment.balance': { en: 'Balance', ar: 'الرصيد', ru: 'Остаток' },
+    'payment.other': { en: 'Other', ar: 'أخرى', ru: 'Другое' },
+    'payment.openSlip': { en: 'Open slip', ar: 'فتح الإيصال', ru: 'Открыть квитанцию' },
     'page.title': { en: 'Order administration', ar: 'إدارة الطلبات', ru: 'Управление заказами' }
   };
 
@@ -202,6 +220,17 @@
     claimForm: $('claim-form'),
     claimId: $('claim-id'),
     claimStatus: $('claim-status-message'),
+    paymentKind: $('payment-kind'),
+    paymentAmount: $('payment-amount'),
+    paymentCurrency: $('payment-currency'),
+    paymentDate: $('payment-date'),
+    paymentMethod: $('payment-method'),
+    paymentReference: $('payment-reference'),
+    paymentNote: $('payment-note'),
+    paymentSlip: $('payment-slip'),
+    paymentAdd: $('payment-add'),
+    paymentList: $('payment-list'),
+    paymentStatus: $('payment-status'),
     progressForm: $('progress-form'),
     progressOrder: $('progress-order'),
     progressFactory: $('progress-factory'),
@@ -238,6 +267,8 @@
     items: [],
     shipments: [],
     claims: [],
+    payments: [],
+    files: [],
     storageUsage: [],
     activity: [],
     selectedOrderId: null
@@ -448,6 +479,8 @@
     state.items = [];
     state.shipments = [];
     state.claims = [];
+    state.payments = [];
+    state.files = [];
     state.storageUsage = [];
     state.selectedOrderId = null;
     els.orderList.replaceChildren();
@@ -467,7 +500,7 @@
     showStatus(els.dashboardStatus, 'loading', t('data.loading'));
 
     try {
-      const [customers, orders, batches, items, shipments, usage, activity, claims] = await Promise.all([
+      const [customers, orders, batches, items, shipments, usage, activity, claims, payments, files] = await Promise.all([
         state.client.from('customers').select('*').order('company_name'),
         state.client.from('orders').select('*').order('order_number'),
         state.client.from('factory_batches').select('*').order('factory_code'),
@@ -479,7 +512,9 @@
           .select('id,action,detail,created_at,orders(order_number),customers(company_name)')
           .order('created_at', { ascending: false })
           .limit(60),
-        state.client.from('after_sales_claims').select('*').order('created_at', { ascending: false }).limit(300)
+        state.client.from('after_sales_claims').select('*').order('created_at', { ascending: false }).limit(300),
+        state.client.from('order_payments').select('*').order('paid_on', { ascending: true }),
+        state.client.from('order_files').select('id,order_id,kind,storage_path,original_name')
       ]);
       const failure = [customers, orders, batches, items, shipments, usage, activity].find((result) => result.error);
       if (failure) throw failure.error;
@@ -493,6 +528,8 @@
       state.storageUsage = usage.data || [];
       state.activity = activity.data || [];
       state.claims = claims.error ? [] : claims.data || [];
+      state.payments = payments.error ? [] : payments.data || [];
+      state.files = files.error ? [] : files.data || [];
       if (state.selectedOrderId && !state.orders.some((order) => order.id === state.selectedOrderId)) {
         state.selectedOrderId = null;
       }
@@ -705,6 +742,17 @@
     els.manageNoItems.hidden = items.length !== 0;
     els.managePiFile.value = '';
     els.documentFiles.value = '';
+    if (els.paymentAmount) {
+      els.paymentAmount.value = '';
+      els.paymentCurrency.value = order.currency || 'USD';
+      els.paymentDate.value = today();
+      els.paymentMethod.value = '';
+      els.paymentReference.value = '';
+      els.paymentNote.value = '';
+      els.paymentSlip.value = '';
+      hideStatus(els.paymentStatus);
+      renderPayments(order.id);
+    }
     hideStatus(els.manageStatus);
     hideStatus(els.managePiStatus);
     hideStatus(els.documentStatus);
@@ -770,6 +818,64 @@
     }));
     replaceOptions(els.claimId, options, state.claims.length ? t('claims.select') : t('claims.empty'), previous);
     fillClaimForm();
+  }
+
+  function paymentLabel(kind) {
+    const key = 'payment.' + (kind || 'other');
+    const label = t(key);
+    return label === key ? (kind || '') : label;
+  }
+
+  function renderPayments(orderId) {
+    if (!els.paymentList) return;
+    els.paymentList.replaceChildren();
+    const rows = state.payments.filter((payment) => payment.order_id === orderId);
+    els.paymentList.hidden = rows.length === 0;
+    if (!rows.length) return;
+
+    const table = makeNode('table', 'order-table');
+    const thead = makeNode('thead');
+    const head = makeNode('tr');
+    ['payment.colDate', 'payment.colType', 'payment.colAmount', 'payment.colReference', 'payment.colSlip', 'storage.actions']
+      .forEach((key) => head.append(makeNode('th', '', t(key))));
+    thead.append(head);
+    table.append(thead);
+
+    const body = makeNode('tbody');
+    rows.forEach((payment) => {
+      const tr = makeNode('tr');
+      tr.append(makeNode('td', 'admin-ltr', payment.paid_on || '—'));
+      tr.append(makeNode('td', '', paymentLabel(payment.kind)));
+      let amount = '—';
+      if (payment.amount !== null && payment.amount !== undefined) {
+        amount = Number(payment.amount).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' ' + (payment.currency || '');
+      }
+      tr.append(makeNode('td', 'admin-ltr', amount.trim()));
+      tr.append(makeNode('td', '', [payment.method, payment.reference].filter(Boolean).join(' · ') || '—'));
+
+      const slipCell = makeNode('td');
+      const slip = state.files.find((file) => file.id === payment.slip_file_id);
+      if (slip && slip.storage_path) {
+        const link = makeNode('a', 'order-button order-button--secondary order-button--small', t('payment.openSlip'));
+        link.href = state.client.storage.from(BUCKET).getPublicUrl(slip.storage_path).data.publicUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        slipCell.append(link);
+      } else {
+        slipCell.append(makeNode('span', '', '—'));
+      }
+      tr.append(slipCell);
+
+      const actions = makeNode('td');
+      const remove = makeNode('button', 'order-button order-button--danger order-button--small', t('payment.delete'));
+      remove.type = 'button';
+      remove.dataset.paymentDelete = payment.id;
+      actions.append(remove);
+      tr.append(actions);
+      body.append(tr);
+    });
+    table.append(body);
+    els.paymentList.append(table);
   }
 
   function renderAll() {
@@ -1516,6 +1622,84 @@
     showStatus(els.claimStatus, 'success', t('claims.success'));
   }
 
+  async function handleAddPayment() {
+    if (!requireAdmin() || !state.selectedOrderId) return;
+    const order = state.orders.find((entry) => entry.id === state.selectedOrderId);
+    const amount = Number(els.paymentAmount.value);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      showStatus(els.paymentStatus, 'error', t('payment.invalid'));
+      els.paymentAmount.focus();
+      return;
+    }
+    const slipFile = els.paymentSlip.files[0];
+    if (slipFile && !isPdf(slipFile) && !isImage(slipFile)) {
+      showStatus(els.paymentStatus, 'error', t('documents.invalid'));
+      return;
+    }
+
+    els.paymentAdd.disabled = true;
+    showStatus(els.paymentStatus, 'loading', t('payment.saving'));
+    try {
+      let slipFileId = null;
+      if (slipFile) {
+        const path = state.selectedOrderId + '/' + crypto.randomUUID() + '-' + safeFileName(slipFile.name);
+        const uploaded = await state.client.storage.from(BUCKET).upload(path, slipFile, {
+          contentType: slipFile.type || undefined,
+          upsert: false
+        });
+        if (uploaded.error) throw uploaded.error;
+        const fileRecord = await state.client.from('order_files').insert({
+          order_id: state.selectedOrderId,
+          progress_update_id: null,
+          kind: 'payment',
+          storage_path: path,
+          original_name: slipFile.name,
+          mime_type: slipFile.type || null,
+          size_bytes: slipFile.size
+        }).select('id').single();
+        if (fileRecord.error) throw fileRecord.error;
+        slipFileId = fileRecord.data.id;
+      }
+
+      const note = els.paymentNote.value.trim() || null;
+      const currency = (els.paymentCurrency.value.trim() || order.currency || 'USD').toUpperCase();
+      const inserted = await state.client.from('order_payments').insert({
+        order_id: state.selectedOrderId,
+        kind: els.paymentKind.value,
+        amount,
+        currency,
+        paid_on: els.paymentDate.value || null,
+        method: els.paymentMethod.value.trim() || null,
+        reference: els.paymentReference.value.trim() || null,
+        note_en: note,
+        slip_file_id: slipFileId
+      });
+      if (inserted.error) throw inserted.error;
+
+      showStatus(els.paymentStatus, 'success', t('payment.success'));
+      await loadDashboard();
+    } catch (error) {
+      showStatus(els.paymentStatus, 'error', errorWith(t('payment.failed'), error));
+    } finally {
+      els.paymentAdd.disabled = false;
+    }
+  }
+
+  async function handlePaymentAction(event) {
+    const button = event.target.closest('button[data-payment-delete]');
+    if (!button || !requireAdmin()) return;
+    if (!window.confirm(t('payment.confirmDelete'))) return;
+    button.disabled = true;
+    const result = await state.client.from('order_payments').delete().eq('id', button.dataset.paymentDelete);
+    if (result.error) {
+      showStatus(els.paymentStatus, 'error', errorWith(t('payment.deleteFailed'), result.error));
+      button.disabled = false;
+      return;
+    }
+    await loadDashboard();
+    showStatus(els.paymentStatus, 'success', t('payment.deleted'));
+  }
+
   function bindEvents() {
     els.authForm.addEventListener('submit', handleLogin);
     els.headerSignout.addEventListener('click', signOut);
@@ -1541,6 +1725,8 @@
     els.documentUpload.addEventListener('click', handleDocumentUpload);
     els.claimForm.addEventListener('submit', handleClaim);
     els.claimId.addEventListener('change', fillClaimForm);
+    els.paymentAdd.addEventListener('click', handleAddPayment);
+    els.paymentList.addEventListener('click', handlePaymentAction);
     els.progressForm.addEventListener('submit', handleProgress);
     els.shipmentForm.addEventListener('submit', handleShipment);
 
@@ -1572,6 +1758,7 @@
     if (!state.isAdmin) return;
     renderOrderChoices();
     renderOrderList();
+    if (state.selectedOrderId) renderPayments(state.selectedOrderId);
     els.manageItems.querySelectorAll('.admin-item-status').forEach((select) => {
       const value = select.value;
       populateItemStatus(select, value);

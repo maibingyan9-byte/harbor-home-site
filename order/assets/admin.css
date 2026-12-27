@@ -219,3 +219,22 @@ html[dir="rtl"] .admin-editor-title { letter-spacing: 0; }
   padding-top: 22px;
   border-top: 1px solid #e4e9e5;
 }
+
+/* 手机端快速更新：更大的点按区域，表格横向滚动，拍照上传直接可用。 */
+.admin-model-table,
+.payment-table { min-width: 620px; }
+.payment-table .btn { min-height: 34px; padding: 0 10px; font-size: .78rem; }
+
+@media (max-width: 620px) {
+  .order-input,
+  .order-select,
+  .order-textarea,
+  .admin-file { min-height: 46px; font-size: 16px; }
+  .admin-nav { scroll-snap-type: x proximity; padding: 8px; }
+  .admin-nav a { scroll-snap-align: start; padding: 10px 14px; }
+  .admin-order-button { flex-basis: 168px; padding: 10px 12px; }
+  .admin-section { scroll-margin-top: 132px; }
+  .admin-order-editor .order-actions { flex-direction: column; align-items: stretch; }
+  .admin-order-editor .order-actions > * { width: 100%; }
+  .payment-table { min-width: 560px; }
+}

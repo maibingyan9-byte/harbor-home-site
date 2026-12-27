@@ -148,6 +148,39 @@
     'payment.balance': '尾款',
     'payment.other': '其他',
     'payment.openSlip': '打开水单',
+    'fx.selectOrder': '请选择订单',
+    'fx.selectBatch': '请选择工厂批次',
+    'fx.noBatch': '该订单暂无工厂批次',
+    'fx.needSelection': '请先选择订单与工厂批次。',
+    'fx.invalidContract': '工厂总款必须是不小于 0 的数字。',
+    'fx.invalidRate': '提点比例必须在 0 到 100 之间。',
+    'fx.invalidCommission': '提点金额必须是不小于 0 的数字。',
+    'fx.saving': '正在保存结算信息…',
+    'fx.saved': '结算信息已保存，可在下方登记付款。',
+    'fx.saveFailed': '结算信息保存失败。',
+    'fx.hint': '请选择订单与工厂批次',
+    'fx.contract': '工厂总款',
+    'fx.commissionWithRate': '提点金额（{rate}%）',
+    'fx.payable': '应付工厂',
+    'fx.paid': '已付',
+    'fx.outstanding': '未付',
+    'fx.overpaid': '多付',
+    'fx.colFactory': '工厂',
+    'fx.colContract': '总款',
+    'fx.colCommission': '提点',
+    'fx.colPayable': '应付',
+    'fx.colPaid': '已付',
+    'fx.colOutstanding': '未付',
+    'fx.colMethod': '方式',
+    'fx.slipInvalid': '内部水单只支持 PDF 或图片文件。',
+    'fx.paymentNeedsSettlement': '请先保存该工厂的结算信息',
+    'fx.paymentInvalid': '请输入大于 0 的付款金额。',
+    'fx.paymentSaving': '正在登记工厂付款…',
+    'fx.paymentSaved': '付款已登记。',
+    'fx.paymentFailed': '付款登记失败。',
+    'fx.paymentConfirmDelete': '确定删除这条工厂付款记录？内部水单文件会保留。',
+    'fx.paymentDeleted': '工厂付款记录已删除。',
+    'fx.paymentDeleteFailed': '工厂付款记录删除失败。',
     'page.title': '奥梵帝斯 · 订单管理'
   };
 
@@ -213,6 +246,27 @@
     paymentAdd: $('payment-add'),
     paymentList: $('payment-list'),
     paymentStatus: $('payment-status'),
+    fxOrder: $('fx-order'),
+    fxBatch: $('fx-batch'),
+    fxCurrency: $('fx-currency'),
+    fxContract: $('fx-contract'),
+    fxRate: $('fx-rate'),
+    fxMode: $('fx-mode'),
+    fxCommission: $('fx-commission'),
+    fxNote: $('fx-note'),
+    fxSave: $('fx-save'),
+    fxStatus: $('fx-status'),
+    fxSummary: $('fx-summary'),
+    fxAmount: $('fx-amount'),
+    fxPaidOn: $('fx-paid-on'),
+    fxMethod: $('fx-method'),
+    fxReference: $('fx-reference'),
+    fxPayNote: $('fx-pay-note'),
+    fxSlip: $('fx-slip'),
+    fxAddPayment: $('fx-add-payment'),
+    fxPayStatus: $('fx-pay-status'),
+    fxPayments: $('fx-payments'),
+    fxOverview: $('fx-overview'),
     progressForm: $('progress-form'),
     progressOrder: $('progress-order'),
     progressFactory: $('progress-factory'),
@@ -250,6 +304,8 @@
     shipments: [],
     claims: [],
     payments: [],
+    factorySettlements: [],
+    factoryPayments: [],
     files: [],
     storageUsage: [],
     activity: [],
@@ -463,6 +519,8 @@
     state.shipments = [];
     state.claims = [];
     state.payments = [];
+    state.factorySettlements = [];
+    state.factoryPayments = [];
     state.files = [];
     state.storageUsage = [];
     state.selectedOrderId = null;
@@ -470,7 +528,12 @@
     els.manageItems.replaceChildren();
     els.manageForm.hidden = true;
     els.manageEmpty.hidden = false;
-    [els.orderCustomer, els.logoCustomer, els.importOrder, els.progressOrder, els.shipmentOrder, els.progressFactory, els.progressItems, els.shipmentRecord].forEach((select) => select.replaceChildren());
+    [els.orderCustomer, els.logoCustomer, els.importOrder, els.progressOrder, els.shipmentOrder, els.progressFactory, els.progressItems, els.shipmentRecord, els.fxOrder, els.fxBatch].forEach((select) => select.replaceChildren());
+    els.fxSummary.replaceChildren();
+    els.fxPayments.replaceChildren();
+    els.fxPayments.hidden = true;
+    els.fxOverview.replaceChildren();
+    els.fxOverview.hidden = true;
     if (els.claimId) els.claimId.replaceChildren();
     els.sessionEmail.textContent = '';
   }
@@ -483,7 +546,7 @@
     showStatus(els.dashboardStatus, 'loading', t('data.loading'));
 
     try {
-      const [customers, orders, batches, items, shipments, usage, activity, claims, payments, files] = await Promise.all([
+      const [customers, orders, batches, items, shipments, usage, activity, claims, payments, files, settlements, factoryPayments] = await Promise.all([
         state.client.from('customers').select('*').order('company_name'),
         state.client.from('orders').select('*').order('order_number'),
         state.client.from('factory_batches').select('*').order('factory_code'),
@@ -497,7 +560,9 @@
           .limit(60),
         state.client.from('after_sales_claims').select('*').order('created_at', { ascending: false }).limit(300),
         state.client.from('order_payments').select('*').order('paid_on', { ascending: true }),
-        state.client.from('order_files').select('id,order_id,kind,storage_path,original_name')
+        state.client.from('order_files').select('id,order_id,kind,storage_path,original_name'),
+        state.client.from('factory_settlements').select('*').order('created_at'),
+        state.client.from('factory_payments').select('*').order('created_at')
       ]);
       const failure = [customers, orders, batches, items, shipments, usage, activity].find((result) => result.error);
       if (failure) throw failure.error;
@@ -513,6 +578,9 @@
       state.claims = claims.error ? [] : claims.data || [];
       state.payments = payments.error ? [] : payments.data || [];
       state.files = files.error ? [] : files.data || [];
+      // 工厂账目表可能尚未建好：查询失败只当作空数据，不影响整个后台。
+      state.factorySettlements = settlements.error ? [] : settlements.data || [];
+      state.factoryPayments = factoryPayments.error ? [] : factoryPayments.data || [];
       if (state.selectedOrderId && !state.orders.some((order) => order.id === state.selectedOrderId)) {
         state.selectedOrderId = null;
       }
@@ -866,8 +934,243 @@
     renderOrderList();
     renderManageOrder();
     renderClaimChoices();
+    renderFactoryChoices();
     renderStorage();
     renderActivity();
+  }
+
+  function formatMoney(value, currency) {
+    if (value === null || value === undefined || value === '') return '—';
+    const number = Number(value);
+    if (!Number.isFinite(number)) return '—';
+    return (number.toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' ' + (currency || '')).trim();
+  }
+
+  function formatRate(value) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return '0';
+    return String(Math.round(number * 100) / 100);
+  }
+
+  function factItem(label, value) {
+    const item = makeNode('div', 'detail-fact');
+    item.append(makeNode('dt', '', label));
+    item.append(makeNode('dd', 'admin-ltr', value));
+    return item;
+  }
+
+  function factorySettlementFor(batchId) {
+    if (!batchId) return null;
+    return state.factorySettlements.find((entry) => String(entry.factory_batch_id) === String(batchId)) || null;
+  }
+
+  function currentFactorySettlement() {
+    return factorySettlementFor(els.fxBatch ? els.fxBatch.value : '');
+  }
+
+  function factoryPaymentsFor(settlementId) {
+    if (!settlementId) return [];
+    return state.factoryPayments
+      .filter((payment) => String(payment.settlement_id) === String(settlementId))
+      .sort((a, b) => String(a.paid_on || '').localeCompare(String(b.paid_on || '')));
+  }
+
+  // 提点金额留空时按比例自动折算；返点冲减应付，佣金增加应付。
+  function factoryTotals(settlement) {
+    if (!settlement) return null;
+    const contract = settlement.contract_amount === null || settlement.contract_amount === undefined
+      ? null
+      : Number(settlement.contract_amount);
+    const rate = Number(settlement.commission_rate);
+    const rateValue = Number.isFinite(rate) ? rate : 0;
+    const manual = settlement.commission_amount === null || settlement.commission_amount === undefined
+      ? null
+      : Number(settlement.commission_amount);
+    const commission = manual !== null ? manual : (contract === null ? null : contract * rateValue / 100);
+    const commissionValue = commission === null ? 0 : commission;
+    const amount = contract === null ? 0 : contract;
+    const payable = contract === null
+      ? null
+      : (settlement.commission_mode === 'charge' ? amount + commissionValue : amount - commissionValue);
+    const paid = factoryPaymentsFor(settlement.id).reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+    return {
+      currency: settlement.currency || 'CNY',
+      rate: rateValue,
+      contract: contract,
+      commission: commission,
+      payable: payable,
+      paid: paid,
+      outstanding: payable === null ? null : payable - paid
+    };
+  }
+
+  // 汇总区按表单当前值预览；选中已有结算单时即为已保存的数据。
+  function factoryDraftTotals() {
+    const contract = numberOrNull(els.fxContract.value);
+    const rate = numberOrNull(els.fxRate.value);
+    const rateValue = rate === null ? 0 : rate;
+    const manual = numberOrNull(els.fxCommission.value);
+    const commission = manual !== null ? manual : (contract === null ? null : contract * rateValue / 100);
+    const commissionValue = commission === null ? 0 : commission;
+    const amount = contract === null ? 0 : contract;
+    const payable = contract === null
+      ? null
+      : (els.fxMode.value === 'charge' ? amount + commissionValue : amount - commissionValue);
+    const settlement = currentFactorySettlement();
+    const paid = settlement
+      ? factoryPaymentsFor(settlement.id).reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0)
+      : 0;
+    return {
+      currency: (els.fxCurrency.value || 'CNY').toUpperCase(),
+      rate: rateValue,
+      contract: contract,
+      commission: commission,
+      payable: payable,
+      paid: paid,
+      outstanding: payable === null ? null : payable - paid
+    };
+  }
+
+  function renderFactorySummary() {
+    if (!els.fxSummary) return;
+    els.fxSummary.replaceChildren();
+    if (!els.fxBatch.value) {
+      els.fxSummary.append(factItem(t('fx.hint'), '—'));
+      return;
+    }
+    const totals = factoryDraftTotals();
+    els.fxSummary.append(factItem(t('fx.contract'), formatMoney(totals.contract, totals.currency)));
+    els.fxSummary.append(factItem(
+      t('fx.commissionWithRate', { rate: formatRate(totals.rate) }),
+      formatMoney(totals.commission, totals.currency)
+    ));
+    els.fxSummary.append(factItem(t('fx.payable'), formatMoney(totals.payable, totals.currency)));
+    els.fxSummary.append(factItem(t('fx.paid'), formatMoney(totals.paid, totals.currency)));
+    const overpaid = totals.outstanding !== null && totals.outstanding < 0;
+    els.fxSummary.append(factItem(t(overpaid ? 'fx.overpaid' : 'fx.outstanding'), formatMoney(totals.outstanding, totals.currency)));
+  }
+
+  function renderFactoryPayments() {
+    if (!els.fxPayments) return;
+    els.fxPayments.replaceChildren();
+    const settlement = currentFactorySettlement();
+    const rows = settlement ? factoryPaymentsFor(settlement.id) : [];
+    els.fxPayments.hidden = rows.length === 0;
+    if (!rows.length) return;
+    const currency = settlement.currency || 'CNY';
+
+    const table = makeNode('table', 'order-table');
+    const thead = makeNode('thead');
+    const head = makeNode('tr');
+    ['payment.colDate', 'payment.colAmount', 'fx.colMethod', 'payment.colReference', 'payment.colSlip', 'storage.actions']
+      .forEach((key) => head.append(makeNode('th', '', t(key))));
+    thead.append(head);
+    table.append(thead);
+
+    const body = makeNode('tbody');
+    rows.forEach((payment) => {
+      const tr = makeNode('tr');
+      tr.append(makeNode('td', 'admin-ltr', payment.paid_on || '—'));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(payment.amount, currency)));
+      tr.append(makeNode('td', '', payment.method || '—'));
+      tr.append(makeNode('td', 'admin-ltr', payment.reference || '—'));
+
+      const slipCell = makeNode('td');
+      const slip = state.files.find((file) => file.id === payment.slip_file_id);
+      if (slip && slip.storage_path) {
+        const link = makeNode('a', 'order-button order-button--secondary order-button--small', t('payment.openSlip'));
+        link.href = state.client.storage.from(BUCKET).getPublicUrl(slip.storage_path).data.publicUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        slipCell.append(link);
+      } else {
+        slipCell.append(makeNode('span', '', '—'));
+      }
+      tr.append(slipCell);
+
+      const actions = makeNode('td');
+      const remove = makeNode('button', 'order-button order-button--danger order-button--small', t('payment.delete'));
+      remove.type = 'button';
+      remove.dataset.fxPaymentDelete = payment.id;
+      actions.append(remove);
+      tr.append(actions);
+      body.append(tr);
+    });
+    table.append(body);
+    els.fxPayments.append(makeNode('p', 'order-eyebrow', '付款记录'), table);
+  }
+
+  // 当前订单下每个工厂批次一行：工厂、总款、提点、应付、已付、未付。
+  function renderFactoryOverview() {
+    if (!els.fxOverview) return;
+    els.fxOverview.replaceChildren();
+    const orderId = els.fxOrder.value;
+    const batches = orderId ? state.batches.filter((batch) => batch.order_id === orderId) : [];
+    els.fxOverview.hidden = batches.length === 0;
+    if (!batches.length) return;
+
+    const table = makeNode('table', 'order-table');
+    const thead = makeNode('thead');
+    const head = makeNode('tr');
+    ['fx.colFactory', 'fx.colContract', 'fx.colCommission', 'fx.colPayable', 'fx.colPaid', 'fx.colOutstanding']
+      .forEach((key) => head.append(makeNode('th', '', t(key))));
+    thead.append(head);
+    table.append(thead);
+
+    const body = makeNode('tbody');
+    batches.forEach((batch) => {
+      const totals = factoryTotals(factorySettlementFor(batch.id));
+      const currency = totals ? totals.currency : 'CNY';
+      const tr = makeNode('tr');
+      tr.append(makeNode('td', 'admin-ltr', batch.factory_code));
+      tr.append(makeNode('td', 'admin-ltr', totals ? formatMoney(totals.contract, currency) : '—'));
+      tr.append(makeNode('td', 'admin-ltr', totals ? formatMoney(totals.commission, currency) : '—'));
+      tr.append(makeNode('td', 'admin-ltr', totals ? formatMoney(totals.payable, currency) : '—'));
+      tr.append(makeNode('td', 'admin-ltr', totals ? formatMoney(totals.paid, currency) : '—'));
+      tr.append(makeNode('td', 'admin-ltr', totals ? formatMoney(totals.outstanding, currency) : '—'));
+      body.append(tr);
+    });
+    table.append(body);
+    els.fxOverview.append(makeNode('p', 'order-eyebrow', '本订单各工厂概览'), table);
+  }
+
+  function fillFactoryForm() {
+    if (!els.fxOrder) return;
+    const settlement = currentFactorySettlement();
+    const hasContract = settlement && settlement.contract_amount !== null && settlement.contract_amount !== undefined;
+    const hasCommission = settlement && settlement.commission_amount !== null && settlement.commission_amount !== undefined;
+    els.fxContract.value = hasContract ? String(settlement.contract_amount) : '';
+    els.fxRate.value = settlement ? String(Number(settlement.commission_rate) || 0) : '0';
+    els.fxMode.value = settlement && settlement.commission_mode === 'charge' ? 'charge' : 'rebate';
+    els.fxCommission.value = hasCommission ? String(settlement.commission_amount) : '';
+    els.fxCurrency.value = settlement && settlement.currency ? settlement.currency : 'CNY';
+    els.fxNote.value = settlement && settlement.note ? settlement.note : '';
+    els.fxAmount.value = '';
+    els.fxPaidOn.value = today();
+    els.fxMethod.value = '';
+    els.fxReference.value = '';
+    els.fxPayNote.value = '';
+    els.fxSlip.value = '';
+    hideStatus(els.fxStatus);
+    hideStatus(els.fxPayStatus);
+    renderFactorySummary();
+    renderFactoryPayments();
+    renderFactoryOverview();
+  }
+
+  function renderFactoryBatches(selectedValue) {
+    const orderId = els.fxOrder.value;
+    const batches = state.batches.filter((batch) => batch.order_id === orderId);
+    replaceOptions(els.fxBatch, batches.map((batch) => ({ value: batch.id, label: batch.factory_code })),
+      batches.length ? t('fx.selectBatch') : t('fx.noBatch'), selectedValue);
+    fillFactoryForm();
+  }
+
+  function renderFactoryChoices() {
+    if (!els.fxOrder) return;
+    const orderOptions = state.orders.map((order) => ({ value: order.id, label: orderLabel(order) }));
+    replaceOptions(els.fxOrder, orderOptions, t('fx.selectOrder'));
+    renderFactoryBatches();
   }
 
   // 客户访问记录：最近 60 条，最新的在最上面。
@@ -1683,6 +1986,149 @@
     showStatus(els.paymentStatus, 'success', t('payment.deleted'));
   }
 
+  async function handleFactorySave() {
+    if (!requireAdmin()) return;
+    const orderId = els.fxOrder.value;
+    const batchId = els.fxBatch.value;
+    if (!orderId || !batchId) {
+      showStatus(els.fxStatus, 'error', t('fx.needSelection'));
+      return;
+    }
+    const contract = numberOrNull(els.fxContract.value);
+    if (contract !== null && contract < 0) {
+      showStatus(els.fxStatus, 'error', t('fx.invalidContract'));
+      els.fxContract.focus();
+      return;
+    }
+    const rate = numberOrNull(els.fxRate.value);
+    const rateValue = rate === null ? 0 : rate;
+    if (rateValue < 0 || rateValue > 100) {
+      showStatus(els.fxStatus, 'error', t('fx.invalidRate'));
+      els.fxRate.focus();
+      return;
+    }
+    const commission = numberOrNull(els.fxCommission.value);
+    if (commission !== null && commission < 0) {
+      showStatus(els.fxStatus, 'error', t('fx.invalidCommission'));
+      els.fxCommission.focus();
+      return;
+    }
+    const payload = {
+      order_id: orderId,
+      factory_batch_id: batchId,
+      contract_amount: contract,
+      commission_rate: rateValue,
+      commission_mode: els.fxMode.value === 'charge' ? 'charge' : 'rebate',
+      commission_amount: commission,
+      currency: (els.fxCurrency.value.trim() || 'CNY').toUpperCase(),
+      note: nullable(els.fxNote.value)
+    };
+
+    els.fxSave.disabled = true;
+    showStatus(els.fxStatus, 'loading', t('fx.saving'));
+    try {
+      const saved = await state.client.from('factory_settlements')
+        .upsert(payload, { onConflict: 'factory_batch_id' });
+      if (saved.error) throw saved.error;
+      await loadDashboard();
+      els.fxOrder.value = orderId;
+      renderFactoryBatches(batchId);
+      showStatus(els.fxStatus, 'success', t('fx.saved'));
+    } catch (error) {
+      showStatus(els.fxStatus, 'error', errorWith(t('fx.saveFailed'), error));
+    } finally {
+      els.fxSave.disabled = false;
+    }
+  }
+
+  async function handleFactoryPayment() {
+    if (!requireAdmin()) return;
+    const orderId = els.fxOrder.value;
+    const settlement = currentFactorySettlement();
+    if (!orderId || !els.fxBatch.value || !settlement) {
+      showStatus(els.fxPayStatus, 'error', t('fx.paymentNeedsSettlement'));
+      return;
+    }
+    const amount = numberOrNull(els.fxAmount.value);
+    if (amount === null || amount <= 0) {
+      showStatus(els.fxPayStatus, 'error', t('fx.paymentInvalid'));
+      els.fxAmount.focus();
+      return;
+    }
+    const slipFile = els.fxSlip.files[0];
+    if (slipFile && !isPdf(slipFile) && !isImage(slipFile)) {
+      showStatus(els.fxPayStatus, 'error', t('fx.slipInvalid'));
+      return;
+    }
+
+    els.fxAddPayment.disabled = true;
+    showStatus(els.fxPayStatus, 'loading', t('fx.paymentSaving'));
+    try {
+      let slipFileId = null;
+      if (slipFile) {
+        const path = orderId + '/' + crypto.randomUUID() + '-' + safeFileName(slipFile.name);
+        const uploaded = await state.client.storage.from(BUCKET).upload(path, slipFile, {
+          contentType: slipFile.type || undefined,
+          upsert: false
+        });
+        if (uploaded.error) throw uploaded.error;
+        // 内部水单必须标为 internal，否则会出现在客户订单页与分享链接中。
+        const fileRecord = await state.client.from('order_files').insert({
+          order_id: orderId,
+          progress_update_id: null,
+          kind: 'factory_payment',
+          storage_path: path,
+          original_name: slipFile.name,
+          mime_type: slipFile.type || null,
+          size_bytes: slipFile.size,
+          visibility: 'internal'
+        }).select('id').single();
+        if (fileRecord.error) throw fileRecord.error;
+        slipFileId = fileRecord.data.id;
+      }
+
+      const inserted = await state.client.from('factory_payments').insert({
+        settlement_id: settlement.id,
+        amount,
+        paid_on: els.fxPaidOn.value || null,
+        method: nullable(els.fxMethod.value),
+        reference: nullable(els.fxReference.value),
+        note: nullable(els.fxPayNote.value),
+        slip_file_id: slipFileId
+      });
+      if (inserted.error) throw inserted.error;
+
+      const batchId = settlement.factory_batch_id;
+      await loadDashboard();
+      els.fxOrder.value = orderId;
+      renderFactoryBatches(batchId);
+      showStatus(els.fxPayStatus, 'success', t('fx.paymentSaved'));
+    } catch (error) {
+      showStatus(els.fxPayStatus, 'error', errorWith(t('fx.paymentFailed'), error));
+    } finally {
+      els.fxAddPayment.disabled = false;
+    }
+  }
+
+  async function handleFactoryPaymentAction(event) {
+    const button = event.target.closest('button[data-fx-payment-delete]');
+    if (!button || !requireAdmin()) return;
+    if (!window.confirm(t('fx.paymentConfirmDelete'))) return;
+    button.disabled = true;
+    const result = await state.client.from('factory_payments').delete().eq('id', button.dataset.fxPaymentDelete);
+    if (result.error) {
+      showStatus(els.fxPayStatus, 'error', errorWith(t('fx.paymentDeleteFailed'), result.error));
+      button.disabled = false;
+      return;
+    }
+    const orderId = els.fxOrder.value;
+    const batchId = els.fxBatch.value;
+    await loadDashboard();
+    els.fxOrder.value = orderId;
+    renderFactoryBatches(batchId);
+    showStatus(els.fxPayStatus, 'success', t('fx.paymentDeleted'));
+  }
+
   function bindEvents() {
     els.authForm.addEventListener('submit', handleLogin);
     els.headerSignout.addEventListener('click', signOut);
@@ -1710,6 +2156,15 @@
     els.claimId.addEventListener('change', fillClaimForm);
     els.paymentAdd.addEventListener('click', handleAddPayment);
     els.paymentList.addEventListener('click', handlePaymentAction);
+    els.fxSave.addEventListener('click', handleFactorySave);
+    els.fxAddPayment.addEventListener('click', handleFactoryPayment);
+    els.fxPayments.addEventListener('click', handleFactoryPaymentAction);
+    els.fxOrder.addEventListener('change', () => renderFactoryBatches(''));
+    els.fxBatch.addEventListener('change', fillFactoryForm);
+    [els.fxContract, els.fxRate, els.fxCommission, els.fxCurrency].forEach((field) => {
+      field.addEventListener('input', renderFactorySummary);
+    });
+    els.fxMode.addEventListener('change', renderFactorySummary);
     els.progressForm.addEventListener('submit', handleProgress);
     els.shipmentForm.addEventListener('submit', handleShipment);
 

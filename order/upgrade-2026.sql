@@ -18,7 +18,73 @@ alter table public.order_files
     drop constraint if exists order_files_kind_check;
 alter table public.order_files
     add constraint order_files_kind_check check (
-        kind in ('pi', 'production', 'inspection', 'loading', 'packing_list', 'bl', 'qc', 'payment', 'other')
+        kind in ('pi', 'production', 'inspection', 'loading', 'packing_list', 'bl', 'qc', 'payment', 'factory_payment', 'other')
+    );
+
+-- 文件可见范围：customer 表示客户与分享链接可见；internal 仅管理员可见
+-- （例如工厂付款水单、工厂对账资料）。旧文件默认 customer，保持原行为。
+alter table public.order_files
+    add column if not exists visibility text not null default 'customer';
+alter table public.order_files
+    drop constraint if exists order_files_visibility_check;
+alter table public.order_files
+    add constraint order_files_visibility_check check (visibility in ('customer', 'internal'));
+
+-- 文件访问判断：只对客户可见文件开放，内部文件即使有订单权限也必须拒绝。
+create or replace function public.can_access_order_file(object_name text)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+set row_security = off
+as $$
+declare
+    path_order_id uuid;
+begin
+    path_order_id := (split_part(object_name, '/', 1))::uuid;
+    return coalesce(
+        public.can_access_order(path_order_id)
+        and exists (
+            select 1
+            from public.order_files as f
+            where f.storage_path = object_name
+              and f.order_id = path_order_id
+              and f.visibility = 'customer'
+              and (
+                  f.progress_update_id is null
+                  or exists (
+                      select 1
+                      from public.progress_updates as pu
+                      where pu.id = f.progress_update_id
+                        and pu.published_at is not null
+                  )
+              )
+        ),
+        false
+    );
+exception
+    when others then
+        return false;
+end;
+$$;
+
+-- 客户只能读取客户可见文件；内部水单不进入客户会话。
+drop policy if exists order_files_select_accessible on public.order_files;
+create policy order_files_select_accessible
+    on public.order_files for select to authenticated
+    using (
+        visibility = 'customer'
+        and public.can_access_order(order_id)
+        and (
+            progress_update_id is null
+            or exists (
+                select 1
+                from public.progress_updates as pu
+                where pu.id = order_files.progress_update_id
+                  and pu.published_at is not null
+            )
+        )
     );
 
 -- 客户付款记录：定金、尾款及其他款项，可关联一张水单文件。
@@ -237,6 +303,7 @@ as $$
             ) order by f.created_at)
             from public.order_files as f
             where exists (select 1 from shared as s where s.id = f.order_id)
+              and f.visibility = 'customer'
               and (
                   f.progress_update_id is null
                   or exists (
@@ -380,6 +447,72 @@ revoke select, update, delete on public.after_sales_claims from anon;
 -- 付款记录只允许登录客户读取、管理员维护；匿名分享页通过 get_shared_order 读取。
 grant select, insert, update, delete on public.order_payments to authenticated;
 revoke all on public.order_payments from anon;
+
+-- 工厂账目（内部）：每个工厂批次一条结算单，记录工厂总款、提点与币种。
+create table if not exists public.factory_settlements (
+    id uuid primary key default gen_random_uuid(),
+    order_id uuid not null references public.orders(id) on delete cascade,
+    factory_batch_id uuid not null references public.factory_batches(id) on delete cascade,
+    contract_amount numeric
+        constraint factory_settlements_contract_check check (contract_amount is null or contract_amount >= 0),
+    commission_rate numeric not null default 0
+        constraint factory_settlements_rate_check check (commission_rate >= 0 and commission_rate <= 100),
+    commission_mode text not null default 'rebate'
+        constraint factory_settlements_mode_check check (commission_mode in ('rebate', 'charge')),
+    commission_amount numeric
+        constraint factory_settlements_commission_check check (commission_amount is null or commission_amount >= 0),
+    currency text not null default 'CNY',
+    note text,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now(),
+    constraint factory_settlements_batch_key unique (factory_batch_id)
+);
+
+create index if not exists factory_settlements_order_idx
+    on public.factory_settlements (order_id);
+
+-- 工厂付款批次：时间、金额、方式、参考号与内部水单。
+create table if not exists public.factory_payments (
+    id uuid primary key default gen_random_uuid(),
+    settlement_id uuid not null references public.factory_settlements(id) on delete cascade,
+    amount numeric not null
+        constraint factory_payments_amount_check check (amount > 0),
+    paid_on date,
+    method text,
+    reference text,
+    note text,
+    slip_file_id uuid references public.order_files(id) on delete set null,
+    created_at timestamptz not null default now()
+);
+
+create index if not exists factory_payments_settlement_idx
+    on public.factory_payments (settlement_id, paid_on);
+
+alter table public.factory_settlements enable row level security;
+alter table public.factory_payments enable row level security;
+
+drop trigger if exists factory_settlements_set_updated_at on public.factory_settlements;
+create trigger factory_settlements_set_updated_at
+    before update on public.factory_settlements
+    for each row execute function public.set_updated_at();
+
+-- 工厂账目仅管理员可读写；客户与匿名访问一律不可见。
+drop policy if exists factory_settlements_admin_all on public.factory_settlements;
+create policy factory_settlements_admin_all
+    on public.factory_settlements for all to authenticated
+    using (public.is_admin())
+    with check (public.is_admin());
+
+drop policy if exists factory_payments_admin_all on public.factory_payments;
+create policy factory_payments_admin_all
+    on public.factory_payments for all to authenticated
+    using (public.is_admin())
+    with check (public.is_admin());
+
+grant select, insert, update, delete on public.factory_settlements to authenticated;
+grant select, insert, update, delete on public.factory_payments to authenticated;
+revoke all on public.factory_settlements from anon;
+revoke all on public.factory_payments from anon;
 
 commit;
 

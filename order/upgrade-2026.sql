@@ -350,6 +350,30 @@ as $$
             from public.order_payments as p
             left join public.order_files as f on f.id = p.slip_file_id
             where exists (select 1 from shared as s where s.id = p.order_id)
+        ), '[]'::jsonb),
+        'factory_bills', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                'id', fb.id,
+                'factory_batch_id', fb.factory_batch_id,
+                'factory_code', b.factory_code,
+                'amount', fb.amount,
+                'currency', fb.currency,
+                'note', fb.note,
+                'payments', coalesce((
+                    select jsonb_agg(jsonb_build_object(
+                        'kind', bp.kind,
+                        'amount', bp.amount,
+                        'paid_on', bp.paid_on,
+                        'method', bp.method,
+                        'note', bp.note
+                    ) order by bp.paid_on nulls last, bp.created_at)
+                    from public.factory_bill_payments as bp
+                    where bp.bill_id = fb.id
+                ), '[]'::jsonb)
+            ) order by b.factory_code)
+            from public.factory_bills as fb
+            join public.factory_batches as b on b.id = fb.factory_batch_id
+            where exists (select 1 from shared as s where s.id = fb.order_id)
         ), '[]'::jsonb)
     );
 $$;
@@ -570,6 +594,79 @@ $$;
 
 revoke all on function public.get_shared_factory_settlement(uuid) from public;
 grant execute on function public.get_shared_factory_settlement(uuid) to anon, authenticated;
+
+-- 客户账单（对客口径）：每家工厂一条，金额由管理员手动填写。
+-- 本表只保存客户可见金额，不含工厂成本、提点或内部水单。
+create table if not exists public.factory_bills (
+    id uuid primary key default gen_random_uuid(),
+    order_id uuid not null references public.orders(id) on delete cascade,
+    factory_batch_id uuid not null references public.factory_batches(id) on delete cascade,
+    amount numeric
+        constraint factory_bills_amount_check check (amount is null or amount >= 0),
+    currency text not null default 'CNY',
+    note text,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now(),
+    constraint factory_bills_batch_key unique (factory_batch_id)
+);
+
+create index if not exists factory_bills_order_idx
+    on public.factory_bills (order_id);
+
+-- 客户侧付款记录：客户直接付给工厂的定金/尾款也记在这里，仅客户可见。
+create table if not exists public.factory_bill_payments (
+    id uuid primary key default gen_random_uuid(),
+    bill_id uuid not null references public.factory_bills(id) on delete cascade,
+    order_id uuid not null references public.orders(id) on delete cascade,
+    kind text not null default 'deposit'
+        constraint factory_bill_payments_kind_check check (kind in ('deposit', 'balance', 'other')),
+    amount numeric not null
+        constraint factory_bill_payments_amount_check check (amount > 0),
+    paid_on date,
+    method text,
+    note text,
+    created_at timestamptz not null default now()
+);
+
+create index if not exists factory_bill_payments_bill_idx
+    on public.factory_bill_payments (bill_id, paid_on);
+create index if not exists factory_bill_payments_order_idx
+    on public.factory_bill_payments (order_id);
+
+alter table public.factory_bills enable row level security;
+alter table public.factory_bill_payments enable row level security;
+
+drop trigger if exists factory_bills_set_updated_at on public.factory_bills;
+create trigger factory_bills_set_updated_at
+    before update on public.factory_bills
+    for each row execute function public.set_updated_at();
+
+drop policy if exists factory_bills_admin_all on public.factory_bills;
+create policy factory_bills_admin_all
+    on public.factory_bills for all to authenticated
+    using (public.is_admin())
+    with check (public.is_admin());
+
+drop policy if exists factory_bills_select_accessible on public.factory_bills;
+create policy factory_bills_select_accessible
+    on public.factory_bills for select to authenticated
+    using (public.can_access_order(order_id));
+
+drop policy if exists factory_bill_payments_admin_all on public.factory_bill_payments;
+create policy factory_bill_payments_admin_all
+    on public.factory_bill_payments for all to authenticated
+    using (public.is_admin())
+    with check (public.is_admin());
+
+drop policy if exists factory_bill_payments_select_accessible on public.factory_bill_payments;
+create policy factory_bill_payments_select_accessible
+    on public.factory_bill_payments for select to authenticated
+    using (public.can_access_order(order_id));
+
+grant select, insert, update, delete on public.factory_bills to authenticated;
+grant select, insert, update, delete on public.factory_bill_payments to authenticated;
+revoke all on public.factory_bills from anon;
+revoke all on public.factory_bill_payments from anon;
 
 commit;
 

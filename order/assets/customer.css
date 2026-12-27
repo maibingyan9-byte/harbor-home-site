@@ -338,6 +338,33 @@
 .detail-fact dt { margin-bottom: 3px; color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .detail-fact dd { margin: 0; color: var(--ink); font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
 .detail-fact--wide { grid-column: 1 / -1; }
+
+/* 客户可见的工厂账单 */
+.factory-bill-facts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 10px;
+}
+.factory-bill-facts .detail-fact dd { font-size: 12.5px; }
+.detail-bill-note {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--sand);
+  color: var(--body);
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.detail-factory-bills .factory-group + .factory-group {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.detail-factory-bills .items-table-wrap { margin-top: 12px; }
+@media (max-width: 620px) {
+  .factory-bill-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .detail-note { margin-top: 18px; padding: 15px 16px; border-inline-start: 3px solid var(--accent); border-radius: 0 10px 10px 0; background: var(--sand); }
 .detail-note strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 12px; }
 .detail-note p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }

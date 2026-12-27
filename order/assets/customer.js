@@ -52,6 +52,17 @@
       paymentDeposit: 'Deposit',
       paymentBalance: 'Balance',
       paymentOther: 'Other payment',
+      billTitle: 'Factory payment breakdown',
+      billDescription: 'Customer-facing amount and deposit / balance payments per factory. Some payments may be made directly to the factory.',
+      billFactory: 'Factory',
+      billAmount: 'Customer amount',
+      billPaid: 'Paid',
+      billOutstanding: 'Remaining',
+      billProgress: 'Production completed',
+      billProgressValue: '{completed} / {quantity} completed · {percent}%',
+      billNoPayments: 'No payments recorded for this factory yet.',
+      billMethod: 'Method',
+      billTotalAmount: 'Total customer amount',
       orderDetailsRegion: 'Order details',
       orderOverview: 'Order overview',
       clientOrder: 'Client order',
@@ -181,6 +192,17 @@
       paymentDeposit: 'دفعة مقدمة',
       paymentBalance: 'الرصيد',
       paymentOther: 'دفعة أخرى',
+      billTitle: 'تفاصيل مدفوعات المصانع',
+      billDescription: 'المبلغ المتفق عليه مع العميل ومدفوعات الدفعة المقدمة والرصيد لكل مصنع. قد تُدفع بعض المبالغ مباشرة إلى المصنع.',
+      billFactory: 'المصنع',
+      billAmount: 'مبلغ العميل',
+      billPaid: 'المدفوع',
+      billOutstanding: 'المتبقي',
+      billProgress: 'إنجاز الإنتاج',
+      billProgressValue: 'تم إنجاز {completed} من {quantity} · {percent}%',
+      billNoPayments: 'لا توجد مدفوعات مسجلة لهذا المصنع بعد.',
+      billMethod: 'طريقة الدفع',
+      billTotalAmount: 'إجمالي مبلغ العميل',
       orderDetailsRegion: 'تفاصيل الطلب',
       orderOverview: 'نظرة عامة على الطلب',
       clientOrder: 'طلب العميل',
@@ -310,6 +332,17 @@
             "paymentDeposit": "Предоплата",
             "paymentBalance": "Остаток",
             "paymentOther": "Другой платёж",
+            "billTitle": "Платежи по фабрикам",
+            "billDescription": "Согласованная с клиентом сумма и платежи (предоплата/остаток) по каждой фабрике. Часть платежей может быть перечислена напрямую фабрике.",
+            "billFactory": "Фабрика",
+            "billAmount": "Сумма для клиента",
+            "billPaid": "Оплачено",
+            "billOutstanding": "Остаток",
+            "billProgress": "Готовность производства",
+            "billProgressValue": "Выполнено {completed} из {quantity} · {percent}%",
+            "billNoPayments": "По этой фабрике платежи пока не записаны.",
+            "billMethod": "Способ",
+            "billTotalAmount": "Общая сумма для клиента",
             "orderDetailsRegion": "Детали заказа",
             "orderOverview": "Обзор заказа",
             "clientOrder": "Заказ клиента",
@@ -1098,14 +1131,16 @@
   }
 
   async function fetchOrderDetail(orderId) {
-    const [orderResult, batchResult, itemResult, updateResult, fileResult, shipmentResult, paymentResult] = await Promise.all([
+    const [orderResult, batchResult, itemResult, updateResult, fileResult, shipmentResult, paymentResult, billResult, billPaymentResult] = await Promise.all([
       state.client.from('orders').select(ORDER_SELECT).eq('id', orderId).single(),
       state.client.from('factory_batches').select('id,order_id,factory_code').eq('order_id', orderId).order('factory_code', { ascending: true }),
       state.client.from('order_items').select('id,order_id,factory_batch_id,model,description_en,description_ar,color,wattage,size_info,quantity,completed_quantity,unit,status').eq('order_id', orderId).order('model', { ascending: true }),
       state.client.from('progress_updates').select('id,order_id,factory_batch_id,stage,title_en,title_ar,note_en,note_ar,occurred_on,published_at').eq('order_id', orderId).not('published_at', 'is', null).order('occurred_on', { ascending: true }).order('created_at', { ascending: true }),
       state.client.from('order_files').select('id,order_id,progress_update_id,kind,storage_path,original_name,mime_type,size_bytes,created_at').eq('order_id', orderId).order('created_at', { ascending: true }),
       state.client.from('shipments').select('id,order_id,vessel_name,voyage,container_no,bl_no,etd,eta,current_location,carrier_tracking_url,status,last_updated').eq('order_id', orderId).order('last_updated', { ascending: false }),
-      state.client.from('order_payments').select('id,order_id,kind,amount,currency,paid_on,method,reference,note_en,note_ar,note_ru,slip_file_id,created_at').eq('order_id', orderId).order('paid_on', { ascending: true })
+      state.client.from('order_payments').select('id,order_id,kind,amount,currency,paid_on,method,reference,note_en,note_ar,note_ru,slip_file_id,created_at').eq('order_id', orderId).order('paid_on', { ascending: true }),
+      state.client.from('factory_bills').select('id,order_id,factory_batch_id,amount,currency,note,created_at').eq('order_id', orderId),
+      state.client.from('factory_bill_payments').select('id,bill_id,order_id,kind,amount,paid_on,method,note,created_at').eq('order_id', orderId).order('paid_on', { ascending: true })
     ]);
 
     if (orderResult.error) throw orderResult.error;
@@ -1121,6 +1156,9 @@
     const shipments = unwrap(shipmentResult);
     // 付款记录属于新升级表；尚未执行升级脚本时不影响其余订单内容。
     const payments = paymentResult.error ? [] : unwrap(paymentResult);
+    // 客户账单同理：表不存在时按空数组处理。
+    const factoryBills = billResult.error ? [] : unwrap(billResult);
+    const factoryBillPayments = billPaymentResult.error ? [] : unwrap(billPaymentResult);
     const updateIds = updates.map((update) => update.id);
     let links = [];
     if (updateIds.length) {
@@ -1131,7 +1169,7 @@
       links = unwrap(linkResult);
     }
     const signedFiles = await Promise.all(files.map(signPrivateFile));
-    return { order: orderResult.data, batches, items, updates, files: signedFiles, shipments, links, payments };
+    return { order: orderResult.data, batches, items, updates, files: signedFiles, shipments, links, payments, factoryBills, factoryBillPayments };
   }
 
   async function selectOrder(orderId) {
@@ -1624,6 +1662,99 @@
     return section;
   }
 
+  // 客户可见的工厂账单：只有对客金额、定金/尾款记录与生产进度，不含工厂成本与提点。
+  function renderFactoryBills(detail) {
+    const codeOf = (bill) => {
+      const batch = detail.batches.find((entry) => String(entry.id) === String(bill.factory_batch_id));
+      return bill.factory_code || (batch && batch.factory_code) || t('billFactory');
+    };
+    const bills = (detail.factoryBills || []).slice().sort((a, b) => codeOf(a).localeCompare(codeOf(b)));
+    if (!bills.length) return null;
+
+    const section = node('section', 'detail-section detail-factory-bills');
+    section.appendChild(sectionHeading(t('billTitle'), t('billDescription')));
+    const paymentsOf = (bill) => (detail.factoryBillPayments || [])
+      .filter((payment) => String(payment.bill_id) === String(bill.id));
+    const currencies = Array.from(new Set(bills.map((bill) => String(bill.currency || detail.order.currency || '').toUpperCase())));
+    if (currencies.length === 1) {
+      const currency = currencies[0];
+      const totalAmount = bills.reduce((sum, bill) => sum + (bill.amount === null || bill.amount === undefined ? 0 : Number(bill.amount) || 0), 0);
+      const totalPaid = bills.reduce((sum, bill) => sum + paymentsOf(bill)
+        .reduce((inner, payment) => inner + (Number(payment.amount) || 0), 0), 0);
+      const totals = node('dl', 'detail-facts factory-bill-facts');
+      append(totals,
+        fact(t('billTotalAmount'), formatAmount(totalAmount, currency)),
+        fact(t('billPaid'), formatAmount(totalPaid, currency)),
+        fact(t('billOutstanding'), formatAmount(Math.max(0, totalAmount - totalPaid), currency))
+      );
+      section.appendChild(totals);
+    }
+    const groups = node('div', 'factory-groups');
+
+    bills.forEach((bill) => {
+      const payments = (detail.factoryBillPayments || [])
+        .filter((payment) => String(payment.bill_id) === String(bill.id))
+        .sort((a, b) => String(a.paid_on || '').localeCompare(String(b.paid_on || '')));
+      const currency = String(bill.currency || detail.order.currency || '').toUpperCase();
+      const amount = bill.amount === null || bill.amount === undefined ? null : Number(bill.amount);
+      const paid = payments.reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+      const items = detail.items.filter((item) => String(item.factory_batch_id) === String(bill.factory_batch_id));
+      const quantity = items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+      const completed = items.reduce((sum, item) => sum + (Number(item.completed_quantity) || 0), 0);
+
+      const group = node('section', 'factory-group');
+      const head = node('div', 'factory-group__head');
+      head.appendChild(node('div', 'factory-code', codeOf(bill)));
+      if (quantity > 0) {
+        const percent = Math.max(0, Math.min(100, Math.round((completed / quantity) * 100)));
+        head.appendChild(node('span', 'factory-totals', fill(t('billProgressValue'), {
+          completed: completed.toLocaleString(locale()),
+          quantity: quantity.toLocaleString(locale()),
+          percent: percent
+        })));
+      }
+      group.appendChild(head);
+
+      const facts = node('dl', 'detail-facts factory-bill-facts');
+      append(facts,
+        fact(t('billAmount'), amount === null ? t('notAvailable') : formatAmount(amount, currency)),
+        fact(t('billPaid'), formatAmount(paid, currency)),
+        fact(t('billOutstanding'), amount === null ? t('notAvailable') : formatAmount(Math.max(0, amount - paid), currency))
+      );
+      group.appendChild(facts);
+      if (bill.note) group.appendChild(node('p', 'detail-bill-note', bill.note));
+
+      if (!payments.length) {
+        group.appendChild(node('p', 'detail-inline-empty', t('billNoPayments')));
+      } else {
+        const tableWrap = node('div', 'items-table-wrap');
+        const table = node('table', 'items-table payment-table');
+        const thead = node('thead');
+        const headRow = node('tr');
+        [t('paymentDate'), t('paymentType'), t('paymentAmount'), t('billMethod')]
+          .forEach((label) => headRow.appendChild(node('th', '', label)));
+        thead.appendChild(headRow);
+        const tbody = node('tbody');
+        payments.forEach((payment) => {
+          const row = node('tr');
+          row.appendChild(node('td', '', payment.paid_on ? formatDate(payment.paid_on) : t('notAvailable')));
+          row.appendChild(node('td', '', paymentKindLabel(payment.kind)));
+          row.appendChild(node('td', '', formatAmount(payment.amount, bill.currency || currency)));
+          row.appendChild(node('td', 'item-description', [payment.method, payment.note].filter(Boolean).join(' · ') || t('notAvailable')));
+          tbody.appendChild(row);
+        });
+        append(table, thead, tbody);
+        tableWrap.appendChild(table);
+        group.appendChild(tableWrap);
+      }
+
+      groups.appendChild(group);
+    });
+
+    section.appendChild(groups);
+    return section;
+  }
+
   function renderTimeline(detail) {
     const section = node('section', 'detail-section');
     section.appendChild(sectionHeading(t('timelineTitle'), t('timelineDescription')));
@@ -1723,6 +1854,7 @@
       renderItems(detail),
       renderDocuments(detail),
       renderPayments(detail),
+      renderFactoryBills(detail),
       renderTimeline(detail),
       renderShipments(detail)
     );

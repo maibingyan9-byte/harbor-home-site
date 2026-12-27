@@ -76,6 +76,17 @@
       paymentDeposit: 'Deposit',
       paymentBalance: 'Balance',
       paymentOther: 'Other payment',
+      billTitle: 'Factory payment breakdown',
+      billDescription: 'Customer-facing amount and deposit / balance payments per factory. Some payments may be made directly to the factory.',
+      billFactory: 'Factory',
+      billAmount: 'Customer amount',
+      billPaid: 'Paid',
+      billOutstanding: 'Remaining',
+      billProgress: 'Production completed',
+      billProgressValue: '{completed} / {quantity} completed · {percent}%',
+      billNoPayments: 'No payments recorded for this factory yet.',
+      billMethod: 'Method',
+      billTotalAmount: 'Total customer amount',
       shipmentsTitle: 'Shipment details',
       shipmentsDescription: 'Latest carrier schedule, container and tracking information for this order.',
       noShipments: 'Shipment details will appear here after booking is confirmed.',
@@ -192,6 +203,17 @@
       paymentDeposit: 'دفعة مقدمة',
       paymentBalance: 'الرصيد',
       paymentOther: 'دفعة أخرى',
+      billTitle: 'تفاصيل مدفوعات المصانع',
+      billDescription: 'المبلغ المتفق عليه مع العميل ومدفوعات الدفعة المقدمة والرصيد لكل مصنع. قد تُدفع بعض المبالغ مباشرة إلى المصنع.',
+      billFactory: 'المصنع',
+      billAmount: 'مبلغ العميل',
+      billPaid: 'المدفوع',
+      billOutstanding: 'المتبقي',
+      billProgress: 'إنجاز الإنتاج',
+      billProgressValue: 'تم إنجاز {completed} من {quantity} · {percent}%',
+      billNoPayments: 'لا توجد مدفوعات مسجلة لهذا المصنع بعد.',
+      billMethod: 'طريقة الدفع',
+      billTotalAmount: 'إجمالي مبلغ العميل',
       shipmentsTitle: 'تفاصيل الشحنة',
       shipmentsDescription: 'أحدث جدول لشركة الشحن ومعلومات الحاوية والتتبع لهذا الطلب.',
       noShipments: 'ستظهر تفاصيل الشحنة هنا بعد تأكيد الحجز.',
@@ -308,6 +330,17 @@
       paymentDeposit: 'Предоплата',
       paymentBalance: 'Остаток',
       paymentOther: 'Другой платёж',
+      billTitle: 'Платежи по фабрикам',
+      billDescription: 'Согласованная с клиентом сумма и платежи (предоплата/остаток) по каждой фабрике. Часть платежей может быть перечислена напрямую фабрике.',
+      billFactory: 'Фабрика',
+      billAmount: 'Сумма для клиента',
+      billPaid: 'Оплачено',
+      billOutstanding: 'Остаток',
+      billProgress: 'Готовность производства',
+      billProgressValue: 'Выполнено {completed} из {quantity} · {percent}%',
+      billNoPayments: 'По этой фабрике платежи пока не записаны.',
+      billMethod: 'Способ',
+      billTotalAmount: 'Общая сумма для клиента',
       shipmentsTitle: 'Данные об отгрузке',
       shipmentsDescription: 'Актуальное расписание перевозчика, данные контейнеров и отслеживание по этому заказу.',
       noShipments: 'Данные об отгрузке появятся здесь после подтверждения букинга.',
@@ -926,6 +959,98 @@
     return section;
   }
 
+  // 客户可见的工厂账单：只有对客金额、定金/尾款记录与生产进度。
+  function renderFactoryBills(detail) {
+    const codeOf = (bill) => {
+      const batch = detail.batches.find((entry) => String(entry.id) === String(bill.factory_batch_id));
+      return bill.factory_code || (batch && batch.factory_code) || t('billFactory');
+    };
+    const bills = (detail.factoryBills || []).slice().sort((a, b) => codeOf(a).localeCompare(codeOf(b)));
+    if (!bills.length) return null;
+
+    const section = node('section', 'detail-section detail-factory-bills');
+    section.appendChild(sectionHeading(t('billTitle'), t('billDescription')));
+    const paymentsOf = (bill) => (Array.isArray(bill.payments) ? bill.payments : []);
+    const currencies = Array.from(new Set(bills.map((bill) => String(bill.currency || detail.order.currency || '').toUpperCase())));
+    if (currencies.length === 1) {
+      const currency = currencies[0];
+      const totalAmount = bills.reduce((sum, bill) => sum + (bill.amount === null || bill.amount === undefined ? 0 : Number(bill.amount) || 0), 0);
+      const totalPaid = bills.reduce((sum, bill) => sum + paymentsOf(bill)
+        .reduce((inner, payment) => inner + (Number(payment.amount) || 0), 0), 0);
+      const totals = node('dl', 'detail-facts factory-bill-facts');
+      append(totals,
+        fact(t('billTotalAmount'), formatAmount(totalAmount, currency)),
+        fact(t('billPaid'), formatAmount(totalPaid, currency)),
+        fact(t('billOutstanding'), formatAmount(Math.max(0, totalAmount - totalPaid), currency))
+      );
+      section.appendChild(totals);
+    }
+    const groups = node('div', 'factory-groups');
+
+    bills.forEach((bill) => {
+      const payments = (Array.isArray(bill.payments) ? bill.payments : [])
+        .slice()
+        .sort((a, b) => String(a.paid_on || '').localeCompare(String(b.paid_on || '')));
+      const currency = String(bill.currency || detail.order.currency || '').toUpperCase();
+      const amount = bill.amount === null || bill.amount === undefined ? null : Number(bill.amount);
+      const paid = payments.reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+      const items = detail.items.filter((item) => String(item.factory_batch_id) === String(bill.factory_batch_id));
+      const quantity = items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+      const completed = items.reduce((sum, item) => sum + (Number(item.completed_quantity) || 0), 0);
+
+      const group = node('section', 'factory-group');
+      const head = node('div', 'factory-group__head');
+      head.appendChild(node('div', 'factory-code', codeOf(bill)));
+      if (quantity > 0) {
+        const percent = Math.max(0, Math.min(100, Math.round((completed / quantity) * 100)));
+        head.appendChild(node('span', 'factory-totals', t('billProgressValue', {
+          completed: completed.toLocaleString(locale()),
+          quantity: quantity.toLocaleString(locale()),
+          percent: percent
+        })));
+      }
+      group.appendChild(head);
+
+      const facts = node('dl', 'detail-facts factory-bill-facts');
+      append(facts,
+        fact(t('billAmount'), amount === null ? t('notAvailable') : formatAmount(amount, currency)),
+        fact(t('billPaid'), formatAmount(paid, currency)),
+        fact(t('billOutstanding'), amount === null ? t('notAvailable') : formatAmount(Math.max(0, amount - paid), currency))
+      );
+      group.appendChild(facts);
+      if (bill.note) group.appendChild(node('p', 'detail-bill-note', bill.note));
+
+      if (!payments.length) {
+        group.appendChild(node('p', 'detail-inline-empty', t('billNoPayments')));
+      } else {
+        const tableWrap = node('div', 'items-table-wrap');
+        const table = node('table', 'items-table payment-table');
+        const thead = node('thead');
+        const headRow = node('tr');
+        [t('paymentDate'), t('paymentType'), t('paymentAmount'), t('billMethod')]
+          .forEach((label) => headRow.appendChild(node('th', '', label)));
+        thead.appendChild(headRow);
+        const tbody = node('tbody');
+        payments.forEach((payment) => {
+          const row = node('tr');
+          row.appendChild(node('td', '', payment.paid_on ? formatDate(payment.paid_on) : t('notAvailable')));
+          row.appendChild(node('td', '', paymentKindLabel(payment.kind)));
+          row.appendChild(node('td', '', formatAmount(payment.amount, bill.currency || currency)));
+          row.appendChild(node('td', 'item-description', [payment.method, payment.note].filter(Boolean).join(' · ') || t('notAvailable')));
+          tbody.appendChild(row);
+        });
+        append(table, thead, tbody);
+        tableWrap.appendChild(table);
+        group.appendChild(tableWrap);
+      }
+
+      groups.appendChild(group);
+    });
+
+    section.appendChild(groups);
+    return section;
+  }
+
   function renderDocuments(detail) {
     const section = node('section', 'detail-section detail-documents');
     section.appendChild(sectionHeading(t('documentsTitle'), t('documentsDescription')));
@@ -1016,6 +1141,7 @@
       renderItems(state.detail),
       renderTimeline(state.detail),
       renderPayments(state.detail),
+      renderFactoryBills(state.detail),
       renderDocuments(state.detail),
       renderShipments(state.detail)
     );
@@ -1076,7 +1202,8 @@
       links: Array.isArray(payload.links) ? payload.links : [],
       files: Array.isArray(payload.files) ? payload.files : [],
       shipments: Array.isArray(payload.shipments) ? payload.shipments : [],
-      payments: Array.isArray(payload.payments) ? payload.payments : []
+      payments: Array.isArray(payload.payments) ? payload.payments : [],
+      factoryBills: Array.isArray(payload.factory_bills) ? payload.factory_bills : []
     };
   }
 

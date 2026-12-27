@@ -176,6 +176,21 @@
     'fx.shareMissing': '请先保存该工厂的结算信息，再复制对账链接。',
     'fx.shareCopied': '工厂对账链接已复制，请发送给工厂。',
     'fx.shareCopyFailed': '复制失败，请手动选中链接后复制。',
+    'bill.customerAmount': '对客金额',
+    'bill.paid': '客户已付',
+    'bill.outstanding': '客户未付',
+    'bill.saving': '正在保存客户账单…',
+    'bill.saved': '客户账单已保存，客户订单页与分享链接可见。',
+    'bill.saveFailed': '客户账单保存失败。',
+    'bill.invalidAmount': '对客金额必须是不小于 0 的数字。',
+    'bill.paymentSaving': '正在登记客户可见付款…',
+    'bill.paymentSaved': '客户可见付款已登记。',
+    'bill.paymentFailed': '客户可见付款登记失败。',
+    'bill.paymentInvalid': '请输入大于 0 的付款金额。',
+    'bill.needBill': '请先保存该工厂的对客金额。',
+    'bill.paymentConfirmDelete': '确定删除这条客户可见付款记录？',
+    'bill.paymentDeleted': '客户可见付款记录已删除。',
+    'bill.paymentDeleteFailed': '删除客户可见付款记录失败。',
     'fx.slipInvalid': '内部水单只支持 PDF 或图片文件。',
     'fx.paymentNeedsSettlement': '请先保存该工厂的结算信息',
     'fx.paymentInvalid': '请输入大于 0 的付款金额。',
@@ -276,6 +291,21 @@
     fxCopyShare: $('fx-copy-share'),
     fxOpenShare: $('fx-open-share'),
     fxShareStatus: $('fx-share-status'),
+    fxBillAmount: $('fx-bill-amount'),
+    fxBillCurrency: $('fx-bill-currency'),
+    fxBillNote: $('fx-bill-note'),
+    fxBillSave: $('fx-bill-save'),
+    fxBillStatus: $('fx-bill-status'),
+    fxBillSummary: $('fx-bill-summary'),
+    fxBillPayAmount: $('fx-bill-pay-amount'),
+    fxBillPaidOn: $('fx-bill-paid-on'),
+    fxBillKind: $('fx-bill-kind'),
+    fxBillMethod: $('fx-bill-method'),
+    fxBillPayNote: $('fx-bill-pay-note'),
+    fxBillAddPayment: $('fx-bill-add-payment'),
+    fxBillPayStatus: $('fx-bill-pay-status'),
+    fxBillList: $('fx-bill-list'),
+    fxBillOverview: $('fx-bill-overview'),
     progressForm: $('progress-form'),
     progressOrder: $('progress-order'),
     progressFactory: $('progress-factory'),
@@ -530,6 +560,8 @@
     state.payments = [];
     state.factorySettlements = [];
     state.factoryPayments = [];
+    state.factoryBills = [];
+    state.factoryBillPayments = [];
     state.files = [];
     state.storageUsage = [];
     state.selectedOrderId = null;
@@ -547,6 +579,13 @@
     els.fxCopyShare.disabled = true;
     els.fxOpenShare.hidden = true;
     hideStatus(els.fxShareStatus);
+    els.fxBillList.replaceChildren();
+    els.fxBillList.hidden = true;
+    els.fxBillOverview.replaceChildren();
+    els.fxBillOverview.hidden = true;
+    els.fxBillSummary.replaceChildren();
+    hideStatus(els.fxBillStatus);
+    hideStatus(els.fxBillPayStatus);
     if (els.claimId) els.claimId.replaceChildren();
     els.sessionEmail.textContent = '';
   }
@@ -559,7 +598,7 @@
     showStatus(els.dashboardStatus, 'loading', t('data.loading'));
 
     try {
-      const [customers, orders, batches, items, shipments, usage, activity, claims, payments, files, settlements, factoryPayments] = await Promise.all([
+      const [customers, orders, batches, items, shipments, usage, activity, claims, payments, files, settlements, factoryPayments, bills, billPayments] = await Promise.all([
         state.client.from('customers').select('*').order('company_name'),
         state.client.from('orders').select('*').order('order_number'),
         state.client.from('factory_batches').select('*').order('factory_code'),
@@ -575,7 +614,9 @@
         state.client.from('order_payments').select('*').order('paid_on', { ascending: true }),
         state.client.from('order_files').select('id,order_id,kind,storage_path,original_name'),
         state.client.from('factory_settlements').select('*').order('created_at'),
-        state.client.from('factory_payments').select('*').order('created_at')
+        state.client.from('factory_payments').select('*').order('created_at'),
+        state.client.from('factory_bills').select('*').order('created_at'),
+        state.client.from('factory_bill_payments').select('*').order('paid_on', { ascending: true })
       ]);
       const failure = [customers, orders, batches, items, shipments, usage, activity].find((result) => result.error);
       if (failure) throw failure.error;
@@ -594,6 +635,9 @@
       // 工厂账目表可能尚未建好：查询失败只当作空数据，不影响整个后台。
       state.factorySettlements = settlements.error ? [] : settlements.data || [];
       state.factoryPayments = factoryPayments.error ? [] : factoryPayments.data || [];
+      // 客户账单表同样可能尚未建好，失败时按空数据处理。
+      state.factoryBills = bills.error ? [] : bills.data || [];
+      state.factoryBillPayments = billPayments.error ? [] : billPayments.data || [];
       if (state.selectedOrderId && !state.orders.some((order) => order.id === state.selectedOrderId)) {
         state.selectedOrderId = null;
       }
@@ -1168,13 +1212,27 @@
     els.fxReference.value = '';
     els.fxPayNote.value = '';
     els.fxSlip.value = '';
+    const bill = currentFactoryBill();
+    els.fxBillAmount.value = bill && bill.amount !== null && bill.amount !== undefined ? String(bill.amount) : '';
+    els.fxBillCurrency.value = bill && bill.currency ? bill.currency : 'CNY';
+    els.fxBillNote.value = bill && bill.note ? bill.note : '';
+    els.fxBillPayAmount.value = '';
+    els.fxBillPaidOn.value = today();
+    els.fxBillKind.value = 'deposit';
+    els.fxBillMethod.value = '';
+    els.fxBillPayNote.value = '';
     hideStatus(els.fxStatus);
     hideStatus(els.fxPayStatus);
     hideStatus(els.fxShareStatus);
+    hideStatus(els.fxBillStatus);
+    hideStatus(els.fxBillPayStatus);
     renderFactorySummary();
     renderFactoryPayments();
     renderFactoryOverview();
     renderFactoryShare();
+    renderBillSummary();
+    renderBillPayments();
+    renderBillOverview();
   }
 
   // 工厂侧对账页地址：令牌在保存结算时由数据库自动生成。
@@ -1207,6 +1265,217 @@
       try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
     }
     showStatus(els.fxShareStatus, copied ? 'success' : 'error', t(copied ? 'fx.shareCopied' : 'fx.shareCopyFailed'));
+  }
+
+  function currentFactoryBill() {
+    const batchId = els.fxBatch ? els.fxBatch.value : '';
+    if (!batchId) return null;
+    return state.factoryBills.find((bill) => String(bill.factory_batch_id) === String(batchId)) || null;
+  }
+
+  function billPaymentsFor(billId) {
+    if (!billId) return [];
+    return state.factoryBillPayments
+      .filter((payment) => String(payment.bill_id) === String(billId))
+      .sort((a, b) => String(a.paid_on || '').localeCompare(String(b.paid_on || '')));
+  }
+
+  // 客户账单汇总按表单当前值预览，已付只统计客户可见付款。
+  function renderBillSummary() {
+    if (!els.fxBillSummary) return;
+    els.fxBillSummary.replaceChildren();
+    if (!els.fxBatch.value) {
+      els.fxBillSummary.append(factItem(t('fx.hint'), '—'));
+      return;
+    }
+    const bill = currentFactoryBill();
+    const currency = (els.fxBillCurrency.value || 'CNY').toUpperCase();
+    const amount = numberOrNull(els.fxBillAmount.value);
+    const paid = bill
+      ? billPaymentsFor(bill.id).reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0)
+      : 0;
+    const outstanding = amount === null ? null : amount - paid;
+    els.fxBillSummary.append(factItem(t('bill.customerAmount'), formatMoney(amount, currency)));
+    els.fxBillSummary.append(factItem(t('bill.paid'), formatMoney(paid, currency)));
+    els.fxBillSummary.append(factItem(
+      outstanding !== null && outstanding < 0 ? t('fx.overpaid') : t('bill.outstanding'),
+      formatMoney(outstanding, currency)
+    ));
+  }
+
+  function renderBillPayments() {
+    if (!els.fxBillList) return;
+    els.fxBillList.replaceChildren();
+    const bill = currentFactoryBill();
+    const rows = bill ? billPaymentsFor(bill.id) : [];
+    els.fxBillList.hidden = rows.length === 0;
+    if (!rows.length) return;
+    const currency = (bill.currency || 'CNY').toUpperCase();
+
+    const table = makeNode('table', 'order-table');
+    const thead = makeNode('thead');
+    const head = makeNode('tr');
+    [t('payment.colDate'), t('fx.colKind'), t('payment.colAmount'), t('fx.colMethod'), '备注', t('storage.actions')]
+      .forEach((label) => head.append(makeNode('th', '', label)));
+    thead.append(head);
+    table.append(thead);
+
+    const body = makeNode('tbody');
+    rows.forEach((payment) => {
+      const tr = makeNode('tr');
+      tr.append(makeNode('td', 'admin-ltr', payment.paid_on || '—'));
+      const kindKey = 'payment.' + (payment.kind || 'deposit');
+      const kindText = t(kindKey);
+      tr.append(makeNode('td', '', kindText === kindKey ? (payment.kind || '—') : kindText));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(payment.amount, currency)));
+      tr.append(makeNode('td', '', payment.method || '—'));
+      tr.append(makeNode('td', '', payment.note || '—'));
+      const actions = makeNode('td');
+      const remove = makeNode('button', 'order-button order-button--danger order-button--small', t('payment.delete'));
+      remove.type = 'button';
+      remove.dataset.billPaymentDelete = payment.id;
+      actions.append(remove);
+      tr.append(actions);
+      body.append(tr);
+    });
+    table.append(body);
+    els.fxBillList.append(makeNode('p', 'order-eyebrow', '客户可见付款记录'), table);
+  }
+
+  // 当前订单下所有已建客户账单的工厂汇总，方便与客户对账。
+  function renderBillOverview() {
+    if (!els.fxBillOverview) return;
+    els.fxBillOverview.replaceChildren();
+    const orderId = els.fxOrder.value;
+    const batches = orderId ? state.batches.filter((batch) => batch.order_id === orderId) : [];
+    const rows = batches
+      .map((batch) => ({ batch, bill: state.factoryBills.find((bill) => String(bill.factory_batch_id) === String(batch.id)) }))
+      .filter((entry) => entry.bill);
+    els.fxBillOverview.hidden = rows.length === 0;
+    if (!rows.length) return;
+
+    const table = makeNode('table', 'order-table');
+    const thead = makeNode('thead');
+    const head = makeNode('tr');
+    ['fx.colFactory', 'bill.customerAmount', 'bill.paid', 'bill.outstanding']
+      .forEach((key) => head.append(makeNode('th', '', t(key))));
+    thead.append(head);
+    table.append(thead);
+
+    const body = makeNode('tbody');
+    rows.forEach(({ batch, bill }) => {
+      const currency = (bill.currency || 'CNY').toUpperCase();
+      const amount = bill.amount === null || bill.amount === undefined ? null : Number(bill.amount);
+      const paid = billPaymentsFor(bill.id).reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+      const outstanding = amount === null ? null : amount - paid;
+      const tr = makeNode('tr');
+      tr.append(makeNode('td', 'admin-ltr', batch.factory_code));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(amount, currency)));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(paid, currency)));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(outstanding, currency)));
+      body.append(tr);
+    });
+    table.append(body);
+    els.fxBillOverview.append(makeNode('p', 'order-eyebrow', '本订单客户账单概览'), table);
+  }
+
+  async function handleBillSave() {
+    if (!requireAdmin()) return;
+    const orderId = els.fxOrder.value;
+    const batchId = els.fxBatch.value;
+    if (!orderId || !batchId) {
+      showStatus(els.fxBillStatus, 'error', t('fx.needSelection'));
+      return;
+    }
+    const amount = numberOrNull(els.fxBillAmount.value);
+    if (amount !== null && amount < 0) {
+      showStatus(els.fxBillStatus, 'error', t('bill.invalidAmount'));
+      els.fxBillAmount.focus();
+      return;
+    }
+    const payload = {
+      order_id: orderId,
+      factory_batch_id: batchId,
+      amount,
+      currency: (els.fxBillCurrency.value.trim() || 'CNY').toUpperCase(),
+      note: nullable(els.fxBillNote.value)
+    };
+
+    els.fxBillSave.disabled = true;
+    showStatus(els.fxBillStatus, 'loading', t('bill.saving'));
+    try {
+      const saved = await state.client.from('factory_bills')
+        .upsert(payload, { onConflict: 'factory_batch_id' });
+      if (saved.error) throw saved.error;
+      await loadDashboard();
+      els.fxOrder.value = orderId;
+      renderFactoryBatches(batchId);
+      showStatus(els.fxBillStatus, 'success', t('bill.saved'));
+    } catch (error) {
+      showStatus(els.fxBillStatus, 'error', errorWith(t('bill.saveFailed'), error));
+    } finally {
+      els.fxBillSave.disabled = false;
+    }
+  }
+
+  async function handleBillPayment() {
+    if (!requireAdmin()) return;
+    const orderId = els.fxOrder.value;
+    const bill = currentFactoryBill();
+    if (!orderId || !els.fxBatch.value || !bill) {
+      showStatus(els.fxBillPayStatus, 'error', t('bill.needBill'));
+      return;
+    }
+    const amount = numberOrNull(els.fxBillPayAmount.value);
+    if (amount === null || amount <= 0) {
+      showStatus(els.fxBillPayStatus, 'error', t('bill.paymentInvalid'));
+      els.fxBillPayAmount.focus();
+      return;
+    }
+
+    els.fxBillAddPayment.disabled = true;
+    showStatus(els.fxBillPayStatus, 'loading', t('bill.paymentSaving'));
+    try {
+      const inserted = await state.client.from('factory_bill_payments').insert({
+        bill_id: bill.id,
+        order_id: orderId,
+        amount,
+        paid_on: els.fxBillPaidOn.value || null,
+        kind: els.fxBillKind.value === 'balance' || els.fxBillKind.value === 'other' ? els.fxBillKind.value : 'deposit',
+        method: nullable(els.fxBillMethod.value),
+        note: nullable(els.fxBillPayNote.value)
+      });
+      if (inserted.error) throw inserted.error;
+
+      const batchId = els.fxBatch.value;
+      await loadDashboard();
+      els.fxOrder.value = orderId;
+      renderFactoryBatches(batchId);
+      showStatus(els.fxBillPayStatus, 'success', t('bill.paymentSaved'));
+    } catch (error) {
+      showStatus(els.fxBillPayStatus, 'error', errorWith(t('bill.paymentFailed'), error));
+    } finally {
+      els.fxBillAddPayment.disabled = false;
+    }
+  }
+
+  async function handleBillPaymentAction(event) {
+    const button = event.target.closest('button[data-bill-payment-delete]');
+    if (!button || !requireAdmin()) return;
+    if (!window.confirm(t('bill.paymentConfirmDelete'))) return;
+    button.disabled = true;
+    const result = await state.client.from('factory_bill_payments').delete().eq('id', button.dataset.billPaymentDelete);
+    if (result.error) {
+      showStatus(els.fxBillPayStatus, 'error', errorWith(t('bill.paymentDeleteFailed'), result.error));
+      button.disabled = false;
+      return;
+    }
+    const orderId = els.fxOrder.value;
+    const batchId = els.fxBatch.value;
+    await loadDashboard();
+    els.fxOrder.value = orderId;
+    renderFactoryBatches(batchId);
+    showStatus(els.fxBillPayStatus, 'success', t('bill.paymentDeleted'));
   }
 
   function renderFactoryBatches(selectedValue) {
@@ -2212,12 +2481,18 @@
     els.fxAddPayment.addEventListener('click', handleFactoryPayment);
     els.fxPayments.addEventListener('click', handleFactoryPaymentAction);
     els.fxCopyShare.addEventListener('click', handleFactoryShareCopy);
+    els.fxBillSave.addEventListener('click', handleBillSave);
+    els.fxBillAddPayment.addEventListener('click', handleBillPayment);
+    els.fxBillList.addEventListener('click', handleBillPaymentAction);
     els.fxOrder.addEventListener('change', () => renderFactoryBatches(''));
     els.fxBatch.addEventListener('change', fillFactoryForm);
     [els.fxContract, els.fxRate, els.fxCommission, els.fxCurrency].forEach((field) => {
       field.addEventListener('input', renderFactorySummary);
     });
     els.fxMode.addEventListener('change', renderFactorySummary);
+    [els.fxBillAmount, els.fxBillCurrency].forEach((field) => {
+      field.addEventListener('input', renderBillSummary);
+    });
     els.progressForm.addEventListener('submit', handleProgress);
     els.shipmentForm.addEventListener('submit', handleShipment);
 

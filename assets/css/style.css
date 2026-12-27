@@ -2780,3 +2780,26 @@ html[dir="rtl"] .link-arrow:hover::after { transform: translateX(-3px); }
   .after-sales__form { grid-template-columns: 1fr 1fr; }
   .after-sales__form .as-wide { grid-column: 1 / -1; }
 }
+
+/* ---------- contact panels: inquiry + after-sales ---------- */
+.contact-panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.contact-panel h3 { font-size: clamp(19px, 2.4vw, 23px); margin: 4px 0 8px; }
+.contact-panel p { font-size: 13.5px; line-height: 1.7; max-width: 640px; }
+.contact-panel .btn { margin-top: 16px; }
+#contact .section__head { margin-bottom: 22px; }
+#inquiry-panel { margin-bottom: 0; }
+@media (min-width: 760px) {
+  .contact-panel { padding: 28px; }
+}
+
+/* ---------- route cards: three columns on wide screens ---------- */
+.route-card__link { margin-top: auto; font-size: 15px; }
+@media (min-width: 1200px) {
+  .route-grid { grid-template-columns: repeat(3, 1fr); }
+}

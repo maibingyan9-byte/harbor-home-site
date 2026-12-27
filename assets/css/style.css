@@ -2803,3 +2803,42 @@ html[dir="rtl"] .link-arrow:hover::after { transform: translateX(-3px); }
 @media (min-width: 1200px) {
   .route-grid { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ---------- warranty & after-sales summary card (home Contact) ---------- */
+.warranty-summary__points {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 16px;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.warranty-summary__points li { position: relative; padding-left: 18px; }
+.warranty-summary__points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+html[dir="rtl"] .warranty-summary__points li { padding-left: 0; padding-right: 18px; }
+html[dir="rtl"] .warranty-summary__points li::before { left: auto; right: 0; }
+.warranty-summary .link-arrow { margin-top: 4px; font-size: 15px; }
+
+/* after-sales modal reuses the inquiry panel; add the textarea style */
+.after-sales-modal textarea {
+  width: 100%;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #ccd6ce;
+  border-radius: 9px;
+  resize: vertical;
+  min-height: 76px;
+}
+.after-sales-modal textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+html[dir="rtl"] .after-sales-modal textarea { text-align: right; }

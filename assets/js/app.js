@@ -1098,26 +1098,68 @@
     });
   }
 
-  /* ---------------- after-sales form: prefill the service WhatsApp ---------------- */
-  function initAfterSales() {
-    var form = doc.getElementById('afterSalesForm');
-    if (!form) return;
+  /* ---------------- after-sales: summary card opens the claim form ---------------- */
+  var afterSalesModal = null;
 
-    var countrySelect = doc.getElementById('asCountry');
-    ensureCountries().then(function (countries) {
-      buildCountryOptions(countrySelect, countries);
-      applyLang(lang, { silent: true });
-      refreshPartnerGroupLabels();
-    }).catch(function () { /* keep the placeholder option */ });
+  function buildAfterSales() {
+    var box = doc.createElement('div');
+    box.className = 'inquiry after-sales-modal';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'asTitle');
+    box.innerHTML =
+      '<div class="inquiry__panel" role="document">' +
+        '<button class="inquiry__close" type="button" aria-label="Close" data-aria-en="Close">✕</button>' +
+        '<p class="eyebrow" data-en="After-sales support" data-ar="الدعم بعد البيع" data-ru="Послепродажное обслуживание">After-sales support</p>' +
+        '<h2 id="asTitle" data-en="Warranty claim or product issue" data-ar="مطالبة ضمان أو مشكلة في المنتج" data-ru="Гарантийный случай или проблема с товаром">Warranty claim or product issue</h2>' +
+        '<p class="inquiry__lead" data-en="Fill this in and WhatsApp opens with your details ready to send. Add fault photos or video in the chat; initial assessment within 2 working days." data-ar="املأ النموذج ليفتح واتساب مع بياناتك جاهزة للإرسال. أرسل صورًا أو فيديو للعطل في المحادثة؛ التقييم المبدئي خلال يومي عمل." data-ru="Заполните форму — откроется WhatsApp с готовым сообщением. Фото или видео неисправности отправьте в чат; первичная оценка — в течение 2 рабочих дней.">Fill this in and WhatsApp opens with your details ready to send. Add fault photos or video in the chat; initial assessment within 2 working days.</p>' +
+        '<form class="inquiry__form" id="afterSalesForm" novalidate>' +
+          '<label for="asName" data-en="Your name" data-ar="اسمك" data-ru="Ваше имя">Your name</label>' +
+          '<input id="asName" type="text" required maxlength="80" autocomplete="name">' +
+          '<label for="asCompany" data-en="Company name / brand" data-ar="اسم الشركة / العلامة التجارية" data-ru="Компания / бренд">Company name / brand</label>' +
+          '<input id="asCompany" type="text" required maxlength="120" autocomplete="organization">' +
+          '<label for="asCountry" data-en="Country" data-ar="الدولة" data-ru="Страна">Country</label>' +
+          '<select id="asCountry" class="partner-country" required>' +
+            '<option value="" data-en="Select a country" data-ar="اختر الدولة" data-ru="Выберите страну">Select a country</option>' +
+          '</select>' +
+          '<label for="asOrder" data-en="Order / PI number" data-ar="رقم الطلب / PI" data-ru="Номер заказа / PI">Order / PI number</label>' +
+          '<input id="asOrder" type="text" required maxlength="60" placeholder="AFHA18">' +
+          '<label for="asProduct" data-en="Product model / category" data-ar="موديل المنتج / الفئة" data-ru="Модель / категория">Product model / category</label>' +
+          '<input id="asProduct" type="text" required maxlength="120">' +
+          '<label for="asQty" data-en="Quantity affected" data-ar="الكمية المتأثرة" data-ru="Количество с дефектом">Quantity affected</label>' +
+          '<input id="asQty" type="text" inputmode="numeric" required maxlength="20">' +
+          '<label for="asIssue" data-en="Issue type" data-ar="نوع المشكلة" data-ru="Тип проблемы">Issue type</label>' +
+          '<select id="asIssue" required>' +
+            '<option value="" data-en="Select an issue" data-ar="اختر نوع المشكلة" data-ru="Выберите проблему">Select an issue</option>' +
+            '<option value="Driver failure" data-en="Driver failure" data-ar="عطل في محول القيادة" data-ru="Неисправность драйвера">Driver failure</option>' +
+            '<option value="LEDs not lighting or flickering" data-en="LEDs not lighting or flickering" data-ar="الصمامات لا تضيء أو تومض" data-ru="Диоды не горят или мерцают">LEDs not lighting or flickering</option>' +
+            '<option value="Colour temperature deviation" data-en="Colour temperature deviation" data-ar="انحراف درجة حرارة اللون" data-ru="Отклонение цветовой температуры">Colour temperature deviation</option>' +
+            '<option value="Excessive lumen depreciation" data-en="Excessive lumen depreciation" data-ar="تدهور مفرط في التدفق الضوئي" data-ru="Чрезмерная деградация светового потока">Excessive lumen depreciation</option>' +
+            '<option value="Solder or connector defect" data-en="Solder or connector defect" data-ar="عيب في اللحام أو الموصلات" data-ru="Дефект пайки или соединителей">Solder or connector defect</option>' +
+            '<option value="Damage on arrival" data-en="Damage on arrival" data-ar="تلف عند الوصول" data-ru="Повреждение при доставке">Damage on arrival</option>' +
+            '<option value="Other" data-en="Other" data-ar="أخرى" data-ru="Другое">Other</option>' +
+          '</select>' +
+          '<label for="asDesc" data-en="Description (optional)" data-ar="الوصف (اختياري)" data-ru="Описание (необязательно)">Description (optional)</label>' +
+          '<textarea id="asDesc" rows="3" maxlength="600"></textarea>' +
+          '<button class="btn btn--primary btn--block" type="submit" data-en="Send on WhatsApp" data-ar="أرسل عبر واتساب" data-ru="Отправить в WhatsApp">Send on WhatsApp</button>' +
+          '<p class="inquiry__privacy" data-en="Defective items never need to be returned. Your order includes 3% free claim spare parts." data-ar="لا حاجة لإرجاع المنتجات المعيبة أبدًا. يشمل طلبك 3% قطع غيار مجانية للمطالبات." data-ru="Брак возвращать не нужно. С вашим заказом идут 3% бесплатных запчастей.">Defective items never need to be returned. Your order includes 3% free claim spare parts.</p>' +
+        '</form>' +
+      '</div>';
+    doc.body.appendChild(box);
 
-    form.addEventListener('submit', function (e) {
+    box.addEventListener('click', function (e) {
+      if (e.target === box || e.target.closest('.inquiry__close')) closeAfterSales();
+    });
+
+    box.querySelector('#afterSalesForm').addEventListener('submit', function (e) {
       e.preventDefault();
+      var form = e.target;
       if (!form.checkValidity()) {
         form.reportValidity();
         return;
       }
       function val(id) {
-        var el = doc.getElementById(id);
+        var el = box.querySelector('#' + id);
         return el ? el.value.trim() : '';
       }
       var lines = [
@@ -1137,6 +1179,49 @@
       var win = window.open(link, '_blank');
       if (!win) window.location.href = link;
     });
+
+    return box;
+  }
+
+  function openAfterSales() {
+    if (!afterSalesModal) afterSalesModal = buildAfterSales();
+    var countrySelect = afterSalesModal.querySelector('#asCountry');
+    if (!countrySelect.getAttribute('data-loaded')) {
+      ensureCountries().then(function (countries) {
+        buildCountryOptions(countrySelect, countries);
+        countrySelect.setAttribute('data-loaded', '1');
+        applyLang(lang, { silent: true });
+        refreshPartnerGroupLabels();
+      }).catch(function () { /* keep the placeholder option */ });
+    }
+    afterSalesModal.classList.add('is-open');
+    doc.body.style.overflow = 'hidden';
+    applyLang(lang, { silent: true });
+    setTimeout(function () {
+      var first = afterSalesModal.querySelector('#asName');
+      if (first) first.focus();
+    }, 30);
+  }
+
+  function closeAfterSales() {
+    if (!afterSalesModal) return;
+    afterSalesModal.classList.remove('is-open');
+    doc.body.style.overflow = '';
+  }
+
+  function initAfterSales() {
+    doc.addEventListener('click', function (e) {
+      var trigger = e.target.closest('[data-after-sales-open]');
+      if (!trigger) return;
+      e.preventDefault();
+      openAfterSales();
+    });
+    doc.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeAfterSales();
+    });
+    if (location.hash === '#after-sales') {
+      setTimeout(openAfterSales, 350);
+    }
   }
 
   /* ---------------- daily update tabs: one section at a time ---------------- */

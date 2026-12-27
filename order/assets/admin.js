@@ -574,7 +574,9 @@
     els.manageItems.replaceChildren();
     els.manageForm.hidden = true;
     els.manageEmpty.hidden = false;
-    [els.orderCustomer, els.logoCustomer, els.importOrder, els.progressOrder, els.shipmentOrder, els.progressFactory, els.progressItems, els.shipmentRecord, els.fxOrder, els.fxBatch, els.cbOrder, els.cbBatch].forEach((select) => select.replaceChildren());
+    [els.orderCustomer, els.logoCustomer, els.importOrder, els.progressOrder, els.shipmentOrder, els.progressFactory, els.progressItems, els.shipmentRecord, els.fxOrder, els.fxBatch, els.cbOrder, els.cbBatch].forEach((select) => {
+      if (select) select.replaceChildren();
+    });
     els.fxSummary.replaceChildren();
     els.fxPayments.replaceChildren();
     els.fxPayments.hidden = true;
@@ -584,14 +586,17 @@
     els.fxCopyShare.disabled = true;
     els.fxOpenShare.hidden = true;
     hideStatus(els.fxShareStatus);
-    els.fxBillList.replaceChildren();
-    els.fxBillList.hidden = true;
-    els.fxBillOverview.replaceChildren();
-    els.fxBillOverview.hidden = true;
-    els.fxBillSummary.replaceChildren();
+    if (els.fxBillList) {
+      els.fxBillList.replaceChildren();
+      els.fxBillList.hidden = true;
+    }
+    if (els.fxBillOverview) {
+      els.fxBillOverview.replaceChildren();
+      els.fxBillOverview.hidden = true;
+    }
+    if (els.fxBillSummary) els.fxBillSummary.replaceChildren();
     hideStatus(els.fxBillStatus);
-    hideStatus(els.fxBillPayStatus);
-    if (els.claimId) els.claimId.replaceChildren();
+    hideStatus(els.fxBillPayStatus);    if (els.claimId) els.claimId.replaceChildren();
     els.sessionEmail.textContent = '';
   }
 
@@ -2507,19 +2512,19 @@
     els.fxAddPayment.addEventListener('click', handleFactoryPayment);
     els.fxPayments.addEventListener('click', handleFactoryPaymentAction);
     els.fxCopyShare.addEventListener('click', handleFactoryShareCopy);
-    els.fxBillSave.addEventListener('click', handleBillSave);
-    els.fxBillAddPayment.addEventListener('click', handleBillPayment);
-    els.fxBillList.addEventListener('click', handleBillPaymentAction);
+    if (els.fxBillSave) els.fxBillSave.addEventListener('click', handleBillSave);
+    if (els.fxBillAddPayment) els.fxBillAddPayment.addEventListener('click', handleBillPayment);
+    if (els.fxBillList) els.fxBillList.addEventListener('click', handleBillPaymentAction);
     els.fxOrder.addEventListener('change', () => renderFactoryBatches(''));
     els.fxBatch.addEventListener('change', fillFactoryForm);
-    els.cbOrder.addEventListener('change', () => renderCustomerBillBatches(''));
-    els.cbBatch.addEventListener('change', fillCustomerBillForm);
+    if (els.cbOrder) els.cbOrder.addEventListener('change', () => renderCustomerBillBatches(''));
+    if (els.cbBatch) els.cbBatch.addEventListener('change', fillCustomerBillForm);
     [els.fxContract, els.fxRate, els.fxCommission, els.fxCurrency].forEach((field) => {
       field.addEventListener('input', renderFactorySummary);
     });
     els.fxMode.addEventListener('change', renderFactorySummary);
     [els.fxBillAmount, els.fxBillCurrency].forEach((field) => {
-      field.addEventListener('input', renderBillSummary);
+      if (field) field.addEventListener('input', renderBillSummary);
     });
     els.progressForm.addEventListener('submit', handleProgress);
     els.shipmentForm.addEventListener('submit', handleShipment);
@@ -2599,8 +2604,8 @@
   }
 
   function init() {
-    bindEvents();
     setupInstall();
+    bindEvents();
     els.progressDate.value = today();
     document.title = t('page.title');
 

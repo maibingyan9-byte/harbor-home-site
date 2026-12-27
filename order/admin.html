@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <title>奥梵帝斯 · 订单管理</title>
   <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
-  <link rel="manifest" href="admin-manifest.json">
+  <link rel="manifest" href="admin-manifest.webmanifest">
   <link rel="apple-touch-icon" href="../assets/img/favicon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,11 +14,11 @@
   <meta name="theme-color" content="#16382d">
   <link rel="stylesheet" href="../assets/css/style.css?v=202612271300">
   <link rel="stylesheet" href="assets/order.css">
-  <link rel="stylesheet" href="assets/admin.css?v=202612272000">
+  <link rel="stylesheet" href="assets/admin.css?v=202612272200">
   <script src="assets/config.js" defer></script>
   <script src="assets/vendor/supabase-js.js" defer></script>
   <script src="assets/vendor/xlsx.full.min.js" defer></script>
-  <script src="assets/admin.js?v=202612272000" defer></script>
+  <script src="assets/admin.js?v=202612272200" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Roboto:wght@400;500;700&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
@@ -35,12 +35,14 @@
       </a>
       <div class="order-header__actions">
         <a class="order-home" href="../index.html">返回主站</a>
+        <button id="install-app" class="order-button order-button--secondary order-button--small" type="button" hidden>添加到桌面</button>
         <button id="header-signout" class="order-button order-button--secondary order-button--small" type="button" hidden>退出登录</button>
       </div>
     </div>
   </header>
 
   <main class="order-main admin-main">
+    <p id="install-tip" class="order-alert order-alert--neutral" role="status" hidden></p>
     <section id="config-view" class="admin-gate" aria-labelledby="config-title">
       <div class="order-card admin-gate__card">
         <p class="order-eyebrow">管理员访问</p>

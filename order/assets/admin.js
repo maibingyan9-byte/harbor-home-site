@@ -213,6 +213,8 @@
     accessAlert: $('access-alert'),
     authSignout: $('auth-signout'),
     headerSignout: $('header-signout'),
+    installButton: $('install-app'),
+    installTip: $('install-tip'),
     adminApp: $('admin-app'),
     sessionEmail: $('session-email'),
     dashboardStatus: $('dashboard-status'),
@@ -348,7 +350,8 @@
     files: [],
     storageUsage: [],
     activity: [],
-    selectedOrderId: null
+    selectedOrderId: null,
+    installPrompt: null
   };
 
   function t(key, vars) {
@@ -361,7 +364,7 @@
 
   function showStatus(element, type, message) {
     if (!element) return;
-    element.className = 'order-alert' + (type === 'error' ? ' order-alert--error' : type === 'loading' ? ' order-alert--neutral' : '');
+    element.className = 'order-alert' + (type === 'error' ? ' order-alert--error' : (type === 'neutral' || type === 'loading') ? ' order-alert--neutral' : '');
     element.textContent = message || '';
     element.hidden = !message;
   }
@@ -2518,8 +2521,61 @@
     els.storageTableWrap.addEventListener('click', handleStorageAction);
   }
 
+  // “添加到桌面”：安卓走系统安装提示，iPhone/iPad 只能手动通过分享菜单添加。
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+      || window.navigator.standalone === true;
+  }
+
+  function installHint() {
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/.test(ua)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) return 'iPhone / iPad：点浏览器底部的「分享」按钮，选择「添加到主屏幕」，再点右上角「添加」。';
+    if (/Android/i.test(ua)) return '安卓：点浏览器右上角菜单（⋮），选择「添加到主屏幕」或「安装应用」。';
+    return '电脑：点 Chrome / Edge 地址栏右侧的安装图标，或在浏览器菜单中选择「安装应用」。';
+  }
+
+  function setupInstall() {
+    if (!els.installButton) return;
+    els.installButton.hidden = isStandalone();
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      state.installPrompt = event;
+      els.installButton.hidden = false;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      state.installPrompt = null;
+      els.installButton.hidden = true;
+      hideStatus(els.installTip);
+    });
+
+    els.installButton.addEventListener('click', async () => {
+      if (state.installPrompt) {
+        state.installPrompt.prompt();
+        try {
+          await state.installPrompt.userChoice;
+        } catch (_) {
+          /* 用户取消或浏览器不支持时忽略 */
+        }
+        state.installPrompt = null;
+        return;
+      }
+      showStatus(els.installTip, 'neutral', installHint());
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  }
+
   function init() {
     bindEvents();
+    setupInstall();
     els.progressDate.value = today();
     document.title = t('page.title');
 

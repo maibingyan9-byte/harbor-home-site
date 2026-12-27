@@ -1,0 +1,24 @@
+{
+  "name": "奥梵帝斯 · 订单管理",
+  "short_name": "订单管理",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6f3",
+  "theme_color": "#16382d",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "../assets/img/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/img/favicon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

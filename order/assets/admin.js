@@ -1027,6 +1027,7 @@
       return;
     }
     clearAuthCookie();
+    clearLoginCredential();
     ++state.authVersion;
     state.isAdmin = false;
     state.user = null;
@@ -2303,6 +2304,8 @@
       showStatus(els.authStatus, 'error', t('auth.badCredentials'));
       return;
     }
+    // 本机记住登录：手机被系统回收后自动重新登录，不用再输邮箱密码。
+    saveLoginCredential(email, password);
     showStatus(els.authStatus, 'success', t('auth.signedIn'));
   }
 
@@ -4085,6 +4088,47 @@
   // 页面被重启后用它换回新会话，不需要重新登录。
   const AUTH_COOKIE = 'aof_admin_rt';
   const AUTH_BACKUP_KEY = 'aof_admin_rt_backup';
+  const LOGIN_KEY = 'aof_admin_login_v1';
+
+  // 本机记住的登录信息（仅存在这台设备的浏览器里，不上传、不写进网页文件）。
+  function saveLoginCredential(email, password) {
+    try {
+      const raw = email + '\n' + password;
+      window.localStorage.setItem(LOGIN_KEY, window.btoa(unescape(encodeURIComponent(raw))));
+    } catch (_) { /* 隐私模式等场景忽略 */ }
+  }
+
+  function readLoginCredential() {
+    try {
+      const stored = window.localStorage.getItem(LOGIN_KEY);
+      if (!stored) return null;
+      const text = decodeURIComponent(escape(window.atob(stored)));
+      const parts = text.split('\n');
+      if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+      return { email: parts[0], password: parts[1] };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function clearLoginCredential() {
+    try { window.localStorage.removeItem(LOGIN_KEY); } catch (_) { /* 忽略 */ }
+  }
+
+  // 会话彻底失效时（手机杀进程、令牌轮换），用本机记住的账号密码自动登录。
+  async function tryAutoLogin() {
+    if (!state.client) return false;
+    try {
+      const current = await state.client.auth.getSession();
+      if (current && current.data && current.data.session) return true;
+      const credential = readLoginCredential();
+      if (!credential) return false;
+      const result = await state.client.auth.signInWithPassword(credential);
+      return !result.error;
+    } catch (_) {
+      return false;
+    }
+  }
 
   function readAuthCookie() {
     const match = document.cookie.match(new RegExp('(?:^|; )' + AUTH_COOKIE + '=([^;]*)'));
@@ -4292,6 +4336,7 @@
       }, 0);
     });
     await restoreSessionFromCookie();
+    await tryAutoLogin();
     refreshAccess();
   }
 

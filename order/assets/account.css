@@ -24,7 +24,7 @@
 
 .acct-slip-image {
   display: inline-block;
-  width: 64px;
+  width: 140px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -55,7 +55,7 @@
 @media (max-width: 620px) {
   .acct-totals { grid-template-columns: minmax(0, 1fr); }
   .acct-ledger-table { min-width: 520px; font-size: 11.5px; }
-  .acct-slip-image { width: 52px; }
+  .acct-slip-image { width: 120px; }
 }
 
 @media print {
@@ -64,5 +64,5 @@
   .account-page .detail-section { break-inside: avoid; }
   .account-page .items-table-wrap { overflow: visible; }
   .account-page .acct-ledger-table { min-width: 0; font-size: 10px; }
-  .account-page .acct-slip-image { width: 46px; }
+  .account-page .acct-slip-image { width: 80px; }
 }

@@ -1297,15 +1297,19 @@
     restoreScrollPosition();
   }
 
-  // 页面被系统回收重开后，尽量回到原来浏览的位置。
-  const SCROLL_KEY = 'aof_admin_scroll';
+  // 页面被系统回收重开后，尽量回到原来浏览的位置（用 localStorage，进程被杀也不丢）。
+  const SCROLL_KEY = 'aof_admin_scroll_v1';
   let scrollSaveTimer = null;
+
+  function saveScrollNow() {
+    try { window.localStorage.setItem(SCROLL_KEY, String(window.scrollY || 0)); } catch (_) { /* 忽略 */ }
+  }
 
   function rememberScrollPosition() {
     if (scrollSaveTimer) return;
     scrollSaveTimer = window.setTimeout(() => {
       scrollSaveTimer = null;
-      try { window.sessionStorage.setItem(SCROLL_KEY, String(window.scrollY || 0)); } catch (_) { /* 忽略 */ }
+      saveScrollNow();
     }, 400);
   }
 
@@ -1313,11 +1317,11 @@
     if (state.scrollRestored) return;
     state.scrollRestored = true;
     let offset = 0;
-    try { offset = Number(window.sessionStorage.getItem(SCROLL_KEY) || 0); } catch (_) { offset = 0; }
+    try { offset = Number(window.localStorage.getItem(SCROLL_KEY) || 0); } catch (_) { offset = 0; }
     if (!offset) return;
     window.setTimeout(() => {
       try { window.scrollTo(0, offset); } catch (_) { /* 忽略 */ }
-    }, 150);
+    }, 400);
   }
 
   function formatMoney(value, currency) {
@@ -3924,8 +3928,13 @@
         }
         // 同标签跳转到上传页，后台会重新加载：先存草稿，回来再自动填回。
         saveBillDraft();
+        saveScrollNow();
       });
     }
+    ['lg-preview-factory-open', 'lg-preview-customer-open', 'lg-open-factory'].forEach((id) => {
+      const link = document.getElementById(id);
+      if (link) link.addEventListener('click', saveScrollNow);
+    });
     if (els.lgSlip) {
       els.lgSlip.addEventListener('change', () => {
         els.lgSlipName.textContent = els.lgSlip.files && els.lgSlip.files[0] ? els.lgSlip.files[0].name : '未上传水单';

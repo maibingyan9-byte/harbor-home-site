@@ -3299,12 +3299,18 @@
     applyLedgerDraft();
   }
 
-  // 页面被系统回收重开后重绘表单时，把草稿里还没保存的金额/日期/方向填回去。
+  // 页面被系统回收重开后重绘表单时，把草稿里还没保存的内容填回去。
+  // 注意：表单可能被重绘多次（登录状态变化会重新拉数据），每次都要填。
   function applyLedgerDraft() {
     const draft = state.ledgerDraft;
     if (!draft || !els.lgOrder || !els.lgBatch) return;
     if (String(draft.order) !== String(els.lgOrder.value)) return;
     if (draft.batch && String(draft.batch) !== String(els.lgBatch.value)) return;
+    if (draft.factoryName !== undefined) els.lgFactoryName.value = draft.factoryName || '';
+    if (draft.contract) els.lgContract.value = draft.contract;
+    if (draft.mode) els.lgMode.value = draft.mode;
+    if (draft.rate !== undefined) els.lgRate.value = draft.rate || '0';
+    if (draft.status !== undefined) els.lgStatus.value = draft.status || '';
     if (draft.amount) els.lgAmount.value = draft.amount;
     if (draft.date) els.lgDate.value = draft.date;
     if (draft.direction) els.lgDirection.value = draft.direction;
@@ -4225,6 +4231,11 @@
       if (state.ledgerDraft) {
         state.ledgerDraft.order = els.lgOrder ? els.lgOrder.value : '';
         state.ledgerDraft.batch = els.lgBatch ? els.lgBatch.value : '';
+        state.ledgerDraft.factoryName = els.lgFactoryName ? els.lgFactoryName.value : '';
+        state.ledgerDraft.contract = els.lgContract ? els.lgContract.value : '';
+        state.ledgerDraft.mode = els.lgMode ? els.lgMode.value : 'rate';
+        state.ledgerDraft.rate = els.lgRate ? els.lgRate.value : '0';
+        state.ledgerDraft.status = els.lgStatus ? els.lgStatus.value : '';
         state.ledgerDraft.amount = els.lgAmount ? els.lgAmount.value : '';
         state.ledgerDraft.date = els.lgDate ? els.lgDate.value : '';
         state.ledgerDraft.direction = els.lgDirection ? els.lgDirection.value : 'customer';

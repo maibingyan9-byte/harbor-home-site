@@ -358,8 +358,8 @@ html[dir="rtl"] .admin-editor-title { letter-spacing: 0; }
 
 .admin-slip-thumb { display: inline-flex; }
 .admin-slip-thumb img {
-  width: 84px;
-  height: 84px;
+  width: 120px;
+  height: 120px;
   border: 1px solid var(--order-line);
   border-radius: 8px;
   object-fit: cover;

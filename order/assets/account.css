@@ -24,7 +24,7 @@
 
 .acct-slip-image {
   display: inline-block;
-  width: 140px;
+  width: 200px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -55,7 +55,7 @@
 @media (max-width: 620px) {
   .acct-totals { grid-template-columns: minmax(0, 1fr); }
   .acct-ledger-table { min-width: 520px; font-size: 11.5px; }
-  .acct-slip-image { width: 120px; }
+  .acct-slip-image { width: 160px; }
 }
 
 @media print {

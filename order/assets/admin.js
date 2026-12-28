@@ -448,6 +448,7 @@
     ledgerSlipId: null,
     ledgerSlipName: '',
     ledgerDraft: null,
+    scrollRestored: false,
     installPrompt: null
   };
 
@@ -1292,6 +1293,30 @@
     }
     // 从手机上传页返回时，把已上传的水单接回当前表单。
     handleSlipSlotReturn();
+    restoreScrollPosition();
+  }
+
+  // 页面被系统回收重开后，尽量回到原来浏览的位置。
+  const SCROLL_KEY = 'aof_admin_scroll';
+  let scrollSaveTimer = null;
+
+  function rememberScrollPosition() {
+    if (scrollSaveTimer) return;
+    scrollSaveTimer = window.setTimeout(() => {
+      scrollSaveTimer = null;
+      try { window.sessionStorage.setItem(SCROLL_KEY, String(window.scrollY || 0)); } catch (_) { /* 忽略 */ }
+    }, 400);
+  }
+
+  function restoreScrollPosition() {
+    if (state.scrollRestored) return;
+    state.scrollRestored = true;
+    let offset = 0;
+    try { offset = Number(window.sessionStorage.getItem(SCROLL_KEY) || 0); } catch (_) { offset = 0; }
+    if (!offset) return;
+    window.setTimeout(() => {
+      try { window.scrollTo(0, offset); } catch (_) { /* 忽略 */ }
+    }, 150);
   }
 
   function formatMoney(value, currency) {
@@ -4213,6 +4238,7 @@
     setupInstall();
     bindEvents();
     bindLedger();
+    window.addEventListener('scroll', rememberScrollPosition, { passive: true });
     els.progressDate.value = today();
     document.title = t('page.title');
 

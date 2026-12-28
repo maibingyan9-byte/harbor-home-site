@@ -181,7 +181,7 @@
 }
 .ledger-slip-thumb {
   display: block;
-  width: 96px;
+  width: 140px;
   overflow: hidden;
   border: 1px solid var(--order-line);
   border-radius: 6px;

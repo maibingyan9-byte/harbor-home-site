@@ -434,6 +434,7 @@
     loading: false,
     customers: [],
     orders: [],
+    archivedOrders: [],
     batches: [],
     items: [],
     shipments: [],
@@ -909,7 +910,10 @@
       if (version !== state.authVersion || !state.isAdmin) return false;
 
       state.customers = customers.data || [];
-      state.orders = orders.data || [];
+      // 已归档订单不进入日常工作区，但数据与文件都保留，可在「历史订单」里查阅。
+      const allOrders = orders.data || [];
+      state.orders = allOrders.filter((order) => !order.archived_at);
+      state.archivedOrders = allOrders.filter((order) => order.archived_at);
       state.batches = batches.data || [];
       state.items = items.data || [];
       state.shipments = shipments.data || [];
@@ -1073,6 +1077,57 @@
       button.append(makeNode('span', 'order-badge order-badge--gold', statusLabel('orderStatus', order.status)));
       els.orderList.append(button);
     });
+  }
+
+  function renderArchivedOrders() {
+    const list = document.getElementById('archived-list');
+    const search = document.getElementById('archived-search');
+    if (!list) return;
+    const keyword = search ? search.value.trim().toLowerCase() : '';
+    const rows = state.archivedOrders.filter((order) => {
+      if (!keyword) return true;
+      const customer = customerLabel(order.customer_id).toLowerCase();
+      return String(order.order_number || '').toLowerCase().indexOf(keyword) >= 0 || customer.indexOf(keyword) >= 0;
+    });
+    list.replaceChildren();
+    if (!rows.length) {
+      list.append(makeNode('p', 'order-empty', state.archivedOrders.length ? '没有匹配的订单。' : '暂无归档订单。'));
+      return;
+    }
+    rows.forEach((order) => {
+      const row = makeNode('div', 'admin-order-button');
+      row.append(makeNode('span', 'admin-order-button__number admin-ltr', order.order_number));
+      row.append(makeNode('span', 'admin-order-button__customer', customerLabel(order.customer_id)));
+      row.append(makeNode('span', 'order-badge order-badge--gold', statusLabel('orderStatus', order.status)));
+      if (order.archived_at) {
+        row.append(makeNode('span', 'admin-order-button__customer', '归档于 ' + String(order.archived_at).slice(0, 10)));
+      }
+      const restore = makeNode('button', 'order-button order-button--secondary order-button--small', '恢复到工作区');
+      restore.type = 'button';
+      restore.dataset.unarchiveOrder = order.id;
+      row.append(restore);
+      list.append(row);
+    });
+  }
+
+  async function setOrderArchived(orderId, archived) {
+    if (!requireAdmin()) return;
+    const status = document.getElementById('archived-status');
+    const result = await state.client.from('orders')
+      .update({ archived_at: archived ? new Date().toISOString() : null })
+      .eq('id', orderId);
+    if (result.error) {
+      if (status) {
+        showStatus(status, 'error', '归档操作失败：' + result.error.message);
+        revealStatus(status);
+      }
+      return;
+    }
+    await loadDashboard();
+    if (status) {
+      showStatus(status, 'success', archived ? '订单已归档到历史订单。' : '订单已恢复到工作区。');
+      revealStatus(status);
+    }
   }
 
   function populateItemStatus(select, current) {
@@ -1289,6 +1344,7 @@
     renderLedgerAll();
     renderStorage();
     renderActivity();
+    renderArchivedOrders();
     // 每次重绘后都按草稿回填：登录状态变化会重绘表单，不回填会把已填内容清空。
     // 订单数据还没加载时先不消耗「首次恢复」标记，等数据到了再带提示恢复到账目区。
     restoreBillDraft(state.draftRestored);
@@ -4023,6 +4079,24 @@
       els[name].addEventListener('input', saveBillDraft);
       els[name].addEventListener('change', saveBillDraft);
     });
+    const archivedSearch = document.getElementById('archived-search');
+    if (archivedSearch) archivedSearch.addEventListener('input', renderArchivedOrders);
+    const archivedList = document.getElementById('archived-list');
+    if (archivedList) {
+      archivedList.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-unarchive-order]');
+        if (button) setOrderArchived(button.dataset.unarchiveOrder, false);
+      });
+    }
+    const manageArchive = document.getElementById('manage-archive');
+    if (manageArchive) {
+      manageArchive.addEventListener('click', () => {
+        const order = state.orders.find((entry) => entry.id === state.selectedOrderId);
+        if (!order) return;
+        if (!window.confirm('把订单 ' + order.order_number + ' 归档到历史订单？数据与文件都会保留，可随时恢复。')) return;
+        setOrderArchived(order.id, true);
+      });
+    }
     els.progressForm.addEventListener('submit', handleProgress);
     els.shipmentForm.addEventListener('submit', handleShipment);
 

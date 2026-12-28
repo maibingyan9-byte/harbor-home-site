@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="assets/admin.css?v=202612300300">
   <script src="assets/config.js" defer></script>
   <script src="assets/vendor/supabase-js.js" defer></script>
-  <script src="assets/admin.js?v=202612302900" defer></script>
+  <script src="assets/admin.js?v=202612303300" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Roboto:wght@400;500;700&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
@@ -97,6 +97,7 @@
         <a href="#shipments">物流</a>
         <a href="#after-sales-admin">售后</a>
         <a href="#ledger">账目</a>
+        <a href="#archived-orders">历史订单</a>
         <a href="#activity">访问记录</a>
       </nav>
 
@@ -389,7 +390,10 @@
                 </table>
               </div>
               <p id="manage-no-items" class="order-empty" hidden>该订单尚未导入任何型号。</p>
-              <button class="order-button admin-save-button" type="submit">保存订单与型号更新</button>
+              <div class="order-actions">
+                <button class="order-button admin-save-button" type="submit">保存订单与型号更新</button>
+                <button id="manage-archive" class="order-button order-button--secondary" type="button">归档到历史订单</button>
+              </div>
               <p id="manage-status" class="order-alert" role="status" aria-live="polite" hidden></p>
             </form>
           </div>
@@ -934,6 +938,22 @@
         <p id="storage-empty" class="order-help">暂无订单。</p>
         <p id="storage-message" class="order-alert" role="status" aria-live="polite" hidden></p>
       </section>
+      <section id="archived-orders" class="order-card admin-section" aria-labelledby="archived-title">
+        <div class="order-card__head">
+          <div>
+            <p class="order-eyebrow">09 · 历史订单</p>
+            <h2 id="archived-title" class="order-card__title">已完成的归档订单</h2>
+            <p class="order-card__desc">订单完成后归档到这里，PI、水单、账目与售后记录全部保留，可随时查阅；日常下拉不再显示，后台不会被历史订单拖慢。</p>
+          </div>
+        </div>
+        <div class="order-field">
+          <label for="archived-search">搜索订单号或客户</label>
+          <input id="archived-search" class="order-input" type="search" placeholder="输入订单号或客户名称">
+        </div>
+        <p id="archived-status" class="order-alert order-alert--neutral" role="status" aria-live="polite" hidden></p>
+        <div id="archived-list" class="admin-order-list"></div>
+      </section>
+
       <section id="activity" class="order-card admin-section" aria-labelledby="activity-title">
         <div class="order-card__head">
           <div>

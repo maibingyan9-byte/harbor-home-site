@@ -4210,6 +4210,26 @@
 
   // 账目表单草稿：选择图片导致页面重载后自动填回，避免重复录入。
   const DRAFT_KEY = 'aof_admin_bill_draft_v1';
+  // 按订单记住上次选的工厂批次，重开后批次下拉还没加载完也能回填。
+  const LAST_BATCH_KEY = 'aof_admin_last_batch_v1';
+
+  function rememberLastBatch(orderId, batchId) {
+    if (!orderId || !batchId) return;
+    try {
+      const raw = window.localStorage.getItem(LAST_BATCH_KEY);
+      const map = raw ? JSON.parse(raw) : {};
+      map[orderId] = batchId;
+      window.localStorage.setItem(LAST_BATCH_KEY, JSON.stringify(map));
+    } catch (_) { /* 忽略存储异常 */ }
+  }
+
+  function lastBatchFor(orderId) {
+    try {
+      const raw = window.localStorage.getItem(LAST_BATCH_KEY);
+      const map = raw ? JSON.parse(raw) : {};
+      return (orderId && map[orderId]) || '';
+    } catch (_) { return ''; }
+  }
   const DRAFT_FIELDS = [
     'fxOrder', 'fxBatch', 'fxContract', 'fxDeposit', 'fxRate', 'fxCommission',
     'fxAmount', 'fxPaidOn', 'fxMethod',
@@ -4229,6 +4249,11 @@
       DRAFT_FIELDS.forEach((name) => {
         if (els[name]) draft[name] = els[name].value;
       });
+      if (prev && prev.lgOrder && prev.lgOrder === draft.lgOrder && !draft.lgBatch && prev.lgBatch) {
+        // 表单被重绘后批次被清空时，沿用上一次选中的批次。
+        draft.lgBatch = prev.lgBatch;
+      }
+      if (draft.lgOrder && draft.lgBatch) rememberLastBatch(draft.lgOrder, draft.lgBatch);
       window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
       // 同步内存草稿，避免之后重绘表单时用旧值覆盖刚输入的内容。
       if (state.ledgerDraft) {
@@ -4268,8 +4293,9 @@
       renderBillSummary();
     }
     if (draft.lgOrder && els.lgOrder && state.orders.some((order) => String(order.id) === String(draft.lgOrder))) {
+      const batchId = draft.lgBatch || lastBatchFor(draft.lgOrder) || '';
       els.lgOrder.value = draft.lgOrder;
-      renderLedgerBatches(draft.lgBatch || '');
+      renderLedgerBatches(batchId);
       ['lgFactoryName', 'lgContract', 'lgMode', 'lgRate', 'lgStatus', 'lgDirection', 'lgType', 'lgAmount', 'lgDate']
         .forEach((name) => {
           if (draft[name] !== undefined && els[name]) els[name].value = draft[name];
@@ -4278,7 +4304,7 @@
       // 记下草稿，页面再次重绘（例如网络恢复刷新）时还能把未保存的内容填回来。
       state.ledgerDraft = {
         order: draft.lgOrder,
-        batch: draft.lgBatch || '',
+        batch: batchId,
         factoryName: draft.lgFactoryName || '',
         contract: draft.lgContract || '',
         mode: draft.lgMode || 'rate',

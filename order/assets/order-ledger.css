@@ -169,3 +169,33 @@
   .ledger-page .ledger-table tbody tr { break-inside: avoid; }
   .ledger-page .ledger-tag { display: none; }
 }
+
+/* 水单列：图片给缩略图，PDF 给「查看水单」链接。 */
+.ledger-slip-col,
+.ledger-slip-cell { text-align: center; }
+.ledger-slips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+.ledger-slip-thumb {
+  display: block;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border: 1px solid var(--order-line);
+  border-radius: 6px;
+  background: #fff;
+}
+.ledger-slip-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ledger-slip-link {
+  color: var(--order-green);
+  font-size: .72rem;
+  text-decoration: underline;
+}

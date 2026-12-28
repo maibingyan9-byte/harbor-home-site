@@ -2,6 +2,7 @@
   'use strict';
 
   const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const BUCKET = 'order-files';
   const ORDER_STATUS_LABELS = {
     production_pending: '生产未完成',
     production_done: '生产已完成',
@@ -11,7 +12,7 @@
   };
   const FACTORY_COLUMNS = [
     '工厂名称', '工厂订单编号', '原始总额', '提点', '应付工厂',
-    '定金', '让利抵扣', '尾款', '已付工厂合计', '工厂剩余尾款', '对账'
+    '定金', '让利抵扣', '尾款', '已付工厂合计', '水单', '工厂剩余尾款', '对账'
   ];
 
   const state = {
@@ -24,6 +25,7 @@
     settlements: [],
     payments: [],
     billPayments: [],
+    files: {},
     loading: false,
     exporting: false
   };
@@ -157,6 +159,66 @@
     return makeNode('td', className || '', text);
   }
 
+  function isImageFile(file) {
+    const type = String(file.mime_type || '').toLowerCase();
+    if (type.indexOf('image/') === 0) return true;
+    const path = String(file.storage_path || '') + ' ' + String(file.original_name || '');
+    return /\.(png|jpe?g|webp|gif)(\s|$)/i.test(path);
+  }
+
+  // 水单单元格：图片给缩略图（点开看原图），PDF 给「查看水单」链接。
+  function slipCell(fileIds) {
+    const cell = makeNode('td', 'ledger-slip-cell');
+    const unique = Array.from(new Set((fileIds || []).filter(Boolean)));
+    const files = unique.map((id) => state.files[id]).filter(Boolean);
+    if (!files.length) {
+      cell.append(makeNode('span', 'ledger-muted', '—'));
+      return cell;
+    }
+    const wrap = makeNode('div', 'ledger-slips');
+    files.forEach((file) => {
+      if (!file.storage_path) return;
+      const url = state.client.storage.from(BUCKET).getPublicUrl(file.storage_path).data.publicUrl;
+      if (isImageFile(file)) {
+        const link = makeNode('a', 'ledger-slip-thumb');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.title = file.original_name || '水单';
+        const image = makeNode('img');
+        image.src = url;
+        image.alt = file.original_name || '水单';
+        image.crossOrigin = 'anonymous';
+        image.loading = 'lazy';
+        link.append(image);
+        wrap.append(link);
+      } else {
+        const link = makeNode('a', 'ledger-slip-link', '查看水单');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.title = file.original_name || '水单';
+        wrap.append(link);
+      }
+    });
+    if (!wrap.childNodes.length) {
+      cell.append(makeNode('span', 'ledger-muted', '—'));
+      return cell;
+    }
+    cell.append(wrap);
+    return cell;
+  }
+
+  // 该结算单下所有付工厂流水的水单，按付款日期排序。
+  function settlementSlipIds(settlementId) {
+    return state.payments
+      .filter((payment) => String(payment.settlement_id) === String(settlementId))
+      .slice()
+      .sort((a, b) => String(a.paid_on || '').localeCompare(String(b.paid_on || '')))
+      .map((payment) => payment.slip_file_id)
+      .filter(Boolean);
+  }
+
   function linkNode(settlement) {
     const cell = makeNode('td', 'ledger-col-link');
     const token = settlement.share_token ? String(settlement.share_token).trim() : '';
@@ -188,6 +250,7 @@
     FACTORY_COLUMNS.forEach((label) => {
       let className = '';
       if (label === '对账') className = 'ledger-col-link';
+      else if (label === '水单') className = 'ledger-slip-col';
       else if (label !== '工厂名称' && label !== '工厂订单编号') className = 'ledger-num';
       headRow.append(makeNode('th', className, label));
     });
@@ -225,6 +288,7 @@
       tr.append(cellNode(money(parts.discount, currency), 'ledger-num'));
       tr.append(cellNode(money(parts.balanceTotal, currency), 'ledger-num'));
       tr.append(cellNode(money(parts.paid, currency), 'ledger-num'));
+      tr.append(slipCell(settlementSlipIds(settlement.id)));
 
       const outstandingCell = cellNode(money(outstanding, currency), 'ledger-num');
       if (outstanding !== null && outstanding < 0) {
@@ -240,8 +304,10 @@
     const labelCell = makeNode('td', '', '合计');
     labelCell.colSpan = 2;
     totalRow.append(labelCell);
-    [sum.contract, sum.commission, sum.payable, sum.deposit, sum.discount, sum.balance, sum.paid, sum.outstanding]
+    [sum.contract, sum.commission, sum.payable, sum.deposit, sum.discount, sum.balance, sum.paid]
       .forEach((value) => totalRow.append(cellNode(money(value, totalCurrency), 'ledger-num')));
+    totalRow.append(cellNode('', 'ledger-slip-cell'));
+    totalRow.append(cellNode(money(sum.outstanding, totalCurrency), 'ledger-num'));
     totalRow.append(cellNode('', 'ledger-col-link'));
     body.append(totalRow);
 
@@ -289,6 +355,7 @@
     headRow.append(makeNode('th', 'ledger-index', '序号'));
     headRow.append(makeNode('th', 'ledger-num', '金额'));
     headRow.append(makeNode('th', 'ledger-date', '日期'));
+    headRow.append(makeNode('th', 'ledger-slip-col', '水单'));
     thead.append(headRow);
     table.append(thead);
 
@@ -298,6 +365,7 @@
       tr.append(cellNode(index + 1, 'ledger-index'));
       tr.append(cellNode(money(payment.amount, currency), 'ledger-num'));
       tr.append(cellNode(payment.paid_on || '日期未记录', 'ledger-date'));
+      tr.append(slipCell([payment.slip_file_id]));
       body.append(tr);
     });
 
@@ -305,6 +373,7 @@
     totalRow.append(cellNode('合计', 'ledger-index'));
     totalRow.append(cellNode(money(paid, currency), 'ledger-num'));
     totalRow.append(cellNode('', 'ledger-date'));
+    totalRow.append(cellNode('', 'ledger-slip-cell'));
     body.append(totalRow);
 
     table.append(body);
@@ -400,7 +469,7 @@
           .from('factory_settlements')
           .select('id,order_id,factory_batch_id,factory_name,contract_amount,commission_mode,commission_rate,commission_amount,customer_amount,order_status,currency,share_token')
           .eq('order_id', order.id),
-        state.client.from('factory_bill_payments').select('order_id,kind,amount,paid_on').eq('order_id', order.id)
+        state.client.from('factory_bill_payments').select('order_id,kind,amount,paid_on,slip_file_id').eq('order_id', order.id)
       ]);
       if (customerResult.error) throw customerResult.error;
       if (batchResult.error) throw batchResult.error;
@@ -413,7 +482,7 @@
       if (settlementIds.length) {
         const paymentResult = await state.client
           .from('factory_payments')
-          .select('settlement_id,kind,amount,paid_on')
+          .select('settlement_id,kind,amount,paid_on,slip_file_id')
           .in('settlement_id', settlementIds);
         if (paymentResult.error) throw paymentResult.error;
         payments = paymentResult.data || [];
@@ -425,6 +494,21 @@
       state.settlements = settlements;
       state.payments = payments;
       state.billPayments = billPaymentResult.data || [];
+
+      // 水单：按流水上记录的 file id 取存储信息，图片直接出缩略图。
+      const slipIds = payments.map((payment) => payment.slip_file_id)
+        .concat(state.billPayments.map((payment) => payment.slip_file_id))
+        .filter(Boolean);
+      state.files = {};
+      if (slipIds.length) {
+        const fileResult = await state.client
+          .from('order_files')
+          .select('id,storage_path,original_name,mime_type')
+          .in('id', Array.from(new Set(slipIds)));
+        if (!fileResult.error) {
+          (fileResult.data || []).forEach((file) => { state.files[file.id] = file; });
+        }
+      }
 
       renderLedger();
       showView('ready');

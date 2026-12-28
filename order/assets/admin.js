@@ -88,7 +88,7 @@
     'progress.failed': '进展更新发布失败。',
     'progress.partial': '进展记录已创建，但后续步骤失败。请先在订单中确认，避免重复发布。',
     'progress.imagesOnly': '所选照片必须均为浏览器可识别的图片文件。',
-    'progress.titlesRequired': '请同时填写英文与阿拉伯文标题。',
+    'progress.titlesRequired': '请填写标题。',
     'shipment.new': '新增物流',
     'shipment.fallback': '物流',
     'shipment.saving': '正在保存物流信息…',
@@ -164,6 +164,11 @@
     'fx.saveFailed': '结算信息保存失败。',
     'fx.hint': '请选择订单与工厂批次',
     'fx.contract': '工厂总款',
+    'fx.contractFromOrder': '已按订单总额带出，可手工修改。',
+    'fx.piReading': '正在从总 PI 识别该工厂金额…',
+    'fx.piAuto': '已按总 PI 识别出该工厂金额，请核对后保存。',
+    'fx.piNotFound': '总 PI 中未识别到该工厂金额，请手工填写。',
+    'fx.piNoFile': '该订单还没有上传总 PI，请手工填写。',
     'fx.deposit': '定金',
     'fx.balancePaid': '已付尾款',
     'fx.commissionWithRate': '提点金额（{rate}%）',
@@ -308,6 +313,7 @@
     fxOrder: $('fx-order'),
     fxBatch: $('fx-batch'),
     fxContract: $('fx-contract'),
+    fxContractNote: $('fx-contract-note'),
     fxDeposit: $('fx-deposit'),
     fxDepositSlip: $('fx-deposit-slip'),
     fxDepositSlipName: $('fx-deposit-slip-name'),
@@ -627,11 +633,121 @@
   }
 
   function isPdf(file) {
-    return Boolean(file) && /\.pdf$/i.test(file.name) && (!file.type || file.type === 'application/pdf');
+    if (!file || !/\.pdf$/i.test(file.name)) return false;
+    const type = String(file.type || '').toLowerCase();
+    return !type || type === 'application/pdf' || type === 'application/x-pdf' || type === 'application/octet-stream';
   }
 
   function isImage(file) {
     return Boolean(file) && Boolean(file.type) && file.type.indexOf('image/') === 0;
+  }
+
+  // ——— 从总 PI 识别工厂金额 ———
+  // 只用于给「原始总额」一个默认值：识别失败就留空，由人工填写。
+  const piTextCache = new Map();
+  let piAmountSeq = 0;
+
+  function latestPiFile(orderId) {
+    return (state.files || [])
+      .filter((file) => String(file.order_id) === String(orderId) && file.kind === 'pi')
+      .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))[0] || null;
+  }
+
+  function normalizeCode(value) {
+    return String(value || '').replace(/[^0-9a-z]/gi, '').toUpperCase();
+  }
+
+  async function piTextLines(file) {
+    if (!file || !file.storage_path) return [];
+    if (piTextCache.has(file.id)) return piTextCache.get(file.id);
+    const promise = (async () => {
+      const lib = window.pdfjsLib;
+      if (!lib || !state.client) return [];
+      lib.GlobalWorkerOptions.workerSrc = 'assets/vendor/pdf.worker.min.js';
+      const url = state.client.storage.from(BUCKET).getPublicUrl(file.storage_path).data.publicUrl;
+      const doc = await lib.getDocument({ url, isEvalSupported: false }).promise;
+      const lines = [];
+      const pageCount = Math.min(doc.numPages, 10);
+      for (let index = 1; index <= pageCount; index += 1) {
+        const page = await doc.getPage(index);
+        const content = await page.getTextContent();
+        const rows = new Map();
+        (content.items || []).forEach((item) => {
+          if (!item.str || !item.str.trim()) return;
+          const y = Math.round(item.transform[5] / 3) * 3;
+          if (!rows.has(y)) rows.set(y, []);
+          rows.get(y).push({ x: item.transform[4], str: item.str });
+        });
+        Array.from(rows.keys())
+          .sort((a, b) => b - a)
+          .forEach((y) => {
+            const cells = rows.get(y).sort((a, b) => a.x - b.x);
+            lines.push(cells.map((cell) => cell.str).join(' '));
+          });
+      }
+      return lines;
+    })().catch(() => []);
+    piTextCache.set(file.id, promise);
+    return promise;
+  }
+
+  function piAmountsIn(text) {
+    const cleaned = String(text)
+      .replace(/\d{4}\s*[-/.]\s*\d{1,2}\s*[-/.]\s*\d{1,2}/g, ' ')
+      .replace(/[A-Za-z]{2,}[0-9][0-9A-Za-z-]*/g, ' ');
+    return (cleaned.match(/\d[\d,]*(?:\.\d+)?/g) || [])
+      .map((raw) => Number(raw.replace(/,/g, '')))
+      .filter((value) => Number.isFinite(value) && value > 0);
+  }
+
+  async function piFactoryAmount(file, factoryCode, siblingCodes) {
+    const target = normalizeCode(factoryCode);
+    if (!target) return null;
+    const lines = await piTextLines(file);
+    for (let index = 0; index < lines.length; index += 1) {
+      if (!normalizeCode(lines[index]).includes(target)) continue;
+      const values = piAmountsIn(lines[index]);
+      if (values.length) return Math.max.apply(null, values);
+      // 金额被拆到下一行时，只在下一行没有任何文字（纯数字）时采用，避免误取合计行。
+      const nextLine = lines[index + 1] || '';
+      const hasSibling = siblingCodes.some((code) => normalizeCode(nextLine).includes(code));
+      if (!hasSibling && !/[A-Za-z]{2,}/.test(nextLine)) {
+        const extra = piAmountsIn(nextLine);
+        if (extra.length) return Math.max.apply(null, extra);
+      }
+    }
+    return null;
+  }
+
+  function setContractNote(message) {
+    if (!els.fxContractNote) return;
+    els.fxContractNote.textContent = message || '';
+    els.fxContractNote.hidden = !message;
+  }
+
+  async function fillContractFromPi(order, batch, orderBatches) {
+    if (!els.fxContract || !order || !batch) {
+      setContractNote('');
+      return;
+    }
+    const file = latestPiFile(order.id);
+    if (!file) {
+      setContractNote(t('fx.piNoFile'));
+      return;
+    }
+    const seq = ++piAmountSeq;
+    setContractNote(t('fx.piReading'));
+    const amount = await piFactoryAmount(file, batch.factory_code, orderBatches.map((item) => normalizeCode(item.factory_code)));
+    if (seq !== piAmountSeq) return;
+    if (String(els.fxBatch.value) !== String(batch.id)) return;
+    if (els.fxContract.value) return;
+    if (amount === null) {
+      setContractNote(t('fx.piNotFound'));
+      return;
+    }
+    els.fxContract.value = String(amount);
+    setContractNote(t('fx.piAuto'));
+    renderFactorySummary();
   }
 
   function readAsDataUrl(file) {
@@ -745,7 +861,7 @@
           .limit(60),
         state.client.from('after_sales_claims').select('*').order('created_at', { ascending: false }).limit(300),
         state.client.from('order_payments').select('*').order('paid_on', { ascending: true }),
-        state.client.from('order_files').select('id,order_id,kind,storage_path,original_name'),
+        state.client.from('order_files').select('id,order_id,kind,storage_path,original_name,created_at'),
         state.client.from('factory_settlements').select('*').order('created_at'),
         state.client.from('factory_payments').select('*').order('created_at'),
         state.client.from('factory_bills').select('*').order('created_at'),
@@ -1049,9 +1165,8 @@
     const submit = els.claimForm.querySelector('button[type="submit"]');
     submit.disabled = !claim;
     els.claimForm.elements.status.value = claim ? claim.status : 'received';
-    ['note_en', 'note_ar', 'note_ru'].forEach((name) => {
-      els.claimForm.elements[name].value = claim && claim[name] ? claim[name] : '';
-    });
+    const note = claim ? (claim.note_en || claim.note_ar || claim.note_ru || '') : '';
+    els.claimForm.elements.note_en.value = note;
     hideStatus(els.claimStatus);
   }
 
@@ -1374,11 +1489,25 @@
 
   function fillFactoryForm() {
     if (!els.fxOrder) return;
+    // 每次重填表单都作废上一次尚未完成的 PI 识别结果。
+    piAmountSeq += 1;
     const settlement = currentFactorySettlement();
     const hasContract = settlement && settlement.contract_amount !== null && settlement.contract_amount !== undefined;
     const hasCommission = settlement && settlement.commission_amount !== null && settlement.commission_amount !== undefined;
     const hasDeposit = settlement && settlement.deposit_amount !== null && settlement.deposit_amount !== undefined;
-    els.fxContract.value = hasContract ? String(settlement.contract_amount) : '';
+    const order = state.orders.find((entry) => String(entry.id) === String(els.fxOrder.value));
+    const orderBatches = state.batches.filter((batch) => String(batch.order_id) === String(els.fxOrder.value));
+    if (hasContract) {
+      els.fxContract.value = String(settlement.contract_amount);
+      setContractNote('');
+    } else if (order && orderBatches.length === 1 && order.total_amount) {
+      els.fxContract.value = String(order.total_amount);
+      setContractNote(t('fx.contractFromOrder'));
+    } else {
+      els.fxContract.value = '';
+      const batch = orderBatches.find((entry) => String(entry.id) === String(els.fxBatch.value));
+      fillContractFromPi(order, batch, orderBatches);
+    }
     els.fxDeposit.value = hasDeposit ? String(settlement.deposit_amount) : '';
     els.fxRate.value = settlement ? String(Number(settlement.commission_rate) || 0) : '0';
     els.fxCommission.value = hasCommission ? String(settlement.commission_amount) : '';
@@ -2204,7 +2333,7 @@
       planned_inspection_on: nullable(trimmed(els.orderForm, 'planned_inspection_on')),
       planned_loading_on: nullable(trimmed(els.orderForm, 'planned_loading_on')),
       notes_en: nullable(trimmed(els.orderForm, 'notes_en')),
-      notes_ar: nullable(trimmed(els.orderForm, 'notes_ar'))
+      notes_ar: nullable(trimmed(els.orderForm, 'notes_en'))
     };
 
     setBusy(els.orderForm, true);
@@ -2450,8 +2579,7 @@
       return;
     }
     const titleEn = trimmed(els.progressForm, 'title_en');
-    const titleAr = trimmed(els.progressForm, 'title_ar');
-    if (!titleEn || !titleAr) {
+    if (!titleEn) {
       showStatus(els.progressStatus, 'error', t('progress.titlesRequired'));
       return;
     }
@@ -2463,9 +2591,9 @@
       factory_batch_id: els.progressFactory.value || null,
       stage: stage,
       title_en: titleEn,
-      title_ar: titleAr,
+      title_ar: titleEn,
       note_en: nullable(trimmed(els.progressForm, 'note_en')),
-      note_ar: nullable(trimmed(els.progressForm, 'note_ar')),
+      note_ar: nullable(trimmed(els.progressForm, 'note_en')),
       occurred_on: trimmed(els.progressForm, 'occurred_on'),
       published_at: new Date().toISOString()
     };
@@ -2621,11 +2749,12 @@
     if (!requireAdmin()) return;
     const claimId = trimmed(els.claimForm, 'claim_id');
     if (!claimId) return;
+    const note = nullable(trimmed(els.claimForm, 'note_en'));
     const payload = {
       status: trimmed(els.claimForm, 'status'),
-      note_en: nullable(trimmed(els.claimForm, 'note_en')),
-      note_ar: nullable(trimmed(els.claimForm, 'note_ar')),
-      note_ru: nullable(trimmed(els.claimForm, 'note_ru'))
+      note_en: note,
+      note_ar: note,
+      note_ru: note
     };
     setBusy(els.claimForm, true);
     showStatus(els.claimStatus, 'loading', t('claims.saving'));

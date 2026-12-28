@@ -18,7 +18,8 @@
   <script src="assets/config.js" defer></script>
   <script src="assets/vendor/supabase-js.js" defer></script>
   <script src="assets/vendor/xlsx.full.min.js" defer></script>
-  <script src="assets/admin.js?v=202612290000" defer></script>
+  <script src="assets/vendor/pdf.min.js" defer></script>
+  <script src="assets/admin.js?v=202612291200" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Roboto:wght@400;500;700&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
@@ -250,15 +251,13 @@
             </div>
             <div class="order-field">
               <label for="pi-file">最终 PI（PDF）</label>
-              <input id="pi-file" class="order-input admin-file" name="pi_file" type="file" accept="application/pdf,.pdf" required>
+              <input id="pi-file" class="order-input admin-file" name="pi_file" type="file" required>
+              <p class="order-help">手机若只弹出相机 / 照片，请点右下角「更多」再选「文件」，即可选择 PDF。</p>
             </div>
             <div class="order-field">
-              <label for="order-notes-en">客户可见的订单备注 · 英文</label>
+              <label for="order-notes-en">订单备注</label>
               <textarea id="order-notes-en" class="order-textarea" name="notes_en" dir="auto"></textarea>
-            </div>
-            <div class="order-field">
-              <label for="order-notes-ar">客户可见的订单备注 · 阿拉伯文</label>
-              <textarea id="order-notes-ar" class="order-textarea" name="notes_ar" dir="auto"></textarea>
+              <p class="order-help">客户页面按此处内容原样显示，无需填写其他语言。</p>
             </div>
           </div>
           <div class="order-actions">
@@ -314,10 +313,10 @@
               <div class="order-field order-field--full">
                 <label for="manage-pi-file">上传或替换客户可见的最终 PI（PDF）</label>
                 <div class="order-actions">
-                  <input id="manage-pi-file" class="order-input admin-file" type="file" accept="application/pdf,.pdf">
+                  <input id="manage-pi-file" class="order-input admin-file" type="file">
                   <button id="manage-pi-button" class="order-button order-button--secondary" type="button">上传最终 PI</button>
                 </div>
-                <p class="order-help">最新上传的文件将成为客户看到的 PI。请勿包含内部工厂成本。</p>
+                <p class="order-help">最新上传的文件将成为客户看到的 PI。请勿包含内部工厂成本。手机若只弹出相机 / 照片，请点「更多」→「文件」。</p>
                 <p id="manage-pi-status" class="order-alert" role="status" aria-live="polite" hidden></p>
               </div>
               <div class="order-field order-field--full">
@@ -436,21 +435,13 @@
               <select id="progress-items" class="order-select admin-multi" name="order_item_ids" multiple size="5" aria-describedby="progress-items-help"></select>
               <p id="progress-items-help" class="order-help">不选择则更新整个订单。选择工厂可筛选此列表。</p>
             </div>
-            <div class="order-field">
-              <label for="progress-title-en">标题 · 英文</label>
+            <div class="order-field order-field--full">
+              <label for="progress-title-en">标题</label>
               <input id="progress-title-en" class="order-input" name="title_en" type="text" required maxlength="220" dir="auto">
             </div>
-            <div class="order-field">
-              <label for="progress-title-ar">标题 · 阿拉伯文</label>
-              <input id="progress-title-ar" class="order-input" name="title_ar" type="text" required maxlength="220" dir="auto">
-            </div>
-            <div class="order-field">
-              <label for="progress-note-en">备注 · 英文</label>
+            <div class="order-field order-field--full">
+              <label for="progress-note-en">备注</label>
               <textarea id="progress-note-en" class="order-textarea" name="note_en" dir="auto"></textarea>
-            </div>
-            <div class="order-field">
-              <label for="progress-note-ar">备注 · 阿拉伯文</label>
-              <textarea id="progress-note-ar" class="order-textarea" name="note_ar" dir="auto"></textarea>
             </div>
             <div class="order-field order-field--full">
               <label for="progress-photos">照片 · 选填，可多选</label>
@@ -559,17 +550,9 @@
                 <option value="resolved">已解决</option>
               </select>
             </div>
-            <div class="order-field">
-              <label for="claim-note-en">客户备注 · 英文</label>
+            <div class="order-field order-field--full">
+              <label for="claim-note-en">备注</label>
               <textarea id="claim-note-en" class="order-textarea" name="note_en" maxlength="1000" dir="auto"></textarea>
-            </div>
-            <div class="order-field">
-              <label for="claim-note-ar">客户备注 · 阿拉伯文</label>
-              <textarea id="claim-note-ar" class="order-textarea" name="note_ar" maxlength="1000" dir="auto"></textarea>
-            </div>
-            <div class="order-field">
-              <label for="claim-note-ru">客户备注 · 俄文</label>
-              <textarea id="claim-note-ru" class="order-textarea" name="note_ru" maxlength="1000" dir="auto"></textarea>
             </div>
           </div>
           <button class="order-button order-button--gold" type="submit">发布售后状态</button>
@@ -760,6 +743,8 @@
             <div class="order-field">
               <label for="fx-contract">总额</label>
               <input id="fx-contract" class="order-input admin-ltr" type="number" min="0" step="0.01" placeholder="0.00">
+              <p class="order-help">选择订单与工厂编号后自动带出金额，可手工修改。</p>
+              <p id="fx-contract-note" class="order-help" role="status" aria-live="polite" hidden></p>
             </div>
             <div class="order-field">
               <div class="admin-field-head">

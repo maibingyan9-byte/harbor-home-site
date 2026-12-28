@@ -1288,11 +1288,10 @@
     renderLedgerAll();
     renderStorage();
     renderActivity();
-    // 订单数据还没加载时先不消耗「已恢复」标记，否则登录后草稿就再也填不回来。
-    if (!state.draftRestored && state.orders.length) {
-      state.draftRestored = true;
-      restoreBillDraft();
-    }
+    // 每次重绘后都按草稿回填：登录状态变化会重绘表单，不回填会把已填内容清空。
+    // 订单数据还没加载时先不消耗「首次恢复」标记，等数据到了再带提示恢复到账目区。
+    restoreBillDraft(state.draftRestored);
+    if (state.orders.length) state.draftRestored = true;
     // 从手机上传页返回时，把已上传的水单接回当前表单。
     handleSlipSlotReturn();
     restoreScrollPosition();
@@ -4222,6 +4221,10 @@
 
   function saveBillDraft() {
     try {
+      // 表单被重绘成空时不要覆盖已有草稿，否则会把用户填好的订单/金额冲掉。
+      let prev = null;
+      try { prev = JSON.parse(window.localStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) { prev = null; }
+      if (prev && prev.lgOrder && els.lgOrder && !els.lgOrder.value) return;
       const draft = {};
       DRAFT_FIELDS.forEach((name) => {
         if (els[name]) draft[name] = els[name].value;
@@ -4244,7 +4247,7 @@
     } catch (_) { /* 存储不可用时忽略 */ }
   }
 
-  function restoreBillDraft() {
+  function restoreBillDraft(silent) {
     let draft = null;
     try { draft = JSON.parse(window.localStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) { draft = null; }
     if (!draft) return;
@@ -4286,9 +4289,9 @@
         amount: draft.lgAmount || '',
         date: draft.lgDate || ''
       };
-      showStatus(els.lgSaveStatus, 'neutral', '已恢复上次填写的账目内容，可直接继续。');
-      // 视图展开有先后，多次尝试把账目区带到眼前。
-      [300, 900, 1800].forEach((delay) => {
+      if (!silent) showStatus(els.lgSaveStatus, 'neutral', '已恢复上次填写的账目内容，可直接继续。');
+      // 视图展开有先后，多次尝试把账目区带到眼前（仅首次恢复时滚动）。
+      if (!silent) [300, 900, 1800].forEach((delay) => {
         window.setTimeout(() => {
           try {
             const section = document.getElementById('ledger');

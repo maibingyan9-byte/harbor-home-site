@@ -329,3 +329,57 @@ html[dir="rtl"] .admin-editor-title { letter-spacing: 0; }
   .admin-order-editor .order-actions > * { width: 100%; }
   .payment-table { min-width: 560px; }
 }
+
+/* 统一账目：订单主表 + 双向流水 + 工厂/客户预览 + 客户对账流水表。 */
+#lg-factory-preview,
+#lg-customer-preview,
+#lg-entries { margin-top: 18px; }
+#lg-factory-preview .order-table { min-width: 1000px; }
+#lg-customer-preview .order-table { min-width: 640px; }
+#lg-entries .order-table { min-width: 680px; }
+#lg-entries .order-button { min-height: 30px; padding: 4px 10px; font-size: .76rem; }
+
+.admin-neg { color: var(--order-danger); font-weight: 750; }
+.admin-neg-tag {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: var(--order-danger);
+  background: #fbe9e6;
+  font-size: .7rem;
+  font-weight: 700;
+}
+
+.admin-slip-thumb { display: inline-flex; }
+.admin-slip-thumb img {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--order-line);
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--order-beige);
+}
+.admin-slip-link { color: var(--order-green); font-weight: 650; text-decoration: underline; }
+
+.admin-ledger { margin-top: 24px; }
+.admin-ledger__title { margin: 0 0 14px; color: var(--order-green); font-size: 1.05rem; }
+.admin-ledger__block { margin-bottom: 18px; }
+.admin-ledger__block > .order-eyebrow { margin: 0 0 8px; }
+.admin-ledger__block .order-help { margin-top: 8px; }
+.admin-ledger .order-table-wrap { margin-top: 10px; }
+.admin-ledger .order-table { min-width: 460px; }
+
+.admin-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--order-line);
+  border-radius: 12px;
+  background: var(--order-line);
+}
+.admin-facts .detail-fact { min-width: 0; padding: 12px 14px; background: var(--order-white); }
+.admin-facts dt { margin-bottom: 3px; color: var(--order-muted); font-size: .72rem; font-weight: 650; }
+.admin-facts dd { margin: 0; color: var(--order-green); font-size: .95rem; font-weight: 700; overflow-wrap: anywhere; }

@@ -7,47 +7,37 @@
 
   const dictionary = {
     en: {
-      loadingStatus: 'Loading the customer statement…',
-      refreshingStatus: 'Refreshing the customer statement…',
+      loadingStatus: 'Loading the customer ledger…',
+      refreshingStatus: 'Refreshing the customer ledger…',
       lastRefreshed: 'Last refreshed {date}',
-      loadFailedStatus: 'The latest statement could not be loaded.',
-      refreshFailed: 'We could not refresh the statement. The last loaded information is still shown; please try again.',
+      loadFailedStatus: 'The latest ledger could not be loaded.',
+      refreshFailed: 'We could not refresh the ledger. The last loaded information is still shown; please try again.',
       imageBusy: 'Generating the image…',
       imageFailed: 'The image could not be generated. Please use “Download PDF” instead.',
       notAvailable: 'Not available',
-      customerKicker: 'Customer statement',
+      customerKicker: 'Customer ledger',
       ordersCount: '{count} orders',
-      summaryTotal: 'Total of all orders',
-      summaryDeposit: 'Deposits',
-      summaryBalancePaid: 'Balance paid',
-      summaryRemaining: 'Outstanding balance',
-      paymentStatus: 'Payment status',
-      settled: 'Settled',
-      outstanding: 'Outstanding',
-      ordersTitle: 'Orders',
-      ordersLead: 'Each order lists its factory orders, the customer amount, the deposit and the recorded balance payments.',
-      noOrders: 'No orders have been recorded for this customer yet.',
-      noFactoryBills: 'No factory amounts have been recorded for this order yet.',
-      orderTotal: 'Order total',
-      colFactory: 'Factory order',
-      colAmount: 'Customer amount',
-      colDeposit: 'Deposit',
-      colPaid: 'Balance paid',
-      colRemaining: 'Remaining',
-      colStatus: 'Order status',
-      paymentsTitle: 'Balance payments',
-      noPayments: 'No balance payments recorded yet.',
+      summaryTitle: 'Order summary',
+      summaryTotal: 'Total order amount',
+      summaryPaid: 'Amount paid',
+      paymentsTitle: 'Customer payments',
+      paymentsLead: 'Every payment received from the customer, ordered by payment date.',
+      colIndex: '#',
+      colAmount: 'Payment amount',
+      colDate: 'Payment date',
+      colSlip: 'Payment slip',
+      totalRow: 'Total',
+      paymentCount: '{count} payments',
+      emptyPayments: 'No customer payments recorded yet.',
+      settlementTitle: 'Settlement',
+      settlementBalance: 'Customer balance',
+      settlementNote: 'Customer balance (not yet transferred to export) = total order amount − cumulative customer payments.',
       viewSlip: 'View slip',
-      slipAlt: 'Payment slip',
-      status_production_pending: 'Production pending',
-      status_production_done: 'Production completed',
-      status_shipped_all: 'Fully shipped',
-      status_shipped_partial: 'Partially shipped',
-      status_completed: 'Order fully completed'
+      slipAlt: 'Payment slip'
     },
     ar: {
       loadingStatus: 'جارٍ تحميل كشف حساب العميل…',
-      refreshingStatus: 'جارٍ تحديث كشف الحساب…',
+      refreshingStatus: 'جارٍ تحديث كشف حساب العميل…',
       lastRefreshed: 'آخر تحديث {date}',
       loadFailedStatus: 'تعذر تحميل أحدث كشف.',
       refreshFailed: 'تعذر تحديث الكشف. لا تزال آخر معلومات تم تحميلها بنجاح ظاهرة؛ يرجى المحاولة مرة أخرى.',
@@ -56,72 +46,52 @@
       notAvailable: 'غير متاح',
       customerKicker: 'كشف حساب العميل',
       ordersCount: '{count} طلبات',
-      summaryTotal: 'إجمالي جميع الطلبات',
-      summaryDeposit: 'الدفعات المقدمة',
-      summaryBalancePaid: 'الرصيد المدفوع',
-      summaryRemaining: 'الرصيد غير المسدد',
-      paymentStatus: 'حالة السداد',
-      settled: 'مسدد بالكامل',
-      outstanding: 'غير مسدد',
-      ordersTitle: 'الطلبات',
-      ordersLead: 'يعرض كل طلب أوامر المصانع والمبلغ المتفق عليه مع العميل والدفعة المقدمة ومدفوعات الرصيد المسجلة.',
-      noOrders: 'لم يتم تسجيل طلبات لهذا العميل بعد.',
-      noFactoryBills: 'لم يتم تسجيل مبالغ مصانع لهذا الطلب بعد.',
-      orderTotal: 'إجمالي الطلب',
-      colFactory: 'طلب المصنع',
-      colAmount: 'مبلغ العميل',
-      colDeposit: 'دفعة مقدمة',
-      colPaid: 'الرصيد المدفوع',
-      colRemaining: 'المتبقي',
-      colStatus: 'حالة الطلب',
-      paymentsTitle: 'مدفوعات الرصيد',
-      noPayments: 'لا توجد مدفوعات رصيد مسجلة بعد.',
+      summaryTitle: 'ملخص الطلبات',
+      summaryTotal: 'إجمالي مبلغ الطلبات',
+      summaryPaid: 'المبلغ المدفوع',
+      paymentsTitle: 'مدفوعات العميل',
+      paymentsLead: 'كل مبلغ استلمناه من العميل، مرتباً حسب تاريخ الدفع.',
+      colIndex: 'م',
+      colAmount: 'مبلغ الدفعة',
+      colDate: 'تاريخ الدفع',
+      colSlip: 'إيصال الدفع',
+      totalRow: 'الإجمالي',
+      paymentCount: '{count} دفعات',
+      emptyPayments: 'لا توجد مدفوعات مسجلة من العميل بعد.',
+      settlementTitle: 'التسوية',
+      settlementBalance: 'رصيد العميل',
+      settlementNote: 'رصيد العميل (لم يُحوَّل بعد إلى التصدير) = إجمالي مبلغ الطلبات − إجمالي مدفوعات العميل.',
       viewSlip: 'عرض الإيصال',
-      slipAlt: 'إيصال الدفع',
-      status_production_pending: 'الإنتاج لم يكتمل',
-      status_production_done: 'اكتمل الإنتاج',
-      status_shipped_all: 'تم شحن الكمية بالكامل',
-      status_shipped_partial: 'لم تُشحن الكمية بالكامل',
-      status_completed: 'اكتمل الطلب بالكامل'
+      slipAlt: 'إيصال الدفع'
     },
     ru: {
-      loadingStatus: 'Загрузка сводной квитанции…',
-      refreshingStatus: 'Обновление сводной квитанции…',
+      loadingStatus: 'Загрузка квитанции клиента…',
+      refreshingStatus: 'Обновление квитанции клиента…',
       lastRefreshed: 'Последнее обновление: {date}',
       loadFailedStatus: 'Не удалось загрузить актуальную квитанцию.',
       refreshFailed: 'Не удалось обновить квитанцию. Показаны последние загруженные данные; повторите попытку.',
       imageBusy: 'Создаём изображение…',
       imageFailed: 'Не удалось создать изображение. Используйте «Скачать PDF».',
       notAvailable: 'Недоступно',
-      customerKicker: 'Сводная квитанция клиента',
+      customerKicker: 'Квитанция клиента',
       ordersCount: 'Заказов: {count}',
-      summaryTotal: 'Итого по всем заказам',
-      summaryDeposit: 'Предоплаты',
-      summaryBalancePaid: 'Оплачено остатка',
-      summaryRemaining: 'Неоплаченный остаток',
-      paymentStatus: 'Статус оплаты',
-      settled: 'Оплачено полностью',
-      outstanding: 'Не оплачено',
-      ordersTitle: 'Заказы',
-      ordersLead: 'По каждому заказу указаны заказы фабрик, сумма для клиента, предоплата и учтённые платежи остатка.',
-      noOrders: 'По этому клиенту заказы пока не записаны.',
-      noFactoryBills: 'По этому заказу суммы фабрик пока не записаны.',
-      orderTotal: 'Сумма заказа',
-      colFactory: 'Заказ фабрики',
-      colAmount: 'Сумма для клиента',
-      colDeposit: 'Предоплата',
-      colPaid: 'Оплаченный остаток',
-      colRemaining: 'Остаток',
-      colStatus: 'Статус заказа',
-      paymentsTitle: 'Платежи остатка',
-      noPayments: 'Платежи остатка пока не записаны.',
+      summaryTitle: 'Сводка по заказам',
+      summaryTotal: 'Общая сумма заказов',
+      summaryPaid: 'Оплачено',
+      paymentsTitle: 'Платежи клиента',
+      paymentsLead: 'Все полученные от клиента платежи в порядке даты оплаты.',
+      colIndex: '№',
+      colAmount: 'Сумма платежа',
+      colDate: 'Дата платежа',
+      colSlip: 'Квитанция об оплате',
+      totalRow: 'Итого',
+      paymentCount: 'Платежей: {count}',
+      emptyPayments: 'Платежи клиента пока не записаны.',
+      settlementTitle: 'Расчёт',
+      settlementBalance: 'Остаток клиента',
+      settlementNote: 'Остаток клиента (не передан в экспорт) = общая сумма заказов − сумма платежей клиента.',
       viewSlip: 'Открыть квитанцию',
-      slipAlt: 'Квитанция об оплате',
-      status_production_pending: 'Производство не завершено',
-      status_production_done: 'Производство завершено',
-      status_shipped_all: 'Отгружено полностью',
-      status_shipped_partial: 'Отгружено частично',
-      status_completed: 'Заказ полностью завершён'
+      slipAlt: 'Квитанция об оплате'
     }
   };
 
@@ -264,68 +234,29 @@
     return link;
   }
 
-  function moneyWithSlip(value, currency, slip) {
-    const amount = node('span', 'acct-cell-slip__amount', formatAmount(value, currency));
-    if (!slip) return amount;
-    const wrapper = node('div', 'acct-cell-slip');
-    append(wrapper, amount, slip);
-    return wrapper;
-  }
-
-  function normalise(value) {
-    return String(value || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
-  }
-
-  function translatedOrderStatus(value) {
-    const key = `status_${normalise(value)}`;
-    return value && dictionary.en[key] ? t(key) : value || t('notAvailable');
-  }
-
-  function pill(text, tone) {
-    return node('span', `acct-pill${tone ? ` acct-pill--${tone}` : ''}`, text);
-  }
-
-  function fact(label, value) {
-    const wrapper = node('div', 'detail-fact');
-    append(wrapper, node('dt', '', label));
-    const detail = node('dd');
-    if (value && value.nodeType === 1) detail.appendChild(value);
-    else detail.textContent = value === null || value === undefined || value === '' ? t('notAvailable') : String(value);
-    wrapper.appendChild(detail);
-    return wrapper;
-  }
-
   function ordersOf() {
     return state.data && Array.isArray(state.data.orders) ? state.data.orders : [];
   }
 
-  function billsOf(order) {
-    return order && Array.isArray(order.bills) ? order.bills : [];
+  function paymentsOf(order) {
+    return order && Array.isArray(order.payments) ? order.payments : [];
   }
 
-  function billPayments(bill) {
-    return Array.isArray(bill.payments) ? bill.payments : [];
+  function orderCurrency(order) {
+    return String((order && order.currency) || '').toUpperCase();
   }
 
-  function billCurrency(bill, order) {
-    return String(bill.currency || (order && order.currency) || '').toUpperCase();
-  }
-
-  function billRemaining(bill) {
-    const amount = numberOrNull(bill.amount);
-    if (amount === null) return null;
-    return amount - (numberOrNull(bill.deposit) || 0) - (numberOrNull(bill.balance_paid) || 0);
-  }
-
-  // 多币种不混加：按币种分组后分别展示。
-  function totalsByCurrency(bills, order) {
+  // 多币种不混加：按币种分组分别汇总。
+  function ledgerTotals() {
     const groups = new Map();
-    bills.forEach((bill) => {
-      const code = billCurrency(bill, order);
-      const group = groups.get(code) || { total: 0, deposit: 0, paid: 0 };
-      group.total += numberOrNull(bill.amount) || 0;
-      group.deposit += numberOrNull(bill.deposit) || 0;
-      group.paid += numberOrNull(bill.balance_paid) || 0;
+    ordersOf().forEach((order) => {
+      const code = orderCurrency(order);
+      const group = groups.get(code) || { total: 0, paid: 0 };
+      const amount = numberOrNull(order.customer_amount);
+      if (amount !== null) group.total += amount;
+      paymentsOf(order).forEach((payment) => {
+        group.paid += numberOrNull(payment.amount) || 0;
+      });
       groups.set(code, group);
     });
     return groups;
@@ -339,176 +270,125 @@
       .join(' · ');
   }
 
-  function overallSettled(groups) {
-    if (!groups.size) return null;
-    return Array.from(groups.values()).every((group) => group.total - group.deposit - group.paid <= 0);
+  function paymentRows() {
+    const rows = [];
+    ordersOf().forEach((order) => {
+      paymentsOf(order).forEach((payment) => {
+        rows.push({
+          paid_on: payment.paid_on,
+          amount: payment.amount,
+          currency: orderCurrency(order),
+          slip: slipNode(payment.slip_path, payment.slip_name, payment.slip_mime)
+        });
+      });
+    });
+    rows.sort((a, b) => String(a.paid_on || '').localeCompare(String(b.paid_on || '')));
+    return rows;
   }
 
-  function renderOverview() {
-    const orders = ordersOf();
-    const bills = orders.flatMap((order) => billsOf(order));
-    const groups = totalsByCurrency(bills, null);
-    const settled = overallSettled(groups);
+  function fact(label, value) {
+    const wrapper = node('div', 'detail-fact');
+    wrapper.appendChild(node('dt', '', label));
+    const detail = node('dd');
+    if (value && value.nodeType === 1) detail.appendChild(value);
+    else detail.textContent = value === null || value === undefined || value === '' ? t('notAvailable') : String(value);
+    wrapper.appendChild(detail);
+    return wrapper;
+  }
 
+  function renderSummary() {
+    const groups = ledgerTotals();
     const section = node('section', 'detail-overview acct-overview');
     const head = node('header', 'detail-overview__head');
     const heading = node('div');
-    const titleRow = node('div', 'detail-title-row');
-    titleRow.appendChild(node('h2', 'acct-customer', state.data.customer_name || t('notAvailable')));
     append(heading,
       node('p', 'detail-kicker', t('customerKicker')),
-      titleRow,
-      node('p', 'detail-client', t('ordersCount', { count: formatNumber(orders.length) }))
+      node('h2', 'acct-customer', state.data.customer_name || t('notAvailable')),
+      node('p', 'detail-client', t('ordersCount', { count: formatNumber(ordersOf().length) }))
     );
     head.appendChild(heading);
 
     const facts = node('dl', 'detail-facts acct-totals');
     append(facts,
       fact(t('summaryTotal'), amountList(groups, (group) => group.total)),
-      fact(t('summaryDeposit'), amountList(groups, (group) => group.deposit)),
-      fact(t('summaryBalancePaid'), amountList(groups, (group) => group.paid)),
-      fact(t('summaryRemaining'), amountList(groups, (group) => group.total - group.deposit - group.paid)),
-      fact(t('paymentStatus'), settled === null
-        ? pill(t('notAvailable'))
-        : pill(settled ? t('settled') : t('outstanding'), settled ? 'ok' : 'due'))
+      fact(t('summaryPaid'), amountList(groups, (group) => group.paid))
     );
     append(section, head, facts);
     return section;
   }
 
-  function renderPayments(order, bills) {
-    const rows = [];
-    bills.forEach((bill) => {
-      billPayments(bill).forEach((payment) => {
-        rows.push({
-          paid_on: payment.paid_on,
-          amount: payment.amount,
-          currency: billCurrency(bill, order),
-          factory: bill.factory_code || '',
-          slip: slipNode(payment.slip_path, payment.slip_name, payment.slip_mime)
-        });
-      });
-    });
-
-    const wrapper = node('div', 'acct-payments-block');
-    wrapper.appendChild(node('h4', 'acct-payments__title', t('paymentsTitle')));
-    if (!rows.length) {
-      wrapper.appendChild(node('p', 'detail-inline-empty', t('noPayments')));
-      return wrapper;
-    }
-    rows.sort((a, b) => {
-      const difference = String(a.paid_on || '').localeCompare(String(b.paid_on || ''));
-      return difference || String(a.factory).localeCompare(String(b.factory));
-    });
-    const list = node('ol', 'acct-payments');
-    rows.forEach((row) => {
-      const item = node('li', 'acct-payment');
-      append(item,
-        node('span', 'acct-payment__date', row.paid_on ? formatDate(row.paid_on) : t('notAvailable')),
-        node('span', 'acct-payment__factory', row.factory || t('notAvailable')),
-        node('span', 'acct-payment__amount', formatAmount(row.amount, row.currency))
-      );
-      if (row.slip) {
-        row.slip.classList.add('acct-payment__slip');
-        item.appendChild(row.slip);
-      }
-      list.appendChild(item);
-    });
-    wrapper.appendChild(list);
-    return wrapper;
-  }
-
-  function renderBillsTable(order, bills) {
-    const wrap = node('div', 'items-table-wrap');
-    const table = node('table', 'items-table acct-table');
-    const head = node('thead');
-    const headRow = node('tr');
-    [t('colFactory'), t('colAmount'), t('colDeposit'), t('colPaid'), t('colRemaining'), t('colStatus')]
-      .forEach((label) => headRow.appendChild(node('th', '', label)));
-    head.appendChild(headRow);
-
-    const body = node('tbody');
-    bills.forEach((bill) => {
-      const currency = billCurrency(bill, order);
-      const amount = numberOrNull(bill.amount);
-      const deposit = numberOrNull(bill.deposit) || 0;
-      const paid = numberOrNull(bill.balance_paid) || 0;
-      const remaining = billRemaining(bill);
-      const row = node('tr');
-      row.appendChild(node('td', 'item-model', bill.factory_code || t('notAvailable')));
-      row.appendChild(node('td', '', amount === null ? t('notAvailable') : formatAmount(amount, currency)));
-      const depositCell = node('td');
-      depositCell.appendChild(moneyWithSlip(deposit, currency, slipNode(bill.deposit_slip_path, bill.deposit_slip_name, bill.deposit_slip_mime)));
-      row.appendChild(depositCell);
-      row.appendChild(node('td', '', formatAmount(paid, currency)));
-      row.appendChild(node('td', '', remaining === null ? t('notAvailable') : formatAmount(remaining, currency)));
-      const statusCell = node('td');
-      statusCell.appendChild(pill(translatedOrderStatus(bill.order_status), 'stage'));
-      row.appendChild(statusCell);
-      body.appendChild(row);
-    });
-    append(table, head, body);
-    wrap.appendChild(table);
-    return wrap;
-  }
-
-  function renderOrder(order) {
-    const bills = billsOf(order);
-    const groups = totalsByCurrency(bills, order);
-    const settled = overallSettled(groups);
-    const currency = String(order.currency || (bills[0] ? bills[0].currency : '') || '').toUpperCase();
-
-    const section = node('section', 'detail-section acct-order');
-    const head = node('header', 'acct-order__head');
-    const title = node('div');
-    append(title,
-      node('p', 'acct-order__label', t('ordersTitle')),
-      node('h3', 'acct-order__number', order.order_number || t('notAvailable'))
-    );
-    append(head, title, settled === null
-      ? pill(t('notAvailable'))
-      : pill(settled ? t('settled') : t('outstanding'), settled ? 'ok' : 'due'));
+  function renderPaymentsTable() {
+    const rows = paymentRows();
+    const section = node('section', 'detail-section acct-payments-section');
+    const head = node('header', 'detail-section__head');
+    append(head, node('h2', '', t('paymentsTitle')), node('p', '', t('paymentsLead')));
     section.appendChild(head);
 
-    const facts = node('dl', 'detail-facts acct-order__facts');
-    const orderTotal = numberOrNull(order.order_total);
-    append(facts,
-      fact(t('orderTotal'), orderTotal === null
-        ? (groups.size ? amountList(groups, (group) => group.total) : t('notAvailable'))
-        : formatAmount(orderTotal, currency))
-    );
-    section.appendChild(facts);
-
-    if (!bills.length) {
-      section.appendChild(node('p', 'detail-inline-empty', t('noFactoryBills')));
+    if (!rows.length) {
+      section.appendChild(node('p', 'detail-inline-empty', t('emptyPayments')));
       return section;
     }
-    section.appendChild(renderBillsTable(order, bills));
-    section.appendChild(renderPayments(order, bills));
+
+    const wrap = node('div', 'items-table-wrap');
+    const table = node('table', 'items-table acct-ledger-table');
+    const headRow = node('tr');
+    [t('colIndex'), t('colAmount'), t('colDate'), t('colSlip')].forEach((label, index) => {
+      const cell = node('th', index === 0 ? 'acct-col-index' : '', label);
+      cell.setAttribute('scope', 'col');
+      headRow.appendChild(cell);
+    });
+    const thead = node('thead');
+    thead.appendChild(headRow);
+
+    const tbody = node('tbody');
+    rows.forEach((row, index) => {
+      const tr = node('tr');
+      tr.appendChild(node('td', 'acct-col-index', formatNumber(index + 1)));
+      tr.appendChild(node('td', 'acct-amount', formatAmount(row.amount, row.currency)));
+      tr.appendChild(node('td', 'acct-date', row.paid_on ? formatDate(row.paid_on) : t('notAvailable')));
+      const slipCell = node('td', 'acct-slip-cell');
+      if (row.slip) slipCell.appendChild(row.slip);
+      tr.appendChild(slipCell);
+      tbody.appendChild(tr);
+    });
+
+    const groups = ledgerTotals();
+    const tfoot = node('tfoot');
+    const totalRow = node('tr', 'acct-total-row');
+    totalRow.appendChild(node('th', 'acct-col-index', t('totalRow')));
+    totalRow.appendChild(node('td', 'acct-amount', amountList(groups, (group) => group.paid)));
+    const countCell = node('td', 'acct-date', t('paymentCount', { count: formatNumber(rows.length) }));
+    countCell.setAttribute('colspan', '2');
+    totalRow.appendChild(countCell);
+    tfoot.appendChild(totalRow);
+
+    append(table, thead, tbody, tfoot);
+    wrap.appendChild(table);
+    section.appendChild(wrap);
     return section;
   }
 
-  function renderOrders() {
-    const orders = ordersOf();
-    const section = node('section', 'detail-section acct-orders');
+  function renderSettlement() {
+    const groups = ledgerTotals();
+    const section = node('section', 'detail-section acct-settlement');
     const head = node('header', 'detail-section__head');
-    append(head, node('h2', '', t('ordersTitle')), node('p', '', t('ordersLead')));
+    head.appendChild(node('h2', '', t('settlementTitle')));
     section.appendChild(head);
 
-    if (!orders.length) {
-      section.appendChild(node('p', 'detail-inline-empty', t('noOrders')));
-      return section;
-    }
-    const list = node('div', 'acct-order-list');
-    orders.forEach((order) => list.appendChild(renderOrder(order)));
-    section.appendChild(list);
+    const facts = node('dl', 'detail-facts acct-settlement__facts');
+    facts.appendChild(fact(
+      t('settlementBalance'),
+      amountList(groups, (group) => group.total - group.paid)
+    ));
+    section.appendChild(facts);
+    section.appendChild(node('p', 'acct-settlement__note', t('settlementNote')));
     return section;
   }
 
   function renderContent() {
     ui.content.replaceChildren();
     if (!state.data) return;
-    append(ui.content, renderOverview(), renderOrders());
+    append(ui.content, renderSummary(), renderPaymentsTable(), renderSettlement());
   }
 
   function renderNotice() {
@@ -565,7 +445,7 @@
     showView();
 
     try {
-      const { data, error } = await state.client.rpc('get_shared_customer_bills', { p_token: state.token });
+      const { data, error } = await state.client.rpc('get_shared_ledger_customer', { p_token: state.token });
       if (error) throw error;
       const payload = Array.isArray(data) ? data[0] : data;
       if (!payload || typeof payload !== 'object' || !Array.isArray(payload.orders)) {

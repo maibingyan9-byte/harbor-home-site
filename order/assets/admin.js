@@ -359,6 +359,35 @@
     cbAccountStatus: $('cb-account-status'),
     cbAccountSummary: $('cb-account-summary'),
     cbAccountTable: $('cb-account-table'),
+    lgOrder: $('lg-order'),
+    lgFactoryName: $('lg-factory-name'),
+    lgBatch: $('lg-batch'),
+    lgContract: $('lg-contract'),
+    lgMode: $('lg-mode'),
+    lgRate: $('lg-rate'),
+    lgCustomerAmount: $('lg-customer-amount'),
+    lgStatus: $('lg-status'),
+    lgSave: $('lg-save'),
+    lgSaveStatus: $('lg-save-status'),
+    lgDirection: $('lg-direction'),
+    lgType: $('lg-type'),
+    lgAmount: $('lg-amount'),
+    lgDate: $('lg-date'),
+    lgSlip: $('lg-slip'),
+    lgSlipName: $('lg-slip-name'),
+    lgAdd: $('lg-add'),
+    lgEntryStatus: $('lg-entry-status'),
+    lgEntries: $('lg-entries'),
+    lgFactoryPreview: $('lg-factory-preview'),
+    lgCustomerPreview: $('lg-customer-preview'),
+    lgLedger: $('lg-ledger'),
+    lgFactoryLink: $('lg-factory-link'),
+    lgCopyFactoryLink: $('lg-copy-factory'),
+    lgOpenFactoryLink: $('lg-open-factory'),
+    lgCustomerLink: $('lg-customer-link'),
+    lgCopyCustomerLink: $('lg-copy-customer'),
+    lgOpenCustomerLink: $('lg-open-customer'),
+    lgLinkStatus: $('lg-link-status'),
     progressForm: $('progress-form'),
     progressOrder: $('progress-order'),
     progressFactory: $('progress-factory'),
@@ -1098,6 +1127,7 @@
       state.draftRestored = true;
       restoreBillDraft();
     }
+    renderLedgerAll();
   }
 
   function formatMoney(value, currency) {
@@ -2835,6 +2865,651 @@
     showStatus(els.fxPayStatus, 'success', t('fx.paymentDeleted'));
   }
 
+  // ============================================================
+  // 统一账目：一张结算单同时记工厂成本与对客金额，流水区分方向。
+  // 旧「工厂账目」「客户账目」板块只隐藏，逻辑保持不变。
+  // ============================================================
+  const LG_KIND_LABELS = { deposit: '定金', balance: '尾款', discount: '让利抵扣', other: '其他' };
+
+  function lgKindLabel(kind) {
+    return LG_KIND_LABELS[kind] || kind || '—';
+  }
+
+  function lgOrder() {
+    if (!els.lgOrder) return null;
+    return state.orders.find((order) => String(order.id) === String(els.lgOrder.value)) || null;
+  }
+
+  function lgCurrency() {
+    const order = lgOrder();
+    return (order && order.currency) || 'CNY';
+  }
+
+  function lgSettlements() {
+    const order = lgOrder();
+    if (!order) return [];
+    return (state.factorySettlements || [])
+      .filter((settlement) => String(settlement.order_id) === String(order.id));
+  }
+
+  function lgCurrentBatch() {
+    if (!els.lgBatch) return null;
+    return state.batches.find((batch) => String(batch.id) === String(els.lgBatch.value)) || null;
+  }
+
+  function lgCurrentSettlement() {
+    const batch = lgCurrentBatch();
+    if (!batch) return null;
+    return (state.factorySettlements || [])
+      .find((settlement) => String(settlement.factory_batch_id) === String(batch.id)) || null;
+  }
+
+  function lgCustomerOfOrder(order) {
+    if (!order) return null;
+    return state.customers.find((customer) => String(customer.id) === String(order.customer_id)) || null;
+  }
+
+  // 付工厂流水按类型拆分：定金、让利抵扣、尾款（含 other）、合计。
+  function lgFactoryParts(settlementId) {
+    const parts = { deposit: 0, discount: 0, balance: 0, other: 0, paid: 0, balanceTotal: 0 };
+    if (!settlementId) return parts;
+    (state.factoryPayments || [])
+      .filter((payment) => String(payment.settlement_id) === String(settlementId))
+      .forEach((payment) => {
+        const amount = Number(payment.amount) || 0;
+        parts.paid += amount;
+        if (payment.kind === 'deposit') parts.deposit += amount;
+        else if (payment.kind === 'discount') parts.discount += amount;
+        else if (payment.kind === 'other') parts.other += amount;
+        else parts.balance += amount;
+      });
+    // 尾款列包含 other，保证「定金 + 让利 + 尾款 = 已付」。
+    parts.balanceTotal = parts.balance + parts.other;
+    return parts;
+  }
+
+  // 提点金额：rate 按比例，fixed 用固定值，旧数据（rebate/charge）两者兼容。
+  function lgCommission(settlement) {
+    if (!settlement) return 0;
+    const contract = numberOrNull(settlement.contract_amount);
+    const rate = numberOrNull(settlement.commission_rate) || 0;
+    const fixed = numberOrNull(settlement.commission_amount);
+    if (settlement.commission_mode === 'fixed') return fixed || 0;
+    if (settlement.commission_mode === 'rate') return contract === null ? 0 : contract * rate / 100;
+    return fixed !== null ? fixed : (contract === null ? 0 : contract * rate / 100);
+  }
+
+  function lgCommissionLabel(settlement) {
+    if (!settlement) return '—';
+    const amount = formatMoney(lgCommission(settlement), lgCurrency());
+    if (settlement.commission_mode === 'fixed') return '固定 · ' + amount;
+    const rate = numberOrNull(settlement.commission_rate);
+    return formatRate(rate === null ? 0 : rate) + '% · ' + amount;
+  }
+
+  function lgCustomerPayments(orderId) {
+    if (!orderId) return [];
+    return (state.factoryBillPayments || [])
+      .filter((payment) => String(payment.order_id) === String(orderId))
+      .sort((a, b) => String(a.paid_on || '').localeCompare(String(b.paid_on || '')));
+  }
+
+  function lgCustomerTotals(orderId) {
+    const settlements = lgSettlements();
+    const total = settlements.reduce((sum, settlement) => sum + (Number(settlement.customer_amount) || 0), 0);
+    const payments = lgCustomerPayments(orderId);
+    const paid = payments.reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+    const statusSettlement = settlements.find((settlement) => settlement.order_status) || null;
+    return {
+      total: total,
+      paid: paid,
+      outstanding: total - paid,
+      payments: payments,
+      orderStatus: statusSettlement ? statusSettlement.order_status : ''
+    };
+  }
+
+  function lgFacts(items) {
+    const list = makeNode('dl', 'admin-facts');
+    items.forEach(([label, value]) => list.append(factItem(label, value)));
+    return list;
+  }
+
+  // 水单单元格：图片给缩略图，PDF 给「查看」链接。
+  function lgSlipCell(fileId) {
+    const cell = makeNode('td');
+    const file = fileId ? state.files.find((entry) => String(entry.id) === String(fileId)) : null;
+    if (!file || !file.storage_path || !state.client) {
+      cell.append(makeNode('span', '', '—'));
+      return cell;
+    }
+    const url = state.client.storage.from(BUCKET).getPublicUrl(file.storage_path).data.publicUrl;
+    const isImageFile = /\.(png|jpe?g|webp|gif)$/i.test(file.storage_path)
+      || /\.(png|jpe?g|webp|gif)$/i.test(file.original_name || '');
+    const link = makeNode('a', isImageFile ? 'admin-slip-thumb' : 'admin-slip-link', isImageFile ? '' : '查看');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    if (isImageFile) {
+      const image = makeNode('img');
+      image.src = url;
+      image.alt = file.original_name || '水单';
+      image.loading = 'lazy';
+      link.append(image);
+    }
+    cell.append(link);
+    return cell;
+  }
+
+  function renderLedgerAll() {
+    if (!els.lgOrder) return;
+    const orderOptions = state.orders.map((order) => ({ value: order.id, label: orderLabel(order) }));
+    replaceOptions(els.lgOrder, orderOptions, t('fx.selectOrder'), els.lgOrder.value);
+    renderLedgerBatches();
+  }
+
+  function renderLedgerBatches(selectedValue) {
+    if (!els.lgBatch) return;
+    const order = lgOrder();
+    const batches = order ? state.batches.filter((batch) => String(batch.order_id) === String(order.id)) : [];
+    const previous = selectedValue !== undefined ? selectedValue : els.lgBatch.value;
+    replaceOptions(els.lgBatch, batches.map((batch) => ({ value: batch.id, label: batch.factory_code })),
+      batches.length ? t('fx.selectBatch') : t('fx.noBatch'), previous);
+    fillLedgerForm();
+  }
+
+  function fillLedgerForm() {
+    if (!els.lgBatch) return;
+    const batch = lgCurrentBatch();
+    const settlement = lgCurrentSettlement();
+    els.lgFactoryName.value = settlement && settlement.factory_name
+      ? settlement.factory_name
+      : (batch ? batch.factory_code : '');
+    els.lgContract.value = settlement && settlement.contract_amount !== null && settlement.contract_amount !== undefined
+      ? String(settlement.contract_amount)
+      : '';
+    els.lgCustomerAmount.value = settlement && settlement.customer_amount !== null && settlement.customer_amount !== undefined
+      ? String(settlement.customer_amount)
+      : '';
+    const mode = settlement && settlement.commission_mode === 'fixed' ? 'fixed' : 'rate';
+    els.lgMode.value = mode;
+    if (settlement) {
+      const value = mode === 'fixed' ? settlement.commission_amount : settlement.commission_rate;
+      els.lgRate.value = value === null || value === undefined ? '0' : String(Number(value) || 0);
+    } else {
+      els.lgRate.value = '0';
+    }
+    setSelectValue(els.lgStatus, settlement && settlement.order_status ? settlement.order_status : '');
+    els.lgAmount.value = '';
+    els.lgDate.value = today();
+    els.lgSlip.value = '';
+    if (els.lgSlipName) els.lgSlipName.textContent = '未上传水单';
+    hideStatus(els.lgSaveStatus);
+    hideStatus(els.lgEntryStatus);
+    hideStatus(els.lgLinkStatus);
+    applyLedgerDirectionState();
+    renderLedgerFactoryPreview();
+    renderLedgerCustomerPreview();
+    renderLedgerEntries();
+    renderLedgerSheet();
+    renderLedgerLinks();
+  }
+
+  // 收客户时禁用「让利抵扣」。
+  function applyLedgerDirectionState() {
+    if (!els.lgDirection || !els.lgType) return;
+    const isFactory = els.lgDirection.value === 'factory';
+    Array.from(els.lgType.options).forEach((option) => {
+      if (option.value === 'discount') option.disabled = !isFactory;
+    });
+    if (!isFactory && els.lgType.value === 'discount') els.lgType.value = 'deposit';
+  }
+
+  // 工厂预览：当前订单所有结算单 + 付工厂流水，最后一行为合计。
+  function renderLedgerFactoryPreview() {
+    const wrap = els.lgFactoryPreview;
+    if (!wrap) return;
+    wrap.replaceChildren();
+    const settlements = lgSettlements();
+    wrap.hidden = settlements.length === 0;
+    if (!settlements.length) return;
+
+    const currency = lgCurrency();
+    const table = makeNode('table', 'order-table');
+    const thead = makeNode('thead');
+    const head = makeNode('tr');
+    ['工厂名称', '工厂订单编号', '原始总额', '提点', '应付工厂', '定金', '让利抵扣', '尾款', '已付工厂合计', '工厂剩余尾款', '本单毛利']
+      .forEach((label) => head.append(makeNode('th', '', label)));
+    thead.append(head);
+    table.append(thead);
+
+    const body = makeNode('tbody');
+    const sum = { contract: 0, commission: 0, payable: 0, deposit: 0, discount: 0, balance: 0, paid: 0, outstanding: 0, gross: 0 };
+    settlements.forEach((settlement) => {
+      const batch = state.batches.find((entry) => String(entry.id) === String(settlement.factory_batch_id)) || null;
+      const contract = numberOrNull(settlement.contract_amount);
+      const commission = lgCommission(settlement);
+      const payable = contract === null ? null : contract - commission;
+      const parts = lgFactoryParts(settlement.id);
+      const outstanding = payable === null ? null : payable - parts.paid;
+      const customerAmount = numberOrNull(settlement.customer_amount);
+      const gross = customerAmount === null || payable === null ? null : customerAmount - payable;
+
+      sum.contract += contract || 0;
+      sum.commission += commission || 0;
+      sum.payable += payable || 0;
+      sum.deposit += parts.deposit;
+      sum.discount += parts.discount;
+      sum.balance += parts.balanceTotal;
+      sum.paid += parts.paid;
+      sum.outstanding += outstanding || 0;
+      sum.gross += gross || 0;
+
+      const tr = makeNode('tr');
+      tr.append(makeNode('td', '', settlement.factory_name || (batch ? batch.factory_code : '—')));
+      tr.append(makeNode('td', 'admin-ltr', batch ? batch.factory_code : '—'));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(contract, currency)));
+      tr.append(makeNode('td', 'admin-ltr', lgCommissionLabel(settlement)));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(payable, currency)));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(parts.deposit, currency)));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(parts.discount, currency)));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(parts.balanceTotal, currency)));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(parts.paid, currency)));
+      const outstandingCell = makeNode('td', 'admin-ltr');
+      const overpaid = outstanding !== null && outstanding < 0;
+      outstandingCell.append(makeNode('span', overpaid ? 'admin-neg' : '', formatMoney(outstanding, currency)));
+      if (overpaid) outstandingCell.append(makeNode('span', 'admin-neg-tag', '已超付'));
+      tr.append(outstandingCell);
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(gross, currency)));
+      body.append(tr);
+    });
+
+    const totalRow = makeNode('tr', 'admin-total-row');
+    const titleCell = makeNode('td', '', '合计');
+    titleCell.colSpan = 2;
+    totalRow.append(titleCell);
+    [sum.contract, sum.commission, sum.payable, sum.deposit, sum.discount, sum.balance, sum.paid, sum.outstanding, sum.gross]
+      .forEach((value) => totalRow.append(makeNode('td', 'admin-ltr', formatMoney(value, currency))));
+    body.append(totalRow);
+    table.append(body);
+    wrap.append(table);
+  }
+
+  // 客户预览：按当前订单汇总对客总额与收客户流水。
+  function renderLedgerCustomerPreview() {
+    const wrap = els.lgCustomerPreview;
+    if (!wrap) return;
+    wrap.replaceChildren();
+    const order = lgOrder();
+    wrap.hidden = !order;
+    if (!order) return;
+
+    const currency = lgCurrency();
+    const totals = lgCustomerTotals(order.id);
+    const settled = totals.total > 0 && totals.outstanding <= 0;
+
+    const table = makeNode('table', 'order-table');
+    const thead = makeNode('thead');
+    const head = makeNode('tr');
+    ['客户订单编号', '对客总额', '已到账', '剩余尾款', '订单状态', '款项状态']
+      .forEach((label) => head.append(makeNode('th', '', label)));
+    thead.append(head);
+    table.append(thead);
+
+    const body = makeNode('tbody');
+    const tr = makeNode('tr');
+    tr.append(makeNode('td', 'admin-ltr', order.client_order_number || order.order_number));
+    tr.append(makeNode('td', 'admin-ltr', formatMoney(totals.total, currency)));
+    tr.append(makeNode('td', 'admin-ltr', formatMoney(totals.paid, currency)));
+    tr.append(makeNode('td', totals.outstanding < 0 ? 'admin-ltr admin-neg' : 'admin-ltr', formatMoney(totals.outstanding, currency)));
+    tr.append(makeNode('td', '', totals.orderStatus ? billStatusLabel(totals.orderStatus) : '—'));
+    tr.append(makeNode('td', '', settled ? '已结清' : '未结清'));
+    body.append(tr);
+    table.append(body);
+    wrap.append(table);
+  }
+
+  // 流水列表：付工厂 + 收客户合并，按日期倒序。
+  function renderLedgerEntries() {
+    const wrap = els.lgEntries;
+    if (!wrap) return;
+    wrap.replaceChildren();
+    const order = lgOrder();
+    if (!order) {
+      wrap.hidden = true;
+      return;
+    }
+    const currency = (order.currency || 'CNY');
+    const customer = lgCustomerOfOrder(order);
+    const rows = [];
+    lgSettlements().forEach((settlement) => {
+      const batch = state.batches.find((entry) => String(entry.id) === String(settlement.factory_batch_id)) || null;
+      const target = settlement.factory_name || (batch ? batch.factory_code : '工厂');
+      (state.factoryPayments || [])
+        .filter((payment) => String(payment.settlement_id) === String(settlement.id))
+        .forEach((payment) => {
+          rows.push({
+            direction: 'factory',
+            id: payment.id,
+            target: target,
+            kind: payment.kind,
+            amount: payment.amount,
+            paid_on: payment.paid_on,
+            slip_file_id: payment.slip_file_id,
+            created_at: payment.created_at
+          });
+        });
+    });
+    lgCustomerPayments(order.id).forEach((payment) => {
+      rows.push({
+        direction: 'customer',
+        id: payment.id,
+        target: customer ? customer.company_name : order.order_number,
+        kind: payment.kind,
+        amount: payment.amount,
+        paid_on: payment.paid_on,
+        slip_file_id: payment.slip_file_id,
+        created_at: payment.created_at
+      });
+    });
+    rows.sort((a, b) => String(b.paid_on || '').localeCompare(String(a.paid_on || ''))
+      || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+    wrap.hidden = rows.length === 0;
+    if (!rows.length) return;
+
+    const table = makeNode('table', 'order-table');
+    const thead = makeNode('thead');
+    const head = makeNode('tr');
+    ['对象', '类型', '金额', '日期', '水单', '操作'].forEach((label) => head.append(makeNode('th', '', label)));
+    thead.append(head);
+    table.append(thead);
+
+    const body = makeNode('tbody');
+    rows.forEach((row) => {
+      const tr = makeNode('tr');
+      tr.append(makeNode('td', '', (row.direction === 'factory' ? '付工厂 · ' : '收客户 · ') + row.target));
+      tr.append(makeNode('td', '', lgKindLabel(row.kind)));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(row.amount, currency)));
+      tr.append(makeNode('td', 'admin-ltr', row.paid_on || '—'));
+      tr.append(lgSlipCell(row.slip_file_id));
+      const actions = makeNode('td');
+      const remove = makeNode('button', 'order-button order-button--danger order-button--small', '删除');
+      remove.type = 'button';
+      remove.dataset.lgEntryDelete = row.id;
+      remove.dataset.lgEntryDirection = row.direction;
+      actions.append(remove);
+      tr.append(actions);
+      body.append(tr);
+    });
+    table.append(body);
+    wrap.append(table);
+  }
+
+  // 客户对账流水表：订单汇总 → 客户打款明细 → 结算。
+  function renderLedgerSheet() {
+    if (!els.lgLedger) return;
+    els.lgLedger.replaceChildren();
+    const order = lgOrder();
+    if (!order) {
+      els.lgLedger.append(makeNode('p', 'order-empty', '请选择订单后查看客户对账流水表。'));
+      return;
+    }
+    const currency = order.currency || 'CNY';
+    const customer = lgCustomerOfOrder(order);
+    const totals = lgCustomerTotals(order.id);
+
+    els.lgLedger.append(makeNode('p', 'order-eyebrow', '客户 · ' + (customer ? customer.company_name : t('common.unknownCustomer'))));
+    els.lgLedger.append(makeNode('h3', 'admin-ledger__title', '客户对账流水表'));
+
+    const summary = makeNode('div', 'admin-ledger__block');
+    summary.append(makeNode('p', 'order-eyebrow', '订单汇总'));
+    summary.append(lgFacts([
+      ['总订单金额', formatMoney(totals.total, currency)],
+      ['已付金额', formatMoney(totals.paid, currency)]
+    ]));
+    els.lgLedger.append(summary);
+
+    const detail = makeNode('div', 'admin-ledger__block');
+    detail.append(makeNode('p', 'order-eyebrow', '客户打款明细'));
+    if (!totals.payments.length) {
+      detail.append(makeNode('p', 'order-help', '暂无客户打款记录。'));
+    } else {
+      const table = makeNode('table', 'order-table');
+      const thead = makeNode('thead');
+      const head = makeNode('tr');
+      ['序号', '客户打款金额', '客户打款时间', '打款水单'].forEach((label) => head.append(makeNode('th', '', label)));
+      thead.append(head);
+      table.append(thead);
+      const body = makeNode('tbody');
+      totals.payments.forEach((payment, index) => {
+        const tr = makeNode('tr');
+        tr.append(makeNode('td', 'admin-ltr', String(index + 1)));
+        tr.append(makeNode('td', 'admin-ltr', formatMoney(payment.amount, currency)));
+        tr.append(makeNode('td', 'admin-ltr', payment.paid_on || '—'));
+        tr.append(lgSlipCell(payment.slip_file_id));
+        body.append(tr);
+      });
+      const totalRow = makeNode('tr', 'admin-total-row');
+      totalRow.append(makeNode('td', '', '合计'));
+      totalRow.append(makeNode('td', 'admin-ltr', formatMoney(totals.paid, currency)));
+      totalRow.append(makeNode('td', '', ''));
+      totalRow.append(makeNode('td', '', ''));
+      body.append(totalRow);
+      table.append(body);
+      const tableWrap = makeNode('div', 'order-table-wrap');
+      tableWrap.append(table);
+      detail.append(tableWrap);
+    }
+    els.lgLedger.append(detail);
+
+    const settle = makeNode('div', 'admin-ledger__block');
+    settle.append(makeNode('p', 'order-eyebrow', '结算'));
+    settle.append(lgFacts([['客户尾款', formatMoney(totals.outstanding, currency)]]));
+    settle.append(makeNode('p', 'order-help', '客户尾款 = 总订单金额 − 累计客户打款'));
+    els.lgLedger.append(settle);
+  }
+
+  function renderLedgerLinks() {
+    if (!els.lgFactoryLink) return;
+    const settlement = lgCurrentSettlement();
+    const factoryUrl = settlement && settlement.share_token
+      ? new URL('factory.html?t=' + encodeURIComponent(settlement.share_token), window.location.href).href
+      : '';
+    els.lgFactoryLink.value = factoryUrl;
+    els.lgCopyFactoryLink.disabled = !factoryUrl;
+    els.lgOpenFactoryLink.hidden = !factoryUrl;
+    els.lgOpenFactoryLink.href = factoryUrl || '#';
+
+    const customer = lgCustomerOfOrder(lgOrder());
+    const customerUrl = customer && customer.bill_token
+      ? new URL('account.html?t=' + encodeURIComponent(customer.bill_token), window.location.href).href
+      : '';
+    els.lgCustomerLink.value = customerUrl;
+    els.lgCopyCustomerLink.disabled = !customerUrl;
+    els.lgOpenCustomerLink.hidden = !customerUrl;
+    els.lgOpenCustomerLink.href = customerUrl || '#';
+  }
+
+  async function handleLedgerCopy(input, label) {
+    if (!input) return;
+    if (!input.value) {
+      showStatus(els.lgLinkStatus, 'error', '暂无可复制的' + label + '。');
+      return;
+    }
+    let copied = false;
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(input.value);
+      copied = true;
+    } catch (_) {
+      input.focus();
+      input.select();
+      try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
+    }
+    showStatus(els.lgLinkStatus, copied ? 'success' : 'error',
+      copied ? label + '已复制。' : label + '复制失败，请手动选择链接复制。');
+  }
+
+  async function handleLedgerSave() {
+    if (!requireAdmin()) return;
+    const orderId = els.lgOrder.value;
+    const batchId = els.lgBatch.value;
+    if (!orderId || !batchId) {
+      showStatus(els.lgSaveStatus, 'error', '请先选择订单与工厂批次。');
+      return;
+    }
+    const contract = numberOrNull(els.lgContract.value);
+    if (contract !== null && contract < 0) {
+      showStatus(els.lgSaveStatus, 'error', '原始总额不能为负数。');
+      els.lgContract.focus();
+      return;
+    }
+    const customerAmount = numberOrNull(els.lgCustomerAmount.value);
+    if (customerAmount !== null && customerAmount < 0) {
+      showStatus(els.lgSaveStatus, 'error', '对客总额不能为负数。');
+      els.lgCustomerAmount.focus();
+      return;
+    }
+    const commissionInput = numberOrNull(els.lgRate.value);
+    const commissionValue = commissionInput === null ? 0 : commissionInput;
+    if (commissionValue < 0) {
+      showStatus(els.lgSaveStatus, 'error', '提点值不能为负数。');
+      els.lgRate.focus();
+      return;
+    }
+    const mode = els.lgMode.value === 'fixed' ? 'fixed' : 'rate';
+    if (mode === 'rate' && commissionValue > 100) {
+      showStatus(els.lgSaveStatus, 'error', '按比例提点不能超过 100。');
+      els.lgRate.focus();
+      return;
+    }
+    const settlement = lgCurrentSettlement();
+    const payload = {
+      order_id: orderId,
+      factory_batch_id: batchId,
+      factory_name: nullable(els.lgFactoryName.value),
+      contract_amount: contract,
+      customer_amount: customerAmount,
+      order_status: els.lgStatus.value || null,
+      commission_mode: mode,
+      commission_rate: mode === 'fixed' ? 0 : commissionValue,
+      commission_amount: mode === 'fixed' ? commissionValue : null,
+      currency: (settlement && settlement.currency) || ((lgOrder() && lgOrder().currency) || 'CNY')
+    };
+
+    els.lgSave.disabled = true;
+    showStatus(els.lgSaveStatus, 'loading', '正在保存账目…');
+    try {
+      const saved = await state.client.from('factory_settlements')
+        .upsert(payload, { onConflict: 'factory_batch_id' });
+      if (saved.error) throw saved.error;
+      await loadDashboard();
+      els.lgOrder.value = orderId;
+      renderLedgerBatches(batchId);
+      showStatus(els.lgSaveStatus, 'success', '账目已保存。');
+    } catch (error) {
+      showStatus(els.lgSaveStatus, 'error', errorWith('保存失败。', error));
+    } finally {
+      els.lgSave.disabled = false;
+    }
+  }
+
+  async function handleLedgerEntry() {
+    if (!requireAdmin()) return;
+    const orderId = els.lgOrder.value;
+    const settlement = lgCurrentSettlement();
+    if (!orderId || !settlement) {
+      showStatus(els.lgEntryStatus, 'error', '请先保存该批次的结算单，再登记流水。');
+      return;
+    }
+    const direction = els.lgDirection.value === 'factory' ? 'factory' : 'customer';
+    const kind = els.lgType.value || 'balance';
+    if (direction === 'customer' && kind === 'discount') {
+      showStatus(els.lgEntryStatus, 'error', '让利抵扣只能用于付工厂流水。');
+      return;
+    }
+    const amount = numberOrNull(els.lgAmount.value);
+    if (amount === null || amount <= 0) {
+      showStatus(els.lgEntryStatus, 'error', '金额必须大于 0。');
+      els.lgAmount.focus();
+      return;
+    }
+    const slipFile = els.lgSlip.files[0];
+    if (slipFile && !isPdf(slipFile) && !isImage(slipFile)) {
+      showStatus(els.lgEntryStatus, 'error', '水单只支持图片或 PDF 文件。');
+      return;
+    }
+
+    els.lgAdd.disabled = true;
+    showStatus(els.lgEntryStatus, 'loading', '正在登记流水…');
+    try {
+      const slipFileId = slipFile ? await uploadInternalFile(orderId, slipFile) : null;
+      const paidOn = els.lgDate.value || null;
+      const result = direction === 'factory'
+        ? await state.client.from('factory_payments').insert({
+          settlement_id: settlement.id,
+          kind: kind,
+          amount: amount,
+          paid_on: paidOn,
+          slip_file_id: slipFileId
+        })
+        : await state.client.from('factory_bill_payments').insert({
+          order_id: orderId,
+          settlement_id: settlement.id,
+          bill_id: null,
+          kind: kind,
+          amount: amount,
+          paid_on: paidOn,
+          slip_file_id: slipFileId
+        });
+      if (result.error) throw result.error;
+      const batchId = els.lgBatch.value;
+      await loadDashboard();
+      els.lgOrder.value = orderId;
+      renderLedgerBatches(batchId);
+      showStatus(els.lgEntryStatus, 'success', '流水已登记。');
+    } catch (error) {
+      showStatus(els.lgEntryStatus, 'error', errorWith('登记流水失败。', error));
+    } finally {
+      els.lgAdd.disabled = false;
+    }
+  }
+
+  async function handleLedgerEntryDelete(event) {
+    const button = event.target.closest('button[data-lg-entry-delete]');
+    if (!button || !requireAdmin()) return;
+    if (!window.confirm('确定删除这条流水？删除后相关汇总会立即更新。')) return;
+    const table = button.dataset.lgEntryDirection === 'factory' ? 'factory_payments' : 'factory_bill_payments';
+    const orderId = els.lgOrder.value;
+    const batchId = els.lgBatch.value;
+    button.disabled = true;
+    const result = await state.client.from(table).delete().eq('id', button.dataset.lgEntryDelete);
+    if (result.error) {
+      showStatus(els.lgEntryStatus, 'error', errorWith('删除流水失败。', result.error));
+      button.disabled = false;
+      return;
+    }
+    await loadDashboard();
+    els.lgOrder.value = orderId;
+    renderLedgerBatches(batchId);
+    showStatus(els.lgEntryStatus, 'success', '流水已删除。');
+  }
+
+  function bindLedger() {
+    if (!els.lgOrder || !els.lgBatch) return;
+    els.lgOrder.addEventListener('change', () => renderLedgerBatches(''));
+    els.lgBatch.addEventListener('change', fillLedgerForm);
+    els.lgDirection.addEventListener('change', applyLedgerDirectionState);
+    els.lgSave.addEventListener('click', handleLedgerSave);
+    els.lgAdd.addEventListener('click', handleLedgerEntry);
+    els.lgEntries.addEventListener('click', handleLedgerEntryDelete);
+    els.lgCopyFactoryLink.addEventListener('click', () => handleLedgerCopy(els.lgFactoryLink, '工厂对账链接'));
+    els.lgCopyCustomerLink.addEventListener('click', () => handleLedgerCopy(els.lgCustomerLink, '客户总账链接'));
+    els.lgSlip.addEventListener('change', () => {
+      els.lgSlipName.textContent = els.lgSlip.files && els.lgSlip.files[0] ? els.lgSlip.files[0].name : '未上传水单';
+    });
+  }
+
   function bindEvents() {
     els.authForm.addEventListener('submit', handleLogin);
     els.headerSignout.addEventListener('click', signOut);
@@ -2974,36 +3649,57 @@
     }
   }
 
-  // 部分手机浏览器在选择图片时会回收页面并清空 localStorage，
-  // 因此把 Supabase 会话同时镜像到 Cookie，页面重载后仍能恢复登录。
-  const AUTH_COOKIE = 'aof_admin_auth';
+  // 安卓手机（如一加）或桌面 PWA 在选择图片时可能直接杀掉页面，
+  // 完整会话写 Cookie 会超长被丢弃，这里只保存体积很小的 refresh_token，
+  // 页面被重启后用它换回新会话，不需要重新登录。
+  const AUTH_COOKIE = 'aof_admin_rt';
 
   function readAuthCookie() {
     const match = document.cookie.match(new RegExp('(?:^|; )' + AUTH_COOKIE + '=([^;]*)'));
     return match ? decodeURIComponent(match[1]) : null;
   }
 
+  function clearAuthCookie() {
+    document.cookie = AUTH_COOKIE + '=; path=/order; max-age=0; samesite=lax';
+  }
+
+  function saveRefreshCookie(value) {
+    try {
+      const parsed = JSON.parse(value);
+      const token = parsed && parsed.refresh_token;
+      if (!token) return;
+      const secure = window.location.protocol === 'https:' ? '; secure' : '';
+      document.cookie = AUTH_COOKIE + '=' + encodeURIComponent(token)
+        + '; path=/order; max-age=2592000; samesite=lax' + secure;
+    } catch (_) { /* 忽略解析失败 */ }
+  }
+
   const authStorage = {
     getItem(key) {
-      const local = window.localStorage.getItem(key);
-      if (local !== null) return local;
-      return key.indexOf('auth-token') !== -1 ? readAuthCookie() : null;
+      return window.localStorage.getItem(key);
     },
     setItem(key, value) {
       window.localStorage.setItem(key, value);
-      if (key.indexOf('auth-token') !== -1) {
-        const secure = window.location.protocol === 'https:' ? '; secure' : '';
-        document.cookie = AUTH_COOKIE + '=' + encodeURIComponent(value)
-          + '; path=/order; max-age=2592000; samesite=lax' + secure;
-      }
+      if (key.indexOf('auth-token') !== -1) saveRefreshCookie(value);
     },
     removeItem(key) {
       window.localStorage.removeItem(key);
-      if (key.indexOf('auth-token') !== -1) {
-        document.cookie = AUTH_COOKIE + '=; path=/order; max-age=0; samesite=lax';
-      }
+      if (key.indexOf('auth-token') !== -1) clearAuthCookie();
     }
   };
+
+  async function restoreSessionFromCookie() {
+    const token = readAuthCookie();
+    if (!token) return;
+    const current = await state.client.auth.getSession();
+    if (current && current.data && current.data.session) return;
+    try {
+      const result = await state.client.auth.refreshSession({ refresh_token: token });
+      if (result.error) clearAuthCookie();
+    } catch (_) {
+      clearAuthCookie();
+    }
+  }
 
   // 账目表单草稿：选择图片导致页面重载后自动填回，避免重复录入。
   const DRAFT_KEY = 'aof_admin_bill_draft_v1';
@@ -3046,9 +3742,10 @@
     }
   }
 
-  function init() {
+  async function init() {
     setupInstall();
     bindEvents();
+    bindLedger();
     els.progressDate.value = today();
     document.title = t('page.title');
 
@@ -3082,6 +3779,11 @@
       if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT', 'TOKEN_REFRESHED', 'USER_UPDATED'].indexOf(event) === -1) return;
       setTimeout(() => {
         if (event === 'SIGNED_OUT') {
+          // 若 Cookie 里还有 refresh_token，先尝试静默恢复，避免手机端被杀进程后要求重登。
+          if (readAuthCookie()) {
+            restoreSessionFromCookie().then(() => refreshAccess());
+            return;
+          }
           ++state.authVersion;
           state.isAdmin = false;
           state.user = null;
@@ -3096,6 +3798,7 @@
         }
       }, 0);
     });
+    await restoreSessionFromCookie();
     refreshAccess();
   }
 

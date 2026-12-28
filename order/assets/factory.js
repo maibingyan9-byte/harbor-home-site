@@ -2,7 +2,7 @@
   'use strict';
 
   const REFRESH_INTERVAL = 60000;
-  const KIND_LABELS = { deposit: '定金', balance: '尾款', other: '其他' };
+  const KIND_LABELS = { deposit: '定金', balance: '尾款', discount: '让利抵扣', other: '其他' };
   const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   const state = {
@@ -76,11 +76,11 @@
     const settled = outstanding !== null && outstanding <= 0;
 
     ui.totals.replaceChildren();
-    ui.totals.append(factNode('总额', money(bill.contract, currency), 'total'));
+    ui.totals.append(factNode('应付工厂', money(bill.payable, currency), 'total'));
     ui.totals.append(factNode('定金', money(bill.deposit, currency)));
-    ui.totals.append(factNode('提点', money(bill.commission, currency)));
-    ui.totals.append(factNode('应付', money(bill.payable, currency)));
-    ui.totals.append(factNode('已付尾款合计', money(bill.balance_paid, currency)));
+    ui.totals.append(factNode('让利抵扣', money(bill.discount, currency)));
+    ui.totals.append(factNode('尾款', money(bill.balance, currency)));
+    ui.totals.append(factNode('已付合计', money(bill.paid, currency)));
     ui.totals.append(factNode(
       overpaid ? '剩余尾款（多付）' : '剩余尾款',
       overpaid ? '多付 ' + money(Math.abs(outstanding), currency) : money(outstanding, currency),
@@ -127,25 +127,6 @@
     return slip;
   }
 
-  // 定金水单：定金为 0 时只要有水单也照常展示。
-  function renderDepositSlip(bill) {
-    const existing = document.getElementById('deposit-slip');
-    if (existing) existing.remove();
-    const slip = slipNode(bill.deposit_slip_path, bill.deposit_slip_name, bill.deposit_slip_mime);
-    if (!slip || !ui.totals.parentNode) return;
-
-    const wrapper = makeNode('div', 'factory-slip');
-    wrapper.id = 'deposit-slip';
-    const body = makeNode('div', 'factory-slip__body');
-    const label = makeNode('p', 'factory-slip__label', '定金水单');
-    if (bill.deposit_slip_name && String(bill.deposit_slip_mime || '').indexOf('image/') !== 0) {
-      label.textContent = '定金水单 · ' + bill.deposit_slip_name;
-    }
-    body.append(label, slip);
-    wrapper.append(body);
-    ui.totals.parentNode.insertBefore(wrapper, ui.totals.nextSibling);
-  }
-
   function renderTimeline(payments, currency) {
     ui.timeline.replaceChildren();
     ui.empty.hidden = payments.length !== 0;
@@ -164,8 +145,8 @@
       head.append(makeNode('time', 'factory-entry__date', payment.paid_on || '日期未记录'));
       body.append(head);
 
-      const meta = [payment.method, payment.reference].filter(Boolean).join(' · ');
-      body.append(makeNode('p', 'factory-entry__meta', meta || '未填写付款方式与参考号'));
+      const meta = payment.method ? String(payment.method) : '';
+      body.append(makeNode('p', 'factory-entry__meta', meta || '未填写付款方式'));
       if (payment.slip_path) {
         const slip = slipNode(payment.slip_path, payment.slip_name, payment.slip_mime);
         if (slip) body.append(slip);
@@ -176,15 +157,14 @@
   }
 
   function renderBill(bill) {
-    const payments = paymentsOf(bill);
+    const payments = paymentsOf(bill).slice().sort((a, b) => String(a.paid_on || '').localeCompare(String(b.paid_on || '')));
     const currency = bill.currency || 'CNY';
-    ui.factoryName.textContent = bill.factory_code || '工厂';
+    ui.factoryName.textContent = bill.factory_name || bill.factory_code || '工厂';
     renderTotals(bill);
-    renderDepositSlip(bill);
     renderTimeline(payments, currency);
     ui.sub.textContent = payments.length
-      ? '共 ' + payments.length + ' 笔付款，按时间顺序排列。'
-      : '按付款时间顺序排列。';
+      ? '共 ' + payments.length + ' 笔款项，按日期顺序排列。'
+      : '按日期顺序排列。';
     ui.updatedAt.textContent = '更新于 ' + new Date().toLocaleTimeString('zh-CN', {
       hour: '2-digit',
       minute: '2-digit'
@@ -196,15 +176,16 @@
     state.loading = true;
     if (ui.refresh) ui.refresh.disabled = true;
     try {
-      const { data, error } = await state.client.rpc('get_shared_factory_settlement', { p_token: state.token });
+      const { data, error } = await state.client.rpc('get_shared_ledger_factory', { p_token: state.token });
       if (error) throw error;
-      if (!data || !data.factory_code) {
+      const payload = Array.isArray(data) ? data[0] : data;
+      if (!payload || typeof payload !== 'object' || (!payload.factory_code && !payload.factory_name)) {
         state.bill = null;
         showView('invalid');
         return;
       }
-      state.bill = data;
-      renderBill(data);
+      state.bill = payload;
+      renderBill(payload);
       showView('ready');
     } catch (_) {
       showView(state.bill ? 'ready' : 'error');

@@ -447,6 +447,163 @@ $$;
 revoke all on function public.get_shared_customer_bills(uuid) from public;
 grant execute on function public.get_shared_customer_bills(uuid) to anon, authenticated;
 
+-- ============================================================
+-- 统一账目（工厂 + 客户一起录）：结算单补字段、流水支持让利抵扣
+-- ============================================================
+alter table public.factory_settlements
+    add column if not exists factory_name text;
+alter table public.factory_settlements
+    add column if not exists customer_amount numeric
+        constraint factory_settlements_customer_check check (customer_amount is null or customer_amount >= 0);
+alter table public.factory_settlements
+    add column if not exists order_status text;
+
+alter table public.factory_settlements
+    drop constraint if exists factory_settlements_mode_check;
+alter table public.factory_settlements
+    add constraint factory_settlements_mode_check
+    check (commission_mode in ('rebate', 'charge', 'rate', 'fixed'));
+
+alter table public.factory_settlements
+    drop constraint if exists factory_settlements_status_check;
+alter table public.factory_settlements
+    add constraint factory_settlements_status_check
+    check (order_status is null or order_status in ('production_pending', 'production_done', 'shipped_all', 'shipped_partial', 'completed'));
+
+alter table public.factory_payments
+    drop constraint if exists factory_payments_kind_check;
+alter table public.factory_payments
+    add constraint factory_payments_kind_check
+    check (kind in ('deposit', 'balance', 'other', 'discount'));
+
+-- 客户流水可以挂到结算单，不再强制依赖旧的客户账单表。
+alter table public.factory_bill_payments
+    alter column bill_id drop not null;
+alter table public.factory_bill_payments
+    add column if not exists settlement_id uuid references public.factory_settlements(id) on delete cascade;
+create index if not exists factory_bill_payments_settlement_idx
+    on public.factory_bill_payments (settlement_id);
+
+-- 工厂对账（统一账目版）：只返回应付、定金、让利、尾款与剩余，不暴露提点和客户价。
+create or replace function public.get_shared_ledger_factory(p_token uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+set row_security = off
+as $$
+    with base as (
+        select s.id,
+               s.factory_name,
+               b.factory_code,
+               s.currency,
+               s.contract_amount,
+               coalesce(s.commission_amount, s.contract_amount * s.commission_rate / 100) as commission
+        from public.factory_settlements as s
+        join public.factory_batches as b on b.id = s.factory_batch_id
+        where s.share_token = p_token
+    ),
+    sums as (
+        select p.settlement_id,
+               coalesce(sum(case when p.kind = 'deposit' then p.amount else 0 end), 0) as deposit,
+               coalesce(sum(case when p.kind = 'discount' then p.amount else 0 end), 0) as discount,
+               coalesce(sum(case when p.kind in ('balance', 'other') then p.amount else 0 end), 0) as balance,
+               coalesce(sum(p.amount), 0) as paid
+        from public.factory_payments as p
+        join base as x on x.id = p.settlement_id
+        group by p.settlement_id
+    )
+    select jsonb_build_object(
+        'factory_name', base.factory_name,
+        'factory_code', base.factory_code,
+        'currency', base.currency,
+        'contract', base.contract_amount,
+        'payable', case
+            when base.contract_amount is null then null
+            else base.contract_amount - coalesce(base.commission, 0)
+        end,
+        'deposit', coalesce(sums.deposit, 0),
+        'discount', coalesce(sums.discount, 0),
+        'balance', coalesce(sums.balance, 0),
+        'paid', coalesce(sums.paid, 0),
+        'outstanding', case
+            when base.contract_amount is null then null
+            else base.contract_amount - coalesce(base.commission, 0) - coalesce(sums.paid, 0)
+        end,
+        'payments', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                'kind', p.kind,
+                'amount', p.amount,
+                'paid_on', p.paid_on,
+                'method', p.method,
+                'slip_path', f.storage_path,
+                'slip_name', f.original_name,
+                'slip_mime', f.mime_type
+            ) order by p.paid_on nulls last, p.created_at)
+            from public.factory_payments as p
+            left join public.order_files as f on f.id = p.slip_file_id
+            where p.settlement_id = base.id
+        ), '[]'::jsonb)
+    )
+    from base
+    left join sums on sums.settlement_id = base.id;
+$$;
+
+revoke all on function public.get_shared_ledger_factory(uuid) from public;
+grant execute on function public.get_shared_ledger_factory(uuid) to anon, authenticated;
+
+-- 客户对账（统一账目版）：客户 ↔ 我，只含对客金额与客户打款，不含工厂信息。
+create or replace function public.get_shared_ledger_customer(p_token uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+set row_security = off
+as $$
+    select jsonb_build_object(
+        'customer_name', c.company_name,
+        'orders', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                'order_number', o.order_number,
+                'currency', o.currency,
+                'customer_amount', coalesce((
+                    select sum(s.customer_amount)
+                    from public.factory_settlements as s
+                    where s.order_id = o.id
+                ), 0),
+                'order_status', (
+                    select s.order_status
+                    from public.factory_settlements as s
+                    where s.order_id = o.id and s.order_status is not null
+                    order by s.created_at
+                    limit 1
+                ),
+                'payments', coalesce((
+                    select jsonb_agg(jsonb_build_object(
+                        'amount', bp.amount,
+                        'paid_on', bp.paid_on,
+                        'slip_path', f.storage_path,
+                        'slip_name', f.original_name,
+                        'slip_mime', f.mime_type
+                    ) order by bp.paid_on nulls last, bp.created_at)
+                    from public.factory_bill_payments as bp
+                    left join public.order_files as f on f.id = bp.slip_file_id
+                    where bp.order_id = o.id and bp.kind <> 'discount'
+                ), '[]'::jsonb)
+            ) order by o.order_number)
+            from public.orders as o
+            where o.customer_id = c.id
+        ), '[]'::jsonb)
+    )
+    from public.customers as c
+    where c.bill_token = p_token and c.active = true;
+$$;
+
+revoke all on function public.get_shared_ledger_customer(uuid) from public;
+grant execute on function public.get_shared_ledger_customer(uuid) to anon, authenticated;
+
 -- 免登录分享页的唯一数据入口。只返回分享标识对应订单的客户可见内容；
 -- 草稿进度及其文件不会返回，其他客户订单也无法通过此函数查询。
 create or replace function public.get_shared_order(p_token uuid)
@@ -781,7 +938,8 @@ alter table public.factory_payments
 alter table public.factory_payments
     drop constraint if exists factory_payments_kind_check;
 alter table public.factory_payments
-    add constraint factory_payments_kind_check check (kind in ('deposit', 'balance', 'other'));
+    add constraint factory_payments_kind_check
+    check (kind in ('deposit', 'balance', 'other', 'discount'));
 
 -- 工厂结算新增“定金”手填金额；应付 = 总额 − 提点金额。
 alter table public.factory_settlements

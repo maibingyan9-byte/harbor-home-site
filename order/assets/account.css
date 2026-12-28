@@ -1,76 +1,35 @@
-/* 客户总账页：客户名称、总账汇总与按订单的工厂明细。 */
+/* 客户对账流水：订单汇总、客户打款明细表与结算。 */
 .account-content { max-width: 1080px; }
 .acct-overview .detail-overview__head { margin-bottom: 18px; }
 .acct-customer { overflow-wrap: anywhere; }
 
-.acct-totals { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.acct-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .acct-totals .detail-fact dd { font-size: 13px; }
 
-.acct-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 700;
-  line-height: 1.6;
-  white-space: nowrap;
-}
-.acct-pill--ok { background: #e9f3ec; color: #246747; }
-.acct-pill--due { background: #fae9e5; color: #8d3e30; }
-.acct-pill--stage { background: #eef2ee; color: #3d4a43; }
+.acct-ledger-table { min-width: 620px; }
+.acct-ledger-table th,
+.acct-ledger-table td { white-space: nowrap; }
+.acct-col-index { width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+.acct-amount { font-weight: 700; font-variant-numeric: tabular-nums; }
+.acct-date { color: var(--muted); }
+.acct-slip-cell { min-width: 96px; }
 
-.acct-order-list { display: grid; gap: 18px; }
-.acct-order {
-  padding: 18px 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-}
-.acct-order__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
-.acct-order__label { margin-bottom: 2px; color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.acct-order__number { margin: 0; color: var(--ink); font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
-.acct-order__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 12px; }
-.acct-order__facts .detail-fact dd { font-size: 13px; }
-
-.acct-table { min-width: 700px; }
-.acct-table td { white-space: nowrap; }
-.acct-table .item-model { white-space: normal; }
-
-.acct-payments-block { margin-top: 16px; }
-.acct-payments__title {
-  margin: 0 0 8px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-.acct-payments { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.acct-payment {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 14px;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+.acct-total-row th,
+.acct-total-row td {
+  border-top: 1px solid var(--line);
   background: var(--sand);
+  color: var(--ink);
+  font-weight: 750;
 }
-.acct-payment__date { color: var(--muted); font-size: 12px; }
-.acct-payment__factory { color: var(--body); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
-.acct-payment__amount { margin-inline-start: auto; color: var(--ink); font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-/* 水单：定金单元格内的缩略图/按钮，以及尾款时间线内的水单 */
-.acct-cell-slip { display: grid; gap: 6px; justify-items: start; }
-.acct-cell-slip__amount { font-variant-numeric: tabular-nums; }
 .acct-slip-image {
-  display: block;
+  display: inline-block;
   width: 64px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #fff;
+  vertical-align: middle;
   cursor: zoom-in;
 }
 .acct-slip-image img { display: block; width: 100%; height: auto; }
@@ -88,27 +47,22 @@
   white-space: nowrap;
 }
 .acct-slip-link:hover { border-color: var(--accent); }
-.acct-payment__slip { flex: 0 0 100%; margin-top: 4px; }
-.acct-payment__slip.acct-slip-image { width: 64px; }
 
-@media (max-width: 900px) {
-  .acct-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+.acct-settlement__facts { grid-template-columns: minmax(0, 1fr); }
+.acct-settlement__facts .detail-fact dd { font-size: 15px; }
+.acct-settlement__note { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
 
 @media (max-width: 620px) {
-  .acct-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .acct-order { padding: 15px 12px; }
-  .acct-order__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .acct-payment { align-items: flex-start; }
-  .acct-payment__amount { margin-inline-start: 0; }
+  .acct-totals { grid-template-columns: minmax(0, 1fr); }
+  .acct-ledger-table { min-width: 520px; font-size: 11.5px; }
+  .acct-slip-image { width: 52px; }
 }
 
 @media print {
   @page { margin: 14mm; }
   .account-page { background: #fff; }
-  .account-page .acct-order { border-color: #cfcfcf; break-inside: avoid; }
-  .account-page .acct-payment { background: #fff; }
-  .account-page .acct-totals { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .account-page .detail-section { break-inside: avoid; }
   .account-page .items-table-wrap { overflow: visible; }
-  .account-page .acct-table { min-width: 0; font-size: 10px; }
+  .account-page .acct-ledger-table { min-width: 0; font-size: 10px; }
+  .account-page .acct-slip-image { width: 46px; }
 }

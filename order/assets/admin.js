@@ -4314,6 +4314,13 @@
     els.progressDate.value = today();
     document.title = t('page.title');
 
+    // 诊断：地址后加 ?diag=1 可查看本机保存的账目草稿内容。
+    if (new URLSearchParams(window.location.search).get('diag') === '1') {
+      let raw = '';
+      try { raw = window.localStorage.getItem(DRAFT_KEY) || ''; } catch (_) { raw = '（读取失败）'; }
+      window.alert('本机账目草稿：' + (raw ? raw.slice(0, 500) : '（空）'));
+    }
+
     const config = window.AOFANDISI_ORDER_CONFIG || { supabaseUrl: '', supabaseAnonKey: '' };
     if (!config.supabaseUrl || !config.supabaseAnonKey) {
       setView('config');

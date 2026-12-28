@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>(function(){try{var p=new URLSearchParams(location.search).get("lang");var l=p||localStorage.getItem("aofandisi-order-lang")||localStorage.getItem("af-lang")||"en";if(l!=="ar"&&l!=="ru")l="en";document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";}catch(e){}})();</script>
+  <meta name="robots" content="noindex,nofollow">
+  <title data-en="Order statement | Aofandisi Lighting" data-ar="كشف الطلب | أفندي للإضاءة" data-ru="Квитанция заказа | Aofandisi Lighting">Order statement | Aofandisi Lighting</title>
+  <meta name="description" content="Shared Aofandisi order statement: customer amount, deposit and recorded balance payments per factory order.">
+  <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="stylesheet" href="../assets/css/style.css?v=202612281200">
+  <link rel="stylesheet" href="assets/order.css?v=202612281200">
+  <link rel="stylesheet" href="assets/customer.css?v=202612281200">
+  <link rel="stylesheet" href="assets/track.css?v=202612281200">
+  <link rel="stylesheet" href="assets/bill.css?v=202612281200">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="customer-page track-page bill-page">
+  <a class="customer-skip" href="#billApp" data-en="Skip to order statement" data-ar="انتقل إلى كشف الطلب" data-ru="Перейти к квитанции заказа">Skip to order statement</a>
+
+  <header class="site-header customer-header">
+    <div class="container header__inner">
+      <a class="brand" href="../index.html" aria-label="Aofandisi home">
+        <img class="brand__mark" src="../assets/img/mark-ad.png" alt="Aofandisi" width="46" height="33">
+        <span class="brand__text">
+          <strong>AOFANDISI</strong>
+          <small data-en="Order statement" data-ar="كشف الطلب" data-ru="Квитанция заказа">Order statement</small>
+        </span>
+      </a>
+      <div class="customer-header__actions">
+        <a class="customer-home-link" href="../index.html" data-en="Main website" data-ar="الموقع الرئيسي" data-ru="Главный сайт">Main website</a>
+        <div class="lang" role="group" aria-label="Language / اللغة / Язык">
+          <button class="lang__btn is-active" type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button class="lang__btn" type="button" data-lang-btn="ar" aria-pressed="false">العربية</button>
+          <button class="lang__btn" type="button" data-lang-btn="ru" aria-pressed="false">RU</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="billApp" class="customer-main" tabindex="-1">
+    <section class="customer-hero">
+      <div class="container customer-hero__inner">
+        <div>
+          <p class="eyebrow" data-en="No-login order statement" data-ar="كشف طلب دون تسجيل الدخول" data-ru="Квитанция заказа без входа">No-login order statement</p>
+          <h1 data-en="Your order amounts, always up to date." data-ar="مبالغ طلبك، محدثة دائماً." data-ru="Суммы по заказу всегда актуальны.">Your order amounts, always up to date.</h1>
+          <p class="customer-hero__lead" data-en="Every factory order number, the customer amount, the deposit and the recorded balance payments — no sign-in required." data-ar="كل رقم طلب مصنع والمبلغ المتفق عليه مع العميل والدفعة المقدمة ومدفوعات الرصيد المسجلة — دون تسجيل الدخول." data-ru="Номер каждого заказа фабрики, согласованная сумма, предоплата и учтённые платежи остатка — вход не требуется.">Every factory order number, the customer amount, the deposit and the recorded balance payments — no sign-in required.</p>
+        </div>
+        <div class="customer-hero__seal">
+          <span class="customer-hero__seal-mark" aria-hidden="true"></span>
+          <span data-en="Private statement link · Latest data every 60 seconds" data-ar="رابط كشف خاص · أحدث البيانات كل 60 ثانية" data-ru="Приватная ссылка · Обновление каждые 60 секунд">Private statement link · Latest data every 60 seconds</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="container customer-content bill-content">
+      <noscript>
+        <style>#loadingView,#billToolbar,#autoRefreshHint{display:none!important}</style>
+        <section class="customer-state customer-state--error">
+          <h2 data-en="JavaScript is required" data-ar="JavaScript مطلوب" data-ru="Требуется JavaScript">JavaScript is required</h2>
+          <p data-en="Please enable JavaScript to load the latest order statement." data-ar="يرجى تفعيل JavaScript لتحميل أحدث كشف للطلب." data-ru="Включите JavaScript, чтобы загрузить актуальную квитанцию заказа.">Please enable JavaScript to load the latest order statement.</p>
+        </section>
+      </noscript>
+
+      <div id="billToolbar" class="track-toolbar">
+        <div class="track-toolbar__status" role="status" aria-live="polite">
+          <span class="track-live-dot" aria-hidden="true"></span>
+          <span id="refreshStatus">Loading the latest statement…</span>
+        </div>
+        <div class="track-toolbar__actions" role="group" aria-label="Statement and refresh tools" data-aria-en="Statement and refresh tools" data-aria-ar="أدوات الكشف والتحديث" data-aria-ru="Инструменты квитанции и обновления">
+          <button id="printButton" class="btn btn--ghost btn--sm" type="button" data-en="Print / Save PDF" data-ar="طباعة / حفظ PDF" data-ru="Печать / сохранить PDF" disabled>Print / Save PDF</button>
+          <button id="refreshButton" class="btn btn--dark btn--sm" type="button" data-en="Refresh" data-ar="تحديث" data-ru="Обновить" disabled>Refresh</button>
+        </div>
+      </div>
+
+      <div id="billNotice" class="customer-message track-notice" role="status" aria-live="polite" hidden></div>
+
+      <section id="loadingView" class="customer-state" aria-live="polite">
+        <span class="customer-spinner" aria-hidden="true"></span>
+        <h2 data-en="Loading the order statement" data-ar="جارٍ تحميل كشف الطلب" data-ru="Загрузка квитанции заказа">Loading the order statement</h2>
+        <p data-en="Retrieving the latest customer amounts, deposits and recorded balance payments." data-ar="جارٍ استرداد أحدث المبالغ والدفعات المقدمة ومدفوعات الرصيد المسجلة." data-ru="Получаем актуальные суммы, предоплату и учтённые платежи остатка.">Retrieving the latest customer amounts, deposits and recorded balance payments.</p>
+      </section>
+
+      <section id="invalidView" class="customer-state customer-state--error" role="alert" hidden>
+        <span class="customer-state__symbol" aria-hidden="true">AD</span>
+        <p class="eyebrow" data-en="Unavailable statement link" data-ar="رابط الكشف غير متاح" data-ru="Ссылка недоступна">Unavailable statement link</p>
+        <h2 data-en="This link is invalid or has expired" data-ar="هذا الرابط غير صالح أو منتهي الصلاحية" data-ru="Ссылка недействительна или истекла">This link is invalid or has expired</h2>
+        <p data-en="The link may be incomplete, revoked or no longer available. Please ask your Aofandisi sales representative for a new link." data-ar="قد يكون الرابط غير مكتمل أو ملغى أو لم يعد متاحاً. يرجى طلب رابط جديد من ممثل مبيعات أفندي." data-ru="Ссылка может быть неполной, отозванной или более недоступной. Запросите новую ссылку у менеджера Aofandisi.">The link may be incomplete, revoked or no longer available. Please ask your Aofandisi sales representative for a new link.</p>
+        <a class="btn btn--dark" href="../index.html#contact" data-en="Contact sales" data-ar="تواصل مع المبيعات" data-ru="Связаться с менеджером">Contact sales</a>
+      </section>
+
+      <section id="errorView" class="customer-state customer-state--error" role="alert" hidden>
+        <p class="eyebrow" data-en="Connection error" data-ar="خطأ في الاتصال" data-ru="Ошибка соединения">Connection error</p>
+        <h2 data-en="We could not load this statement" data-ar="تعذر تحميل هذا الكشف" data-ru="Не удалось загрузить квитанцию">We could not load this statement</h2>
+        <p data-en="Check your connection and try again. No order information has been changed." data-ar="تحقق من اتصالك وحاول مرة أخرى. لم يتم تغيير أي معلومات في الطلب." data-ru="Проверьте подключение и повторите попытку. Данные заказа не изменены.">Check your connection and try again. No order information has been changed.</p>
+        <button id="retryButton" class="btn btn--dark" type="button" data-en="Try again" data-ar="حاول مرة أخرى" data-ru="Повторить">Try again</button>
+      </section>
+
+      <article id="billContent" class="customer-order-detail" data-aria-en="Order statement details" data-aria-ar="تفاصيل كشف الطلب" data-aria-ru="Детали квитанции заказа" aria-label="Order statement details" hidden></article>
+
+      <p id="autoRefreshHint" class="track-auto-hint" data-en="This page refreshes automatically every 60 seconds. Reopening the link always retrieves the latest published amounts." data-ar="يتم تحديث هذه الصفحة تلقائياً كل 60 ثانية. وعند فتح الرابط مجدداً يتم دائماً استرداد أحدث المبالغ المنشورة." data-ru="Страница обновляется автоматически каждые 60 секунд. При повторном открытии ссылки всегда загружаются последние суммы.">This page refreshes automatically every 60 seconds. Reopening the link always retrieves the latest published amounts.</p>
+    </div>
+  </main>
+
+  <footer class="customer-footer">
+    <div class="container customer-footer__inner">
+      <div class="customer-footer__brand">
+        <img src="../assets/img/mark-ad-cream.png" alt="Aofandisi" width="40" height="29">
+        <span data-en="ZHONGSHAN AOFANDISI LIGHTING CO., LTD." data-ar="شركة تشونغشان أفندي للإضاءة المحدودة" data-ru="ZHONGSHAN AOFANDISI LIGHTING CO., LTD.">ZHONGSHAN AOFANDISI LIGHTING CO., LTD.</span>
+      </div>
+      <p data-en="Shared order statement · Keep this link private" data-ar="كشف طلب مشترك · احتفظ بهذا الرابط بخصوصية" data-ru="Квитанция заказа · Не передавайте эту ссылку посторонним">Shared order statement · Keep this link private</p>
+      <span>© <span data-year>2026</span> Aofandisi</span>
+    </div>
+  </footer>
+
+  <script src="assets/config.js" defer></script>
+  <script src="assets/vendor/supabase-js.js" defer></script>
+  <script src="assets/i18n.js?v=202612281200" defer></script>
+  <script src="assets/bill.js?v=202612281200" defer></script>
+</body>
+</html>

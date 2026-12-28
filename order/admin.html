@@ -14,11 +14,11 @@
   <meta name="theme-color" content="#16382d">
   <link rel="stylesheet" href="../assets/css/style.css?v=202612271300">
   <link rel="stylesheet" href="assets/order.css">
-  <link rel="stylesheet" href="assets/admin.css?v=202612272400">
+  <link rel="stylesheet" href="assets/admin.css?v=202612281200">
   <script src="assets/config.js" defer></script>
   <script src="assets/vendor/supabase-js.js" defer></script>
   <script src="assets/vendor/xlsx.full.min.js" defer></script>
-  <script src="assets/admin.js?v=202612272400" defer></script>
+  <script src="assets/admin.js?v=202612281200" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Roboto:wght@400;500;700&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
@@ -583,17 +583,18 @@
           <div>
             <p class="order-eyebrow">内部账目</p>
             <h2 id="factory-title" class="order-card__title">工厂账目</h2>
-            <p class="order-card__desc">内部结算（总款、提点、付款与内部水单）仅管理员可见。对客户展示的金额请到“客户账目”板块单独填写，两块互不影响。</p>
+            <p class="order-card__desc">记录工厂总款、定金、提点，并分批登记尾款与水单。本板块仅管理员可见，客户对账请使用下方“客户账目”。</p>
           </div>
         </div>
         <div class="order-form">
+          <p class="order-eyebrow">结算记录</p>
           <div class="order-form-grid admin-form-grid--three">
             <div class="order-field">
               <label for="fx-order">订单</label>
               <select id="fx-order" class="order-select"></select>
             </div>
             <div class="order-field">
-              <label for="fx-batch">工厂批次</label>
+              <label for="fx-batch">工厂订单编号</label>
               <select id="fx-batch" class="order-select"></select>
             </div>
             <div class="order-field">
@@ -601,79 +602,57 @@
               <input id="fx-currency" class="order-input admin-ltr" type="text" value="CNY" maxlength="10">
             </div>
             <div class="order-field">
-              <label for="fx-contract">工厂总款</label>
+              <label for="fx-contract">总额</label>
               <input id="fx-contract" class="order-input admin-ltr" type="number" min="0" step="0.01" placeholder="0.00">
             </div>
             <div class="order-field">
-              <label for="fx-rate">提点 %</label>
-              <input id="fx-rate" class="order-input admin-ltr" type="number" min="0" max="100" step="0.01" value="0">
+              <label for="fx-deposit">定金</label>
+              <input id="fx-deposit" class="order-input admin-ltr" type="number" min="0" step="0.01" placeholder="0.00">
             </div>
             <div class="order-field">
-              <label for="fx-mode">提点方式</label>
-              <select id="fx-mode" class="order-select">
-                <option value="rebate" selected>工厂返点（冲减应付）</option>
-                <option value="charge">我方佣金（增加应付）</option>
-              </select>
+              <label for="fx-rate">提点（%）</label>
+              <input id="fx-rate" class="order-input admin-ltr" type="number" min="0" max="100" step="0.01" value="0">
+              <p class="order-help">1 表示 1%：总款 10 元、提点 1，则提点金额 0.1 元。</p>
             </div>
             <div class="order-field">
               <label for="fx-commission">提点金额</label>
-              <input id="fx-commission" class="order-input admin-ltr" type="number" min="0" step="0.01" placeholder="留空按提点比例自动计算">
-            </div>
-            <div class="order-field order-field--full">
-              <label for="fx-note">备注</label>
-              <input id="fx-note" class="order-input" type="text" maxlength="300" placeholder="内部备注 · 选填">
+              <input id="fx-commission" class="order-input admin-ltr" type="number" min="0" step="0.01" placeholder="按提点比例自动计算">
             </div>
           </div>
-          <button id="fx-save" class="order-button order-button--gold" type="button">保存结算</button>
+          <button id="fx-save" class="order-button order-button--gold" type="button">保存记录</button>
           <p id="fx-status" class="order-alert" role="status" aria-live="polite" hidden></p>
           <dl id="fx-summary" class="detail-facts"></dl>
           <div class="order-field order-field--full admin-share">
             <label for="fx-share-link">工厂对账链接</label>
             <div class="order-actions">
-              <input id="fx-share-link" class="order-input admin-ltr" type="text" readonly placeholder="保存结算后自动生成">
+              <input id="fx-share-link" class="order-input admin-ltr" type="text" readonly placeholder="保存记录后自动生成">
               <button id="fx-copy-share" class="order-button order-button--secondary" type="button">复制对账链接</button>
               <a id="fx-open-share" class="order-button order-button--secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>打开对账页</a>
             </div>
-            <p class="order-help">发给工厂的对账页只显示：工厂名称、结算总额、定金与尾款付款时间线。提点、成本、内部备注与客户订单信息不会出现。</p>
+            <p class="order-help">工厂打开后只看到：总额、定金、提点、应付、各批次尾款记录与时间线、剩余尾款和款项状态，含已上传的水单。</p>
             <p id="fx-share-status" class="order-alert" role="status" aria-live="polite" hidden></p>
           </div>
         </div>
 
         <div class="order-form admin-subform">
-          <p class="order-eyebrow">付款登记</p>
+          <p class="order-eyebrow">尾款登记</p>
           <div class="order-form-grid admin-form-grid--three">
             <div class="order-field">
-              <label for="fx-amount">金额</label>
-              <input id="fx-amount" class="order-input admin-ltr" type="number" min="0.01" step="0.01" placeholder="付款金额">
+              <label for="fx-amount">尾款金额</label>
+              <input id="fx-amount" class="order-input admin-ltr" type="number" min="0.01" step="0.01" placeholder="本次付款金额">
             </div>
             <div class="order-field">
-              <label for="fx-paid-on">付款日期</label>
+              <label for="fx-paid-on">日期</label>
               <input id="fx-paid-on" class="order-input" type="date">
-            </div>
-            <div class="order-field">
-              <label for="fx-kind">类型</label>
-              <select id="fx-kind" class="order-select">
-                <option value="deposit" selected>定金</option>
-                <option value="balance">尾款</option>
-                <option value="other">其他</option>
-              </select>
             </div>
             <div class="order-field">
               <label for="fx-method">方式</label>
               <input id="fx-method" class="order-input" type="text" maxlength="80" placeholder="电汇、承兑、现金…">
             </div>
             <div class="order-field">
-              <label for="fx-reference">参考号</label>
-              <input id="fx-reference" class="order-input admin-ltr" type="text" maxlength="120" placeholder="银行水单号">
-            </div>
-            <div class="order-field">
-              <label for="fx-pay-note">备注</label>
-              <input id="fx-pay-note" class="order-input" type="text" maxlength="300" placeholder="内部备注 · 选填">
-            </div>
-            <div class="order-field">
-              <label for="fx-slip">内部水单 · 选填</label>
+              <label for="fx-slip">水单图片</label>
               <input id="fx-slip" class="order-input admin-file" type="file" accept="application/pdf,.pdf,image/*">
-              <p class="order-help">仅 PDF 或图片。文件标记为内部文件，客户无法看到。</p>
+              <p class="order-help">图片会自动压缩后上传；PDF 原样上传。水单标记为内部文件，仅后台与工厂对账页可见。</p>
             </div>
           </div>
           <button id="fx-add-payment" class="order-button order-button--secondary" type="button">登记付款</button>
@@ -688,17 +667,18 @@
           <div>
             <p class="order-eyebrow">对客账目</p>
             <h2 id="customer-bills-title" class="order-card__title">客户账目</h2>
-            <p class="order-card__desc">按工厂记录客户看到的对客金额与定金/尾款，保存后自动出现在客户订单中心与分享链接。不会出现工厂真实价、提点或内部水单；客户直接付给工厂的现金也记在这里。</p>
+            <p class="order-card__desc">按工厂记录客户看到的对客金额、已付定金与订单状态。工厂真实价、提点与内部水单不会出现在客户对账页。</p>
           </div>
         </div>
         <div class="order-form">
+          <p class="order-eyebrow">结算记录</p>
           <div class="order-form-grid admin-form-grid--three">
             <div class="order-field">
               <label for="cb-order">订单</label>
               <select id="cb-order" class="order-select"></select>
             </div>
             <div class="order-field">
-              <label for="cb-batch">工厂批次</label>
+              <label for="cb-batch">工厂订单编号</label>
               <select id="cb-batch" class="order-select"></select>
             </div>
             <div class="order-field">
@@ -709,45 +689,50 @@
               <label for="cb-amount">对客金额</label>
               <input id="cb-amount" class="order-input admin-ltr" type="number" min="0" step="0.01" placeholder="客户看到的总金额">
             </div>
-            <div class="order-field order-field--full">
-              <label for="cb-note">客户可见备注</label>
-              <input id="cb-note" class="order-input" type="text" maxlength="300" placeholder="选填">
+            <div class="order-field">
+              <label for="cb-deposit">已付定金</label>
+              <input id="cb-deposit" class="order-input admin-ltr" type="number" min="0" step="0.01" placeholder="0.00">
+            </div>
+            <div class="order-field">
+              <label for="cb-order-status">订单状态</label>
+              <select id="cb-order-status" class="order-select">
+                <option value="">未设置</option>
+                <option value="production_pending">生产未完成</option>
+                <option value="production_done">生产已完成</option>
+                <option value="shipped_all">已出完货</option>
+                <option value="shipped_partial">未出完货</option>
+                <option value="completed">订单已全部完成</option>
+              </select>
             </div>
           </div>
-          <button id="cb-save" class="order-button order-button--gold" type="button">保存客户账单</button>
+          <button id="cb-save" class="order-button order-button--gold" type="button">保存记录</button>
           <p id="cb-status" class="order-alert" role="status" aria-live="polite" hidden></p>
           <dl id="cb-summary" class="detail-facts"></dl>
+          <div class="order-field order-field--full admin-share">
+            <label for="cb-share-link">客户对账链接</label>
+            <div class="order-actions">
+              <input id="cb-share-link" class="order-input admin-ltr" type="text" readonly placeholder="选择订单后自动生成">
+              <button id="cb-copy-share" class="order-button order-button--secondary" type="button">复制对账链接</button>
+              <a id="cb-open-share" class="order-button order-button--secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>打开对账页</a>
+            </div>
+            <p class="order-help">客户打开后只看到各工厂对客金额、定金、尾款记录与时间、剩余尾款、订单状态与货款状态，不含工厂成本与提点。</p>
+            <p id="cb-share-status" class="order-alert" role="status" aria-live="polite" hidden></p>
+          </div>
         </div>
 
         <div class="order-form admin-subform">
-          <p class="order-eyebrow">客户可见付款登记</p>
+          <p class="order-eyebrow">尾款登记</p>
           <div class="order-form-grid admin-form-grid--three">
             <div class="order-field">
-              <label for="cb-pay-amount">金额</label>
-              <input id="cb-pay-amount" class="order-input admin-ltr" type="number" min="0.01" step="0.01" placeholder="付款金额">
+              <label for="cb-pay-amount">尾款金额</label>
+              <input id="cb-pay-amount" class="order-input admin-ltr" type="number" min="0.01" step="0.01" placeholder="本次付款金额">
             </div>
             <div class="order-field">
               <label for="cb-paid-on">付款日期</label>
               <input id="cb-paid-on" class="order-input" type="date">
             </div>
-            <div class="order-field">
-              <label for="cb-kind">类型</label>
-              <select id="cb-kind" class="order-select">
-                <option value="deposit" selected>定金</option>
-                <option value="balance">尾款</option>
-                <option value="other">其他</option>
-              </select>
-            </div>
-            <div class="order-field">
-              <label for="cb-method">方式</label>
-              <input id="cb-method" class="order-input" type="text" maxlength="80" placeholder="现金、电汇…">
-            </div>
-            <div class="order-field">
-              <label for="cb-pay-note">客户可见备注</label>
-              <input id="cb-pay-note" class="order-input" type="text" maxlength="300" placeholder="选填">
-            </div>
           </div>
-          <button id="cb-add-payment" class="order-button order-button--secondary" type="button">登记客户可见付款</button>
+          <button id="cb-add-payment" class="order-button order-button--secondary" type="button">保存记录</button>
           <p id="cb-pay-status" class="order-alert" role="status" aria-live="polite" hidden></p>
         </div>
         <div id="cb-list" class="order-table-wrap" hidden></div>

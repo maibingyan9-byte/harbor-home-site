@@ -55,6 +55,8 @@
 }
 .factory-fact--total dd { font-size: 1.22rem; }
 .factory-fact--warn dd { color: var(--order-danger); }
+.factory-fact--settled dd { color: var(--order-success); }
+.factory-fact--pending dd { color: var(--order-danger); }
 
 .factory-card { padding: 24px; }
 .factory-updated { flex: none; color: var(--order-muted); font-size: .75rem; }
@@ -135,6 +137,7 @@
   border: 1px solid var(--order-line);
   border-radius: 10px;
   background: var(--order-white);
+  cursor: zoom-in;
 }
 .factory-entry__slip-image img { display: block; width: 100%; height: auto; }
 

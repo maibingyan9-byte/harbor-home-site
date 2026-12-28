@@ -305,6 +305,69 @@ $$;
 revoke all on function public.get_shared_factory_bills(uuid) from public;
 grant execute on function public.get_shared_factory_bills(uuid) to anon, authenticated;
 
+-- 客户账单新增：已付定金、手工订单状态；对客尾款只登记金额与日期。
+alter table public.factory_bills
+    add column if not exists customer_deposit numeric
+        constraint factory_bills_deposit_check check (customer_deposit is null or customer_deposit >= 0);
+alter table public.factory_bills
+    add column if not exists order_status text;
+alter table public.factory_bills
+    drop constraint if exists factory_bills_status_check;
+alter table public.factory_bills
+    add constraint factory_bills_status_check
+    check (order_status is null or order_status in ('production_pending', 'production_done', 'shipped_all', 'shipped_partial', 'completed'));
+
+-- 客户对账链接：每个订单一个独立令牌，与进度分享令牌分开。
+alter table public.orders
+    add column if not exists bill_token uuid not null default gen_random_uuid();
+create unique index if not exists orders_bill_token_key
+    on public.orders (bill_token);
+
+-- 免登录客户对账页的数据入口：按订单返回各工厂对客金额、定金、尾款记录与状态。
+create or replace function public.get_shared_order_bills(p_token uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+set row_security = off
+as $$
+    select jsonb_build_object(
+        'order_number', o.order_number,
+        'bills', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                'factory_code', b.factory_code,
+                'amount', fb.amount,
+                'deposit', coalesce(fb.customer_deposit, 0),
+                'currency', fb.currency,
+                'order_status', fb.order_status,
+                'balance_paid', coalesce((
+                    select sum(bp.amount)
+                    from public.factory_bill_payments as bp
+                    where bp.bill_id = fb.id
+                ), 0),
+                'payments', coalesce((
+                    select jsonb_agg(jsonb_build_object(
+                        'amount', bp.amount,
+                        'paid_on', bp.paid_on
+                    ) order by bp.paid_on nulls last, bp.created_at)
+                    from public.factory_bill_payments as bp
+                    where bp.bill_id = fb.id
+                ), '[]'::jsonb)
+            ) order by b.factory_code)
+            from public.factory_bills as fb
+            join public.factory_batches as b on b.id = fb.factory_batch_id
+            where fb.order_id = o.id
+        ), '[]'::jsonb)
+    )
+    from public.orders as o
+    join public.customers as c on c.id = o.customer_id and c.active = true
+    where o.bill_token = p_token;
+$$;
+
+revoke all on function public.get_shared_order_bills(uuid) from public;
+grant execute on function public.get_shared_order_bills(uuid) to anon, authenticated;
+
 -- 免登录分享页的唯一数据入口。只返回分享标识对应订单的客户可见内容；
 -- 草稿进度及其文件不会返回，其他客户订单也无法通过此函数查询。
 create or replace function public.get_shared_order(p_token uuid)
@@ -566,6 +629,8 @@ create table if not exists public.factory_settlements (
     factory_batch_id uuid not null references public.factory_batches(id) on delete cascade,
     contract_amount numeric
         constraint factory_settlements_contract_check check (contract_amount is null or contract_amount >= 0),
+    deposit_amount numeric
+        constraint factory_settlements_deposit_check check (deposit_amount is null or deposit_amount >= 0),
     commission_rate numeric not null default 0
         constraint factory_settlements_rate_check check (commission_rate >= 0 and commission_rate <= 100),
     commission_mode text not null default 'rebate'
@@ -639,7 +704,12 @@ alter table public.factory_payments
 alter table public.factory_payments
     add constraint factory_payments_kind_check check (kind in ('deposit', 'balance', 'other'));
 
--- 免登录工厂对账：返回工厂名称、总款、折扣、应付、付款时间线与水单路径。
+-- 工厂结算新增“定金”手填金额；应付 = 总额 − 提点金额。
+alter table public.factory_settlements
+    add column if not exists deposit_amount numeric
+        constraint factory_settlements_deposit_check check (deposit_amount is null or deposit_amount >= 0);
+
+-- 免登录工厂对账：返回工厂名称、总款、定金、提点、尾款记录与剩余尾款。
 -- 不返回内部备注、客户订单号或客户金额；令牌不对则返回空。
 create or replace function public.get_shared_factory_settlement(p_token uuid)
 returns jsonb
@@ -649,41 +719,58 @@ security definer
 set search_path = ''
 set row_security = off
 as $$
-    select jsonb_build_object(
-        'factory_code', b.factory_code,
-        'currency', s.currency,
-        'contract', s.contract_amount,
-        'commission', coalesce(s.commission_amount, s.contract_amount * s.commission_rate / 100),
-        'commission_mode', s.commission_mode,
-        'payable', case
-            when s.contract_amount is null then null
-            when s.commission_mode = 'charge'
-                then s.contract_amount + coalesce(s.commission_amount, s.contract_amount * s.commission_rate / 100)
-            else s.contract_amount - coalesce(s.commission_amount, s.contract_amount * s.commission_rate / 100)
-        end,
-        'paid', coalesce(sum(p.amount), 0),
-        'payments', coalesce(
-            jsonb_agg(
-                jsonb_build_object(
-                    'paid_on', p.paid_on,
-                    'amount', p.amount,
-                    'kind', p.kind,
-                    'method', p.method,
-                    'reference', p.reference,
-                    'slip_path', f.storage_path,
-                    'slip_name', f.original_name,
-                    'slip_mime', f.mime_type
-                ) order by p.paid_on nulls last, p.created_at
-            ) filter (where p.id is not null),
-            '[]'::jsonb
-        )
+    with base as (
+        select s.id,
+               s.contract_amount,
+               s.deposit_amount,
+               s.currency,
+               b.factory_code,
+               coalesce(s.commission_amount, s.contract_amount * s.commission_rate / 100) as commission
+        from public.factory_settlements as s
+        join public.factory_batches as b on b.id = s.factory_batch_id
+        where s.share_token = p_token
+    ),
+    pays as (
+        select p.settlement_id, sum(p.amount) as balance_paid
+        from public.factory_payments as p
+        join base as x on x.id = p.settlement_id
+        group by p.settlement_id
     )
-    from public.factory_settlements as s
-    join public.factory_batches as b on b.id = s.factory_batch_id
-    left join public.factory_payments as p on p.settlement_id = s.id
-    left join public.order_files as f on f.id = p.slip_file_id
-    where s.share_token = p_token
-    group by s.id, b.factory_code;
+    select jsonb_build_object(
+        'factory_code', base.factory_code,
+        'currency', base.currency,
+        'contract', base.contract_amount,
+        'deposit', coalesce(base.deposit_amount, 0),
+        'commission', base.commission,
+        'payable', case
+            when base.contract_amount is null then null
+            else base.contract_amount - coalesce(base.commission, 0)
+        end,
+        'balance_paid', coalesce(pays.balance_paid, 0),
+        'paid', coalesce(base.deposit_amount, 0) + coalesce(pays.balance_paid, 0),
+        'outstanding', case
+            when base.contract_amount is null then null
+            else base.contract_amount - coalesce(base.commission, 0)
+                 - coalesce(base.deposit_amount, 0) - coalesce(pays.balance_paid, 0)
+        end,
+        'payments', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                'paid_on', p.paid_on,
+                'amount', p.amount,
+                'kind', p.kind,
+                'method', p.method,
+                'reference', p.reference,
+                'slip_path', f.storage_path,
+                'slip_name', f.original_name,
+                'slip_mime', f.mime_type
+            ) order by p.paid_on nulls last, p.created_at)
+            from public.factory_payments as p
+            left join public.order_files as f on f.id = p.slip_file_id
+            where p.settlement_id = base.id
+        ), '[]'::jsonb)
+    )
+    from base
+    left join pays on pays.settlement_id = base.id;
 $$;
 
 revoke all on function public.get_shared_factory_settlement(uuid) from public;

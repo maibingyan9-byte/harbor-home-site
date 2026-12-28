@@ -3533,7 +3533,7 @@
     const table = makeNode('table', 'order-table');
     const thead = makeNode('thead');
     const head = makeNode('tr');
-    ['对象', '类型', '金额', '日期', '水单', '操作'].forEach((label) => head.append(makeNode('th', '', label)));
+    ['对象', '类型', '金额', '日期', '操作'].forEach((label) => head.append(makeNode('th', '', label)));
     thead.append(head);
     table.append(thead);
 
@@ -3544,15 +3544,6 @@
       tr.append(makeNode('td', '', lgKindLabel(row.kind)));
       tr.append(makeNode('td', 'admin-ltr', formatMoney(row.amount, currency)));
       tr.append(makeNode('td', 'admin-ltr', row.paid_on || '—'));
-      const slipCell = lgSlipCell(row.slip_file_id);
-      if (!row.slip_file_id) {
-        const attach = makeNode('button', 'order-button order-button--secondary order-button--small', '补水单');
-        attach.type = 'button';
-        attach.dataset.lgEntryAttach = row.id;
-        attach.dataset.lgEntryDirection = row.direction;
-        slipCell.append(attach);
-      }
-      tr.append(slipCell);
       const actions = makeNode('td');
       const remove = makeNode('button', 'order-button order-button--danger order-button--small', '删除');
       remove.type = 'button';

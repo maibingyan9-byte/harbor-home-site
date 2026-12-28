@@ -897,7 +897,7 @@
           .limit(60),
         state.client.from('after_sales_claims').select('*').order('created_at', { ascending: false }).limit(300),
         state.client.from('order_payments').select('*').order('paid_on', { ascending: true }),
-        state.client.from('order_files').select('id,order_id,kind,storage_path,original_name,created_at'),
+        state.client.from('order_files').select('id,order_id,kind,storage_path,original_name,created_at,visibility'),
         state.client.from('factory_settlements').select('*').order('created_at'),
         state.client.from('factory_payments').select('*').order('created_at'),
         state.client.from('factory_bills').select('*').order('created_at'),
@@ -3158,6 +3158,27 @@
   }
 
   // 水单单元格：图片给缩略图，PDF 给「查看」链接。
+  // 已上传但还没挂到任何流水上的内部水单（手机上传统一先存文件，再登记流水）。
+  function spareSlipFiles(orderId) {
+    if (!orderId) return [];
+    const settlements = (state.factorySettlements || [])
+      .filter((settlement) => String(settlement.order_id) === String(orderId))
+      .map((settlement) => settlement.id);
+    const used = new Set();
+    (state.factoryPayments || []).forEach((payment) => {
+      if (payment.slip_file_id && settlements.indexOf(payment.settlement_id) !== -1) used.add(payment.slip_file_id);
+    });
+    (state.factoryBillPayments || []).forEach((payment) => {
+      if (payment.slip_file_id && String(payment.order_id) === String(orderId)) used.add(payment.slip_file_id);
+    });
+    return (state.files || [])
+      .filter((file) => String(file.order_id) === String(orderId)
+        && file.visibility === 'internal'
+        && (file.kind === 'factory_payment' || file.kind === 'other')
+        && !used.has(file.id))
+      .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  }
+
   function lgSlipCell(fileId) {
     const cell = makeNode('td');
     const file = fileId ? state.files.find((entry) => String(entry.id) === String(fileId)) : null;
@@ -3280,12 +3301,29 @@
   }
 
   // 从上传页返回后台时读取槽位，取到即删除，避免重复登记。
+  // 槽位按订单分开存，换订单不会把刚上传的水单弄丢。
   function handleSlipSlotReturn() {
+    const orderId = els.lgOrder ? els.lgOrder.value : '';
+    if (!orderId) return;
+    const key = SLIP_SLOT_KEY + '-' + orderId;
     let raw = '';
     try {
-      raw = window.localStorage.getItem(SLIP_SLOT_KEY) || '';
+      raw = window.localStorage.getItem(key) || '';
+      if (!raw) {
+        // 兼容旧版固定槽位：只有属于本订单（或没写订单）时才采用。
+        const legacy = window.localStorage.getItem(SLIP_SLOT_KEY) || '';
+        if (legacy) {
+          let legacyPayload = null;
+          try { legacyPayload = JSON.parse(legacy); } catch (_) { legacyPayload = null; }
+          if (legacyPayload && (!legacyPayload.order || String(legacyPayload.order) === String(orderId))) {
+            raw = legacy;
+            window.localStorage.removeItem(SLIP_SLOT_KEY);
+            window.localStorage.setItem(key, legacy);
+          }
+        }
+      }
       if (!raw) return;
-      window.localStorage.removeItem(SLIP_SLOT_KEY);
+      window.localStorage.removeItem(key);
     } catch (_) {
       return;
     }
@@ -3478,7 +3516,15 @@
       tr.append(makeNode('td', '', lgKindLabel(row.kind)));
       tr.append(makeNode('td', 'admin-ltr', formatMoney(row.amount, currency)));
       tr.append(makeNode('td', 'admin-ltr', row.paid_on || '—'));
-      tr.append(lgSlipCell(row.slip_file_id));
+      const slipCell = lgSlipCell(row.slip_file_id);
+      if (!row.slip_file_id) {
+        const attach = makeNode('button', 'order-button order-button--secondary order-button--small', '补水单');
+        attach.type = 'button';
+        attach.dataset.lgEntryAttach = row.id;
+        attach.dataset.lgEntryDirection = row.direction;
+        slipCell.append(attach);
+      }
+      tr.append(slipCell);
       const actions = makeNode('td');
       const remove = makeNode('button', 'order-button order-button--danger order-button--small', '删除');
       remove.type = 'button';
@@ -3735,7 +3781,9 @@
       const settlement = lgCurrentSettlement() || await ensureLedgerSettlement();
       if (!settlement) throw new Error('请先填写「原始总额」并点【保存记录】，再登记流水。');
       // 本地文件优先（桌面兜底），否则使用手机上传页回填的文件。
-      const slipFileId = slipFile ? await uploadInternalFile(orderId, slipFile) : (state.ledgerSlipId || null);
+      const slipFileId = slipFile
+        ? await uploadInternalFile(orderId, slipFile)
+        : (state.ledgerSlipId || (spareSlipFiles(orderId)[0] || {}).id || null);
       const result = direction === 'factory'
         ? await state.client.from('factory_payments').insert({
           settlement_id: settlement.id,
@@ -3777,6 +3825,36 @@
   }
 
   async function handleLedgerEntryDelete(event) {
+    const attach = event.target.closest('button[data-lg-entry-attach]');
+    if (attach) {
+      if (!requireAdmin()) return;
+      const orderId = els.lgOrder.value;
+      const spare = spareSlipFiles(orderId)[0];
+      if (!spare) {
+        showStatus(els.lgEntryStatus, 'error', '该订单还没有可关联的水单，请先点「上传水单」。');
+        revealStatus(els.lgEntryStatus);
+        return;
+      }
+      if (!window.confirm('把最近上传的水单（' + (spare.original_name || '水单') + '）关联到这条流水？')) return;
+      const targetTable = attach.dataset.lgEntryDirection === 'factory' ? 'factory_payments' : 'factory_bill_payments';
+      attach.disabled = true;
+      const patched = await state.client.from(targetTable)
+        .update({ slip_file_id: spare.id })
+        .eq('id', attach.dataset.lgEntryAttach);
+      if (patched.error) {
+        showStatus(els.lgEntryStatus, 'error', errorWith('关联水单失败。', patched.error));
+        revealStatus(els.lgEntryStatus);
+        attach.disabled = false;
+        return;
+      }
+      const keepBatch = els.lgBatch.value;
+      await loadDashboard();
+      els.lgOrder.value = orderId;
+      renderLedgerBatches(keepBatch);
+      showStatus(els.lgEntryStatus, 'success', '水单已关联到这条流水。');
+      revealStatus(els.lgEntryStatus);
+      return;
+    }
     const button = event.target.closest('button[data-lg-entry-delete]');
     if (!button || !requireAdmin()) return;
     if (!window.confirm('确定删除这条流水？删除后相关汇总会立即更新。')) return;
@@ -3799,10 +3877,11 @@
   function bindLedger() {
     if (!els.lgOrder || !els.lgBatch) return;
     els.lgOrder.addEventListener('change', () => {
-      // 换订单后丢弃上一单手机上传的水单，避免串单。
+      // 换订单后重新接上该订单自己的待登记水单，避免串单也避免丢失。
       state.ledgerSlipId = null;
       state.ledgerSlipName = '';
       renderLedgerBatches('');
+      handleSlipSlotReturn();
     });
     els.lgBatch.addEventListener('change', fillLedgerForm);
     els.lgDirection.addEventListener('change', applyLedgerDirectionState);

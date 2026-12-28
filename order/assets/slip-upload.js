@@ -156,7 +156,10 @@
 
   function remember(meta) {
     try {
-      window.localStorage.setItem(SLOT_PREFIX + slot, JSON.stringify(meta));
+      // 按订单分开存：后台换订单后仍能找回本单刚上传的水单。
+      window.localStorage.setItem(SLOT_PREFIX + slot + '-' + orderId, JSON.stringify(Object.assign({
+        order: orderId
+      }, meta)));
       return true;
     } catch (error) {
       return false;

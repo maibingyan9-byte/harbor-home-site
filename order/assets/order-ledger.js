@@ -399,6 +399,43 @@
     document.title = '订单账目 · ' + (state.order.order_number || '本单') + ' · 奥梵帝斯';
   }
 
+  // 预览页只借用后台已登录的会话读一次数据：不持久化、不自动刷新，
+  // 避免和后台页抢着刷新令牌，把后台踢回登录页。
+  function readStoredSession() {
+    try {
+      let key = '';
+      for (let index = 0; index < window.localStorage.length; index += 1) {
+        const name = window.localStorage.key(index) || '';
+        if (name.indexOf('sb-') === 0 && name.indexOf('-auth-token') !== -1) {
+          key = name;
+          break;
+        }
+      }
+      if (!key) return null;
+      const parsed = JSON.parse(window.localStorage.getItem(key) || 'null');
+      return parsed && parsed.access_token ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function restoreAdminSession() {
+    if (!state.client) return;
+    const current = await state.client.auth.getSession();
+    if (current && current.data && current.data.session) return;
+    const stored = readStoredSession();
+    if (!stored) return;
+    const expiresAt = Number(stored.expires_at || 0);
+    // 令牌快过期时不动它，避免触发刷新轮换导致后台掉线。
+    if (expiresAt && expiresAt * 1000 < Date.now() + 60000) return;
+    try {
+      await state.client.auth.setSession({
+        access_token: stored.access_token,
+        refresh_token: stored.refresh_token
+      });
+    } catch (_) { /* 忽略，交给下面的登录提示 */ }
+  }
+
   async function guardAccess() {
     const sessionResult = await state.client.auth.getSession();
     if (sessionResult.error) throw sessionResult.error;
@@ -438,6 +475,7 @@
     else setStatus('正在刷新…');
 
     try {
+      await restoreAdminSession();
       const access = await guardAccess();
       if (access !== 'admin') {
         state.order = null;
@@ -642,7 +680,7 @@
 
     try {
       state.client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
         global: {
           fetch: (input, options = {}) => window.fetch(input, { ...options, cache: 'no-store' })
         }

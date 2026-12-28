@@ -1288,7 +1288,8 @@
     renderLedgerAll();
     renderStorage();
     renderActivity();
-    if (!state.draftRestored) {
+    // 订单数据还没加载时先不消耗「已恢复」标记，否则登录后草稿就再也填不回来。
+    if (!state.draftRestored && state.orders.length) {
       state.draftRestored = true;
       restoreBillDraft();
     }
@@ -4252,7 +4253,7 @@
       });
       renderBillSummary();
     }
-    if (draft.lgOrder && els.lgOrder && state.orders.some((order) => order.id === draft.lgOrder)) {
+    if (draft.lgOrder && els.lgOrder && state.orders.some((order) => String(order.id) === String(draft.lgOrder))) {
       els.lgOrder.value = draft.lgOrder;
       renderLedgerBatches(draft.lgBatch || '');
       ['lgFactoryName', 'lgContract', 'lgMode', 'lgRate', 'lgStatus', 'lgDirection', 'lgType', 'lgAmount', 'lgDate']
@@ -4292,6 +4293,13 @@
     bindEvents();
     bindLedger();
     window.addEventListener('scroll', rememberScrollPosition, { passive: true });
+    // 手机切到相册/别的应用时页面可能被系统回收，离开前再存一次草稿。
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        saveBillDraft();
+        saveScrollNow();
+      }
+    });
     els.progressDate.value = today();
     document.title = t('page.title');
 

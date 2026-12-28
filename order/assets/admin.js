@@ -1319,9 +1319,15 @@
     let offset = 0;
     try { offset = Number(window.localStorage.getItem(SCROLL_KEY) || 0); } catch (_) { offset = 0; }
     if (!offset) return;
-    window.setTimeout(() => {
-      try { window.scrollTo(0, offset); } catch (_) { /* 忽略 */ }
-    }, 400);
+    // 后台视图是登录后才展开的，页面高度会逐步撑开，所以多试几次直到滚到位。
+    [120, 400, 900, 1600, 2600].forEach((delay) => {
+      window.setTimeout(() => {
+        try {
+          if (Math.abs(window.scrollY - offset) < 8) return;
+          window.scrollTo(0, offset);
+        } catch (_) { /* 忽略 */ }
+      }, delay);
+    });
   }
 
   function formatMoney(value, currency) {
@@ -4269,12 +4275,15 @@
         date: draft.lgDate || ''
       };
       showStatus(els.lgSaveStatus, 'neutral', '已恢复上次填写的账目内容，可直接继续。');
-      window.setTimeout(() => {
-        try {
-          const section = document.getElementById('ledger');
-          if (section) section.scrollIntoView({ block: 'start' });
-        } catch (_) { /* 忽略 */ }
-      }, 80);
+      // 视图展开有先后，多次尝试把账目区带到眼前。
+      [300, 900, 1800].forEach((delay) => {
+        window.setTimeout(() => {
+          try {
+            const section = document.getElementById('ledger');
+            if (section) section.scrollIntoView({ block: 'start' });
+          } catch (_) { /* 忽略 */ }
+        }, delay);
+      });
     }
   }
 

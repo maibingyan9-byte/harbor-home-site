@@ -12,13 +12,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="订单管理">
   <meta name="theme-color" content="#16382d">
-  <link rel="stylesheet" href="../assets/css/style.css?v=202612282300">
+  <link rel="stylesheet" href="../assets/css/style.css?v=202612290000">
   <link rel="stylesheet" href="assets/order.css">
-  <link rel="stylesheet" href="assets/admin.css?v=202612282300">
+  <link rel="stylesheet" href="assets/admin.css?v=202612290000">
   <script src="assets/config.js" defer></script>
   <script src="assets/vendor/supabase-js.js" defer></script>
   <script src="assets/vendor/xlsx.full.min.js" defer></script>
-  <script src="assets/admin.js?v=202612282300" defer></script>
+  <script src="assets/admin.js?v=202612290000" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Roboto:wght@400;500;700&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
@@ -582,7 +582,7 @@
           <div>
             <p class="order-eyebrow">统一账目</p>
             <h2 id="ledger-title" class="order-card__title">账目</h2>
-            <p class="order-card__desc">同一张结算单同时记录工厂成本与对客金额。流水按款项方向登记，随后自动生成工厂预览、客户预览与客户对账流水表。</p>
+            <p class="order-card__desc">同一张结算单同时记录工厂成本与对客总额（对客总额 = 原始总额）。流水按款项方向登记，预览与分享链接见下方。</p>
           </div>
         </div>
 
@@ -604,6 +604,7 @@
             <div class="order-field">
               <label for="lg-contract">原始总额</label>
               <input id="lg-contract" class="order-input admin-ltr" type="number" min="0" step="0.01" placeholder="0.00">
+              <p class="order-help">客户看到的总金额与此一致。</p>
             </div>
             <div class="order-field">
               <label for="lg-mode">提点方式</label>
@@ -616,10 +617,6 @@
               <label for="lg-rate">提点值</label>
               <input id="lg-rate" class="order-input admin-ltr" type="number" min="0" step="0.01" value="0">
               <p class="order-help">按比例填百分比（3 表示 3%）；固定则填提点金额。</p>
-            </div>
-            <div class="order-field">
-              <label for="lg-customer-amount">对客总额</label>
-              <input id="lg-customer-amount" class="order-input admin-ltr" type="number" min="0" step="0.01" placeholder="客户看到的总金额">
             </div>
             <div class="order-field">
               <label for="lg-status">订单状态</label>
@@ -668,8 +665,9 @@
               <input id="lg-date" class="order-input" type="date">
             </div>
             <div class="order-field">
-              <label for="lg-slip">上传水单</label>
-              <input id="lg-slip" class="order-input admin-file" type="file" accept="application/pdf,.pdf,image/*">
+              <span class="order-label">上传水单</span>
+              <a id="lg-slip-open" class="order-button order-button--secondary order-button--small admin-slip-open" href="slip-upload.html?slot=lg-slip" target="_blank" rel="noopener noreferrer" aria-disabled="true">上传水单</a>
+              <input id="lg-slip" type="file" accept="application/pdf,.pdf,image/*" hidden>
               <p id="lg-slip-name" class="order-help">未上传水单</p>
             </div>
             <div class="order-field admin-new-shipment">
@@ -681,38 +679,57 @@
           <div id="lg-entries" class="order-table-wrap" hidden></div>
         </div>
 
-        <div class="order-form admin-subform">
+        <div class="order-form admin-subform" hidden>
           <p class="order-eyebrow">工厂预览</p>
           <div id="lg-factory-preview" class="order-table-wrap" hidden></div>
         </div>
 
-        <div class="order-form admin-subform">
+        <div class="order-form admin-subform" hidden>
           <p class="order-eyebrow">客户预览</p>
           <div id="lg-customer-preview" class="order-table-wrap" hidden></div>
         </div>
 
-        <div id="lg-ledger" class="admin-ledger"></div>
+        <div id="lg-ledger" class="admin-ledger" hidden></div>
 
         <div class="order-form admin-subform">
-          <p class="order-eyebrow">对账链接</p>
+          <p class="order-eyebrow">预览与链接</p>
           <div class="order-field order-field--full admin-share">
+            <label for="lg-preview-factory">工厂总预览</label>
+            <div class="order-actions">
+              <input id="lg-preview-factory" class="order-input admin-ltr" type="text" readonly placeholder="选择订单后自动生成">
+              <button id="lg-preview-factory-copy" class="order-button order-button--secondary" type="button">复制</button>
+              <a id="lg-preview-factory-open" class="order-button order-button--secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>打开</a>
+            </div>
+            <p class="order-help">该订单全部工厂应付与付款流水，打开需后台登录。</p>
+          </div>
+          <div class="order-field order-field--full admin-share">
+            <label for="lg-preview-customer">客户预览</label>
+            <div class="order-actions">
+              <input id="lg-preview-customer" class="order-input admin-ltr" type="text" readonly placeholder="选择订单后自动生成">
+              <button id="lg-preview-customer-copy" class="order-button order-button--secondary" type="button">复制</button>
+              <a id="lg-preview-customer-open" class="order-button order-button--secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>打开</a>
+            </div>
+            <p class="order-help">客户打开只看到对客金额与打款记录，不含工厂价格。</p>
+          </div>
+          <div class="order-field order-field--full admin-share">
+            <label for="lg-preview-account">客户流水</label>
+            <div class="order-actions">
+              <input id="lg-preview-account" class="order-input admin-ltr" type="text" readonly placeholder="选择订单后自动生成">
+              <button id="lg-preview-account-copy" class="order-button order-button--secondary" type="button">复制</button>
+              <a id="lg-preview-account-open" class="order-button order-button--secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>打开</a>
+            </div>
+            <p class="order-help">该订单客户的全订单对账流水页，按客户令牌生成。</p>
+          </div>
+          <div id="lg-factory-link-row" class="order-field order-field--full admin-share" hidden>
             <label for="lg-factory-link">工厂对账链接</label>
             <div class="order-actions">
               <input id="lg-factory-link" class="order-input admin-ltr" type="text" readonly placeholder="保存结算单后自动生成">
               <button id="lg-copy-factory" class="order-button order-button--secondary" type="button">复制工厂链接</button>
               <a id="lg-open-factory" class="order-button order-button--secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>打开对账页</a>
             </div>
+            <p class="order-help">工厂打开只看到应付与付款流水，不含对客金额。</p>
           </div>
-          <div class="order-field order-field--full admin-share">
-            <label for="lg-customer-link">客户总账链接</label>
-            <div class="order-actions">
-              <input id="lg-customer-link" class="order-input admin-ltr" type="text" readonly placeholder="选择订单后自动生成">
-              <button id="lg-copy-customer" class="order-button order-button--secondary" type="button">复制客户链接</button>
-              <a id="lg-open-customer" class="order-button order-button--secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>打开总账页</a>
-            </div>
-            <p class="order-help">工厂打开只看到应付与付款流水；客户打开只看到对客金额与打款记录，均不含对方价格。</p>
-            <p id="lg-link-status" class="order-alert" role="status" aria-live="polite" hidden></p>
-          </div>
+          <p id="lg-link-status" class="order-alert" role="status" aria-live="polite" hidden></p>
         </div>
       </section>
 

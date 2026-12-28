@@ -102,6 +102,11 @@
 }
 
 .admin-ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* 手机上传水单：入口改为轻量上传页，未选订单时禁用。 */
+.admin-slip-open { width: fit-content; margin-bottom: 2px; }
+.admin-slip-open[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+
 .admin-field-head {
   display: flex;
   align-items: baseline;

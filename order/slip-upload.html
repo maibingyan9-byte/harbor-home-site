@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>上传水单 · 奥梵帝斯</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#f6f7f9;color:#16202c;font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+    main{width:100%;max-width:360px;padding:20px;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(16,32,52,.08)}
+    h1{margin:0 0 14px;font-size:17px}
+    input[type=file]{display:block;width:100%;margin:0 0 12px;font-size:13px}
+    button{width:100%;padding:11px;border:0;border-radius:10px;background:#1a4d8f;color:#fff;font-size:15px;font-weight:600}
+    button:disabled{opacity:.55}
+    #close{margin-top:12px;background:#eef1f5;color:#16202c}
+    #status{margin:12px 0 0;font-size:13px;color:#4a5a6a;white-space:pre-wrap;word-break:break-word}
+    #status.is-error{color:#b3261e}
+    #status.is-ok{color:#1b7a3d}
+    #login{margin:0 0 12px;font-size:13px;color:#b3261e}
+    a{color:#1a4d8f}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>上传水单</h1>
+    <p id="login" hidden>请先在后台登录：<a href="admin.html">打开后台登录页</a></p>
+    <input id="file" type="file" accept="application/pdf,.pdf,image/*" aria-label="选择水单文件">
+    <button id="upload" type="button">上传</button>
+    <p id="status" role="status" aria-live="polite"></p>
+    <button id="close" type="button" hidden>关闭页面</button>
+  </main>
+  <script src="assets/config.js" defer></script>
+  <script src="assets/vendor/supabase-js.js" defer></script>
+  <script src="assets/slip-upload.js?v=202612290000" defer></script>
+</body>
+</html>

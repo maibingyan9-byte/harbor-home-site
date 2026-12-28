@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>订单账目总预览 · 奥梵帝斯</title>
+  <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="stylesheet" href="assets/order.css?v=202612290000">
+  <link rel="stylesheet" href="assets/order-ledger.css?v=202612290000">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="order-body ledger-page">
+  <header class="order-header no-export">
+    <div class="order-header__inner">
+      <a class="order-brand" href="../index.html" aria-label="奥梵帝斯首页">
+        <img src="../assets/img/mark-ad.png" alt="AOFANDISI" width="46" height="33">
+        <span>
+          <strong>AOFANDISI</strong>
+          <small>订单账目总预览</small>
+        </span>
+      </a>
+      <div class="order-header__actions">
+        <a class="order-home ledger-back" href="admin.html">返回后台</a>
+        <a class="order-home" href="../index.html">返回主站</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="order-main ledger-main">
+    <noscript>
+      <style>#loading-view{display:none!important}</style>
+      <section class="order-card">
+        <h1 class="order-title">需要启用 JavaScript</h1>
+        <p class="order-lead">请启用 JavaScript 后刷新页面，才能加载订单账目数据。</p>
+      </section>
+    </noscript>
+
+    <section id="loading-view" class="ledger-state" aria-live="polite">
+      <span class="ledger-spinner" aria-hidden="true"></span>
+      <p class="order-lead">正在加载订单账目…</p>
+    </section>
+
+    <section id="login-view" class="ledger-state" hidden>
+      <p class="order-eyebrow">需要管理员登录</p>
+      <h1 id="login-title" class="order-title">请先在后台登录</h1>
+      <p id="login-message" class="order-lead">请先在后台登录，再回到本页查看订单账目。本页只对已登录的管理员开放。</p>
+      <div class="order-actions">
+        <a class="order-button" href="admin.html">前往后台登录</a>
+        <a class="order-button order-button--secondary" href="../index.html">返回主站</a>
+      </div>
+    </section>
+
+    <section id="invalid-view" class="ledger-state" hidden>
+      <p class="order-eyebrow">链接不可用</p>
+      <h1 class="order-title">订单参数缺失或订单不存在</h1>
+      <p class="order-lead">本页需要用 order-ledger.html?order=&lt;订单 ID&gt;&amp;view=factory|customer 打开，请从后台订单账目中重新进入。</p>
+      <div class="order-actions">
+        <a class="order-button" href="admin.html">返回后台</a>
+      </div>
+    </section>
+
+    <section id="error-view" class="ledger-state" hidden role="alert">
+      <p class="order-eyebrow">连接错误</p>
+      <h1 class="order-title">暂时无法加载订单账目</h1>
+      <p class="order-lead">请检查网络与管理员登录状态后重试，页面上的金额不会被修改。</p>
+      <div class="order-actions">
+        <button id="retry-button" class="order-button" type="button">重试</button>
+      </div>
+    </section>
+
+    <section id="ledger-view" hidden>
+      <div class="ledger-hero">
+        <div class="ledger-hero__head">
+          <p id="view-eyebrow" class="order-eyebrow">工厂视图 · FACTORY LEDGER</p>
+          <h1 id="order-number" class="order-title">—</h1>
+          <p class="ledger-meta">
+            <span>客户：<strong id="customer-name">—</strong></span>
+            <span>生成时间：<span id="generated-at">—</span></span>
+          </p>
+        </div>
+        <div class="ledger-hero__actions no-export">
+          <button id="print-button" class="order-button order-button--secondary order-button--small" type="button">下载 PDF</button>
+          <button id="image-button" class="order-button order-button--secondary order-button--small" type="button">下载图片</button>
+          <button id="refresh-button" class="order-button order-button--small" type="button">刷新</button>
+        </div>
+      </div>
+
+      <p id="action-status" class="ledger-status no-export" role="status" aria-live="polite" hidden></p>
+
+      <section id="factory-view" class="order-card ledger-card" hidden>
+        <div class="order-card__head">
+          <div>
+            <h2 class="order-card__title">工厂结算单</h2>
+            <p class="order-card__desc">本订单全部结算单的工厂成本、付款流水与毛利汇总。</p>
+          </div>
+          <span id="factory-count" class="ledger-updated"></span>
+        </div>
+        <p class="ledger-table-hint no-export">表格可左右滑动查看完整内容。</p>
+        <div id="factory-table-wrap" class="order-table-wrap ledger-table-wrap"></div>
+        <p id="factory-empty" class="order-empty" hidden>暂无数据</p>
+      </section>
+
+      <section id="customer-view" hidden>
+        <dl id="customer-facts" class="ledger-facts"></dl>
+        <div class="order-card ledger-card">
+          <div class="order-card__head">
+            <div>
+              <h2 class="order-card__title">打款明细</h2>
+              <p class="order-card__desc">按到账日期顺序排列。</p>
+            </div>
+            <span id="customer-count" class="ledger-updated"></span>
+          </div>
+          <p class="ledger-table-hint no-export">表格可左右滑动查看完整内容。</p>
+          <div id="customer-table-wrap" class="order-table-wrap ledger-table-wrap"></div>
+          <p id="customer-empty" class="order-empty" hidden>暂无数据</p>
+        </div>
+      </section>
+
+      <p class="ledger-note no-export">本页为后台只读预览，仅供内部核对金额使用，不作为对外凭证。</p>
+    </section>
+  </main>
+
+  <footer class="order-footer no-export">
+    <span>奥梵帝斯 · 订单账目总预览 · 仅管理员可见</span>
+  </footer>
+
+  <script src="assets/config.js" defer></script>
+  <script src="assets/vendor/supabase-js.js" defer></script>
+  <script src="assets/vendor/html2canvas.min.js?v=202612290000" defer></script>
+  <script src="assets/order-ledger.js?v=202612290000" defer></script>
+</body>
+</html>

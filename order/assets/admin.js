@@ -365,7 +365,6 @@
     lgContract: $('lg-contract'),
     lgMode: $('lg-mode'),
     lgRate: $('lg-rate'),
-    lgCustomerAmount: $('lg-customer-amount'),
     lgStatus: $('lg-status'),
     lgSave: $('lg-save'),
     lgSaveStatus: $('lg-save-status'),
@@ -375,18 +374,26 @@
     lgDate: $('lg-date'),
     lgSlip: $('lg-slip'),
     lgSlipName: $('lg-slip-name'),
+    lgSlipOpen: $('lg-slip-open'),
     lgAdd: $('lg-add'),
     lgEntryStatus: $('lg-entry-status'),
     lgEntries: $('lg-entries'),
     lgFactoryPreview: $('lg-factory-preview'),
     lgCustomerPreview: $('lg-customer-preview'),
     lgLedger: $('lg-ledger'),
+    lgPreviewFactory: $('lg-preview-factory'),
+    lgCopyPreviewFactory: $('lg-preview-factory-copy'),
+    lgOpenPreviewFactory: $('lg-preview-factory-open'),
+    lgPreviewCustomer: $('lg-preview-customer'),
+    lgCopyPreviewCustomer: $('lg-preview-customer-copy'),
+    lgOpenPreviewCustomer: $('lg-preview-customer-open'),
+    lgPreviewAccount: $('lg-preview-account'),
+    lgCopyPreviewAccount: $('lg-preview-account-copy'),
+    lgOpenPreviewAccount: $('lg-preview-account-open'),
+    lgFactoryLinkRow: $('lg-factory-link-row'),
     lgFactoryLink: $('lg-factory-link'),
     lgCopyFactoryLink: $('lg-copy-factory'),
     lgOpenFactoryLink: $('lg-open-factory'),
-    lgCustomerLink: $('lg-customer-link'),
-    lgCopyCustomerLink: $('lg-copy-customer'),
-    lgOpenCustomerLink: $('lg-open-customer'),
     lgLinkStatus: $('lg-link-status'),
     progressForm: $('progress-form'),
     progressOrder: $('progress-order'),
@@ -431,6 +438,8 @@
     storageUsage: [],
     activity: [],
     selectedOrderId: null,
+    ledgerSlipId: null,
+    ledgerSlipName: '',
     installPrompt: null
   };
 
@@ -3028,9 +3037,6 @@
     els.lgContract.value = settlement && settlement.contract_amount !== null && settlement.contract_amount !== undefined
       ? String(settlement.contract_amount)
       : '';
-    els.lgCustomerAmount.value = settlement && settlement.customer_amount !== null && settlement.customer_amount !== undefined
-      ? String(settlement.customer_amount)
-      : '';
     const mode = settlement && settlement.commission_mode === 'fixed' ? 'fixed' : 'rate';
     els.lgMode.value = mode;
     if (settlement) {
@@ -3043,16 +3049,57 @@
     els.lgAmount.value = '';
     els.lgDate.value = today();
     els.lgSlip.value = '';
-    if (els.lgSlipName) els.lgSlipName.textContent = '未上传水单';
+    renderLedgerSlipState();
     hideStatus(els.lgSaveStatus);
     hideStatus(els.lgEntryStatus);
     hideStatus(els.lgLinkStatus);
     applyLedgerDirectionState();
-    renderLedgerFactoryPreview();
-    renderLedgerCustomerPreview();
     renderLedgerEntries();
-    renderLedgerSheet();
     renderLedgerLinks();
+    renderLedgerSlipLink();
+  }
+
+  // 手机上传水单走独立轻量页面，回填结果暂存在 localStorage 的固定槽位。
+  const SLIP_SLOT_KEY = 'aof_slip_slot_lg-slip';
+
+  function renderLedgerSlipState() {
+    if (!els.lgSlipName) return;
+    if (state.ledgerSlipId) {
+      els.lgSlipName.textContent = state.ledgerSlipName ? ('已上传：' + state.ledgerSlipName) : '已上传水单，待登记';
+    } else {
+      els.lgSlipName.textContent = '未上传水单';
+    }
+  }
+
+  // 上传页入口跟随当前订单：未选订单时禁用。
+  function renderLedgerSlipLink() {
+    if (!els.lgSlipOpen) return;
+    const order = lgOrder();
+    const href = order
+      ? 'slip-upload.html?' + new URLSearchParams({ order: String(order.id), slot: 'lg-slip' }).toString()
+      : '';
+    els.lgSlipOpen.href = href || 'slip-upload.html?slot=lg-slip';
+    els.lgSlipOpen.setAttribute('aria-disabled', href ? 'false' : 'true');
+    els.lgSlipOpen.tabIndex = href ? 0 : -1;
+  }
+
+  // 从上传页返回后台时读取槽位，取到即删除，避免重复登记。
+  function handleSlipSlotReturn() {
+    let raw = '';
+    try {
+      raw = window.localStorage.getItem(SLIP_SLOT_KEY) || '';
+      if (!raw) return;
+      window.localStorage.removeItem(SLIP_SLOT_KEY);
+    } catch (_) {
+      return;
+    }
+    let payload = null;
+    try { payload = JSON.parse(raw); } catch (_) { return; }
+    const id = payload && payload.id ? String(payload.id) : '';
+    if (!id) return;
+    state.ledgerSlipId = id;
+    state.ledgerSlipName = payload.name ? String(payload.name) : '';
+    renderLedgerSlipState();
   }
 
   // 收客户时禁用「让利抵扣」。
@@ -3309,25 +3356,38 @@
     els.lgLedger.append(settle);
   }
 
+  function setLedgerLink(input, copyButton, openLink, url) {
+    if (input) input.value = url || '';
+    if (copyButton) copyButton.disabled = !url;
+    if (openLink) {
+      openLink.hidden = !url;
+      openLink.href = url || '#';
+    }
+  }
+
+  // 预览与链接：按当前订单/客户实时生成，未选订单时全部禁用。
   function renderLedgerLinks() {
-    if (!els.lgFactoryLink) return;
+    const order = lgOrder();
+    const customer = lgCustomerOfOrder(order);
+    const base = window.location.href;
+    const previewBase = order
+      ? 'order-ledger.html?order=' + encodeURIComponent(order.id) + '&view='
+      : '';
+    setLedgerLink(els.lgPreviewFactory, els.lgCopyPreviewFactory, els.lgOpenPreviewFactory,
+      previewBase ? new URL(previewBase + 'factory', base).href : '');
+    setLedgerLink(els.lgPreviewCustomer, els.lgCopyPreviewCustomer, els.lgOpenPreviewCustomer,
+      previewBase ? new URL(previewBase + 'customer', base).href : '');
+    setLedgerLink(els.lgPreviewAccount, els.lgCopyPreviewAccount, els.lgOpenPreviewAccount,
+      customer && customer.bill_token
+        ? new URL('account.html?t=' + encodeURIComponent(customer.bill_token), base).href
+        : '');
+
     const settlement = lgCurrentSettlement();
     const factoryUrl = settlement && settlement.share_token
-      ? new URL('factory.html?t=' + encodeURIComponent(settlement.share_token), window.location.href).href
+      ? new URL('factory.html?t=' + encodeURIComponent(settlement.share_token), base).href
       : '';
-    els.lgFactoryLink.value = factoryUrl;
-    els.lgCopyFactoryLink.disabled = !factoryUrl;
-    els.lgOpenFactoryLink.hidden = !factoryUrl;
-    els.lgOpenFactoryLink.href = factoryUrl || '#';
-
-    const customer = lgCustomerOfOrder(lgOrder());
-    const customerUrl = customer && customer.bill_token
-      ? new URL('account.html?t=' + encodeURIComponent(customer.bill_token), window.location.href).href
-      : '';
-    els.lgCustomerLink.value = customerUrl;
-    els.lgCopyCustomerLink.disabled = !customerUrl;
-    els.lgOpenCustomerLink.hidden = !customerUrl;
-    els.lgOpenCustomerLink.href = customerUrl || '#';
+    if (els.lgFactoryLinkRow) els.lgFactoryLinkRow.hidden = !factoryUrl;
+    setLedgerLink(els.lgFactoryLink, els.lgCopyFactoryLink, els.lgOpenFactoryLink, factoryUrl);
   }
 
   async function handleLedgerCopy(input, label) {
@@ -3364,12 +3424,7 @@
       els.lgContract.focus();
       return;
     }
-    const customerAmount = numberOrNull(els.lgCustomerAmount.value);
-    if (customerAmount !== null && customerAmount < 0) {
-      showStatus(els.lgSaveStatus, 'error', '对客总额不能为负数。');
-      els.lgCustomerAmount.focus();
-      return;
-    }
+    const customerAmount = contract;
     const commissionInput = numberOrNull(els.lgRate.value);
     const commissionValue = commissionInput === null ? 0 : commissionInput;
     if (commissionValue < 0) {
@@ -3443,7 +3498,8 @@
     els.lgAdd.disabled = true;
     showStatus(els.lgEntryStatus, 'loading', '正在登记流水…');
     try {
-      const slipFileId = slipFile ? await uploadInternalFile(orderId, slipFile) : null;
+      // 本地文件优先（桌面兜底），否则使用手机上传页回填的文件。
+      const slipFileId = slipFile ? await uploadInternalFile(orderId, slipFile) : (state.ledgerSlipId || null);
       const paidOn = els.lgDate.value || null;
       const result = direction === 'factory'
         ? await state.client.from('factory_payments').insert({
@@ -3464,9 +3520,13 @@
         });
       if (result.error) throw result.error;
       const batchId = els.lgBatch.value;
+      state.ledgerSlipId = null;
+      state.ledgerSlipName = '';
+      if (els.lgSlip) els.lgSlip.value = '';
       await loadDashboard();
       els.lgOrder.value = orderId;
       renderLedgerBatches(batchId);
+      renderLedgerSlipState();
       showStatus(els.lgEntryStatus, 'success', '流水已登记。');
     } catch (error) {
       showStatus(els.lgEntryStatus, 'error', errorWith('登记流水失败。', error));
@@ -3497,17 +3557,38 @@
 
   function bindLedger() {
     if (!els.lgOrder || !els.lgBatch) return;
-    els.lgOrder.addEventListener('change', () => renderLedgerBatches(''));
+    els.lgOrder.addEventListener('change', () => {
+      // 换订单后丢弃上一单手机上传的水单，避免串单。
+      state.ledgerSlipId = null;
+      state.ledgerSlipName = '';
+      renderLedgerBatches('');
+    });
     els.lgBatch.addEventListener('change', fillLedgerForm);
     els.lgDirection.addEventListener('change', applyLedgerDirectionState);
     els.lgSave.addEventListener('click', handleLedgerSave);
     els.lgAdd.addEventListener('click', handleLedgerEntry);
     els.lgEntries.addEventListener('click', handleLedgerEntryDelete);
-    els.lgCopyFactoryLink.addEventListener('click', () => handleLedgerCopy(els.lgFactoryLink, '工厂对账链接'));
-    els.lgCopyCustomerLink.addEventListener('click', () => handleLedgerCopy(els.lgCustomerLink, '客户总账链接'));
-    els.lgSlip.addEventListener('change', () => {
-      els.lgSlipName.textContent = els.lgSlip.files && els.lgSlip.files[0] ? els.lgSlip.files[0].name : '未上传水单';
+    [
+      [els.lgCopyPreviewFactory, els.lgPreviewFactory, '工厂总预览链接'],
+      [els.lgCopyPreviewCustomer, els.lgPreviewCustomer, '客户预览链接'],
+      [els.lgCopyPreviewAccount, els.lgPreviewAccount, '客户流水链接'],
+      [els.lgCopyFactoryLink, els.lgFactoryLink, '工厂对账链接']
+    ].forEach(([button, input, label]) => {
+      if (!button || !input) return;
+      button.addEventListener('click', () => handleLedgerCopy(input, label));
     });
+    if (els.lgSlipOpen) {
+      els.lgSlipOpen.addEventListener('click', (event) => {
+        if (els.lgSlipOpen.getAttribute('aria-disabled') === 'true') event.preventDefault();
+      });
+    }
+    if (els.lgSlip) {
+      els.lgSlip.addEventListener('change', () => {
+        els.lgSlipName.textContent = els.lgSlip.files && els.lgSlip.files[0] ? els.lgSlip.files[0].name : '未上传水单';
+      });
+    }
+    // 手机上从上传页返回时读取槽位。
+    window.addEventListener('focus', handleSlipSlotReturn);
   }
 
   function bindEvents() {

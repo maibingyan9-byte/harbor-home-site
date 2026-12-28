@@ -447,6 +447,7 @@
     selectedOrderId: null,
     ledgerSlipId: null,
     ledgerSlipName: '',
+    ledgerDraft: null,
     installPrompt: null
   };
 
@@ -593,6 +594,31 @@
     }
   }
 
+  // 大体积解析库按需加载：手机上一次加载 xlsx / pdf 容易占满内存，导致页面被系统回收。
+  const scriptPromises = {};
+  function loadScriptOnce(src, globalName) {
+    if (window[globalName]) return Promise.resolve(window[globalName]);
+    if (!scriptPromises[src]) {
+      scriptPromises[src] = new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = true;
+        script.onload = () => resolve(window[globalName] || null);
+        script.onerror = () => resolve(null);
+        document.head.append(script);
+      });
+    }
+    return scriptPromises[src];
+  }
+
+  function ensureXlsx() {
+    return loadScriptOnce('assets/vendor/xlsx.full.min.js', 'XLSX');
+  }
+
+  function ensurePdfLib() {
+    return loadScriptOnce('assets/vendor/pdf.min.js', 'pdfjsLib');
+  }
+
   // 部分手机内置浏览器没有 crypto.randomUUID，回退到手写 UUID。
   function uuid() {
     if (window.crypto && typeof window.crypto.randomUUID === 'function') {
@@ -671,7 +697,7 @@
     if (!file || !file.storage_path) return [];
     if (piTextCache.has(file.id)) return piTextCache.get(file.id);
     const promise = (async () => {
-      const lib = window.pdfjsLib;
+      const lib = await ensurePdfLib();
       if (!lib || !state.client) return [];
       lib.GlobalWorkerOptions.workerSrc = 'assets/vendor/pdf.worker.min.js';
       const url = state.client.storage.from(BUCKET).getPublicUrl(file.storage_path).data.publicUrl;
@@ -2408,11 +2434,12 @@
 
   async function readImportRows(file) {
     if (!/\.(xlsx|xls|csv)$/i.test(file.name)) throw new Error(t('import.fileType'));
-    if (!window.XLSX) throw new Error(t('import.libraryMissing'));
-    const workbook = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const XLSX = await ensureXlsx();
+    if (!XLSX) throw new Error(t('import.libraryMissing'));
+    const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
     if (!workbook.SheetNames.length) throw new Error(t('import.noSheet'));
     const sheet = workbook.Sheets[workbook.SheetNames[0]];
-    const rows = window.XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
+    const rows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
     const normalized = rows.map((row, index) => {
       const clean = { __row: index + 2 };
       Object.keys(row).forEach((key) => {
@@ -3209,6 +3236,20 @@
     renderLedgerEntries();
     renderLedgerLinks();
     renderLedgerSlipLink();
+    applyLedgerDraft();
+  }
+
+  // 页面被系统回收重开后重绘表单时，把草稿里还没保存的金额/日期/方向填回去。
+  function applyLedgerDraft() {
+    const draft = state.ledgerDraft;
+    if (!draft || !els.lgOrder || !els.lgBatch) return;
+    if (String(draft.order) !== String(els.lgOrder.value)) return;
+    if (draft.batch && String(draft.batch) !== String(els.lgBatch.value)) return;
+    if (draft.amount) els.lgAmount.value = draft.amount;
+    if (draft.date) els.lgDate.value = draft.date;
+    if (draft.direction) els.lgDirection.value = draft.direction;
+    if (draft.type) els.lgType.value = draft.type;
+    applyLedgerDirectionState();
   }
 
   // 手机上传水单走独立轻量页面，回填结果暂存在 localStorage 的固定槽位。
@@ -3717,6 +3758,10 @@
       state.ledgerSlipId = null;
       state.ledgerSlipName = '';
       if (els.lgSlip) els.lgSlip.value = '';
+      // 本次流水已入库：清掉草稿金额，避免重绘表单时又填回来被重复登记。
+      els.lgAmount.value = '';
+      if (state.ledgerDraft) state.ledgerDraft.amount = '';
+      saveBillDraft();
       await loadDashboard();
       els.lgOrder.value = orderId;
       renderLedgerBatches(batchId);
@@ -4021,6 +4066,15 @@
         if (els[name]) draft[name] = els[name].value;
       });
       window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      // 同步内存草稿，避免之后重绘表单时用旧值覆盖刚输入的内容。
+      if (state.ledgerDraft) {
+        state.ledgerDraft.order = els.lgOrder ? els.lgOrder.value : '';
+        state.ledgerDraft.batch = els.lgBatch ? els.lgBatch.value : '';
+        state.ledgerDraft.amount = els.lgAmount ? els.lgAmount.value : '';
+        state.ledgerDraft.date = els.lgDate ? els.lgDate.value : '';
+        state.ledgerDraft.direction = els.lgDirection ? els.lgDirection.value : 'customer';
+        state.ledgerDraft.type = els.lgType ? els.lgType.value : 'balance';
+      }
     } catch (_) { /* 存储不可用时忽略 */ }
   }
 
@@ -4052,6 +4106,27 @@
           if (draft[name] !== undefined && els[name]) els[name].value = draft[name];
         });
       applyLedgerDirectionState();
+      // 记下草稿，页面再次重绘（例如网络恢复刷新）时还能把未保存的内容填回来。
+      state.ledgerDraft = {
+        order: draft.lgOrder,
+        batch: draft.lgBatch || '',
+        factoryName: draft.lgFactoryName || '',
+        contract: draft.lgContract || '',
+        mode: draft.lgMode || 'rate',
+        rate: draft.lgRate || '0',
+        status: draft.lgStatus || '',
+        direction: draft.lgDirection || 'customer',
+        type: draft.lgType || 'balance',
+        amount: draft.lgAmount || '',
+        date: draft.lgDate || ''
+      };
+      showStatus(els.lgSaveStatus, 'neutral', '已恢复上次填写的账目内容，可直接继续。');
+      window.setTimeout(() => {
+        try {
+          const section = document.getElementById('ledger');
+          if (section) section.scrollIntoView({ block: 'start' });
+        } catch (_) { /* 忽略 */ }
+      }, 80);
     }
   }
 

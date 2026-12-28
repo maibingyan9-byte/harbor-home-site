@@ -276,37 +276,64 @@
     ui.customerFacts.append(factNode('订单状态', orderStatus));
     ui.customerFacts.append(factNode('款项状态', settled ? '已结清' : '未结清', settled ? 'settled' : 'pending'));
 
-    const payments = state.billPayments
-      .slice()
-      .sort((a, b) => String(a.paid_on || '').localeCompare(String(b.paid_on || '')));
-    ui.customerEmpty.hidden = payments.length !== 0;
-    ui.customerWrap.hidden = payments.length === 0;
+    // 客户视图表格与工厂视图同构，但去掉提点、应付工厂、尾款流水与对账入口。
+    const settlements = state.settlements;
+    ui.customerEmpty.hidden = settlements.length !== 0;
+    ui.customerWrap.hidden = settlements.length === 0;
     ui.customerWrap.replaceChildren();
-    ui.customerCount.textContent = payments.length ? '共 ' + payments.length + ' 笔' : '';
-    if (!payments.length) return;
+    ui.customerCount.textContent = settlements.length ? '共 ' + settlements.length + ' 个工厂' : '';
+    if (!settlements.length) return;
 
-    const table = makeNode('table', 'order-table ledger-table ledger-table--customer');
+    const columns = ['工厂名称', '工厂订单编号', '原始总额', '定金', '让利抵扣', '已付工厂合计', '剩余尾款'];
+    const table = makeNode('table', 'order-table ledger-table');
     const thead = makeNode('thead');
     const headRow = makeNode('tr');
-    headRow.append(makeNode('th', 'ledger-index', '序号'));
-    headRow.append(makeNode('th', 'ledger-num', '金额'));
-    headRow.append(makeNode('th', 'ledger-date', '日期'));
+    columns.forEach((label) => {
+      const numeric = label !== '工厂名称' && label !== '工厂订单编号';
+      headRow.append(makeNode('th', numeric ? 'ledger-num' : '', label));
+    });
     thead.append(headRow);
     table.append(thead);
 
     const body = makeNode('tbody');
-    payments.forEach((payment, index) => {
+    const sum = { contract: 0, deposit: 0, discount: 0, paid: 0, outstanding: 0 };
+
+    settlements.forEach((settlement) => {
+      const batch = batchOf(settlement);
+      const rowCurrency = settlement.currency || currency;
+      const contract = numberOrNull(settlement.contract_amount);
+      const parts = paymentsOf(settlement.id);
+      const rowOutstanding = contract === null ? null : contract - parts.paid;
+
+      sum.contract += contract || 0;
+      sum.deposit += parts.deposit;
+      sum.discount += parts.discount;
+      sum.paid += parts.paid;
+      sum.outstanding += rowOutstanding || 0;
+
       const tr = makeNode('tr');
-      tr.append(cellNode(index + 1, 'ledger-index'));
-      tr.append(cellNode(money(payment.amount, currency), 'ledger-num'));
-      tr.append(cellNode(payment.paid_on || '日期未记录', 'ledger-date'));
+      tr.append(cellNode(settlement.factory_name || (batch ? batch.factory_code : '—'), 'ledger-name'));
+      tr.append(cellNode(batch ? batch.factory_code : '—'));
+      tr.append(cellNode(money(contract, rowCurrency), 'ledger-num'));
+      tr.append(cellNode(money(parts.deposit, rowCurrency), 'ledger-num'));
+      tr.append(cellNode(money(parts.discount, rowCurrency), 'ledger-num'));
+      tr.append(cellNode(money(parts.paid, rowCurrency), 'ledger-num'));
+
+      const outstandingCell = cellNode(money(rowOutstanding, rowCurrency), 'ledger-num');
+      if (rowOutstanding !== null && rowOutstanding < 0) {
+        outstandingCell.classList.add('ledger-neg');
+        outstandingCell.append(makeNode('span', 'ledger-tag', '多付'));
+      }
+      tr.append(outstandingCell);
       body.append(tr);
     });
 
     const totalRow = makeNode('tr', 'ledger-total');
-    totalRow.append(cellNode('合计', 'ledger-index'));
-    totalRow.append(cellNode(money(paid, currency), 'ledger-num'));
-    totalRow.append(cellNode('', 'ledger-date'));
+    const labelCell = makeNode('td', '', '合计');
+    labelCell.colSpan = 2;
+    totalRow.append(labelCell);
+    [sum.contract, sum.deposit, sum.discount, sum.paid, sum.outstanding]
+      .forEach((value) => totalRow.append(cellNode(money(value, currency), 'ledger-num')));
     body.append(totalRow);
 
     table.append(body);

@@ -368,6 +368,65 @@ $$;
 revoke all on function public.get_shared_order_bills(uuid) from public;
 grant execute on function public.get_shared_order_bills(uuid) to anon, authenticated;
 
+-- 客户总账链接：每个客户一个独立令牌，覆盖该客户全部订单。
+alter table public.customers
+    add column if not exists bill_token uuid not null default gen_random_uuid();
+create unique index if not exists customers_bill_token_key
+    on public.customers (bill_token);
+
+-- 免登录客户总账：返回该客户全部订单及其工厂账单、定金、尾款记录。
+create or replace function public.get_shared_customer_bills(p_token uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+set row_security = off
+as $$
+    select jsonb_build_object(
+        'customer_name', c.company_name,
+        'orders', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                'order_number', o.order_number,
+                'currency', o.currency,
+                'order_total', o.total_amount,
+                'bills', coalesce((
+                    select jsonb_agg(jsonb_build_object(
+                        'factory_code', b.factory_code,
+                        'amount', fb.amount,
+                        'deposit', coalesce(fb.customer_deposit, 0),
+                        'currency', fb.currency,
+                        'order_status', fb.order_status,
+                        'balance_paid', coalesce((
+                            select sum(bp.amount)
+                            from public.factory_bill_payments as bp
+                            where bp.bill_id = fb.id
+                        ), 0),
+                        'payments', coalesce((
+                            select jsonb_agg(jsonb_build_object(
+                                'amount', bp.amount,
+                                'paid_on', bp.paid_on
+                            ) order by bp.paid_on nulls last, bp.created_at)
+                            from public.factory_bill_payments as bp
+                            where bp.bill_id = fb.id
+                        ), '[]'::jsonb)
+                    ) order by b.factory_code)
+                    from public.factory_bills as fb
+                    join public.factory_batches as b on b.id = fb.factory_batch_id
+                    where fb.order_id = o.id
+                ), '[]'::jsonb)
+            ) order by o.order_number)
+            from public.orders as o
+            where o.customer_id = c.id
+        ), '[]'::jsonb)
+    )
+    from public.customers as c
+    where c.bill_token = p_token and c.active = true;
+$$;
+
+revoke all on function public.get_shared_customer_bills(uuid) from public;
+grant execute on function public.get_shared_customer_bills(uuid) to anon, authenticated;
+
 -- 免登录分享页的唯一数据入口。只返回分享标识对应订单的客户可见内容；
 -- 草稿进度及其文件不会返回，其他客户订单也无法通过此函数查询。
 create or replace function public.get_shared_order(p_token uuid)

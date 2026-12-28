@@ -61,6 +61,9 @@
 .factory-card { padding: 24px; }
 .factory-updated { flex: none; color: var(--order-muted); font-size: .75rem; }
 
+.factory-action-status { margin: -6px 0 16px; color: var(--order-muted); font-size: .8rem; }
+.factory-action-status.is-error { color: var(--order-danger); }
+
 .factory-timeline {
   position: relative;
   display: grid;
@@ -163,6 +166,7 @@
   .factory-page .order-header,
   .factory-page .order-footer,
   .factory-page .factory-hero__actions,
+  .factory-page .factory-action-status,
   .factory-page .factory-note { display: none !important; }
   .factory-page .order-main { width: 100%; padding: 0; }
   .factory-page .factory-totals,

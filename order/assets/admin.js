@@ -202,6 +202,21 @@
     'bill.shareCopied': '客户对账链接已复制，请发送给客户。',
     'bill.shareCopyFailed': '复制失败，请手动选中链接后复制。',
     'bill.shareMissing': '请先选择订单。',
+    'account.title': '客户总账概览',
+    'account.orders': '订单数',
+    'account.total': '总款合计',
+    'account.deposit': '定金合计',
+    'account.balancePaid': '已付尾款合计',
+    'account.outstanding': '未付尾款合计',
+    'account.colOrder': '订单号',
+    'account.colTotal': '总款',
+    'account.colDeposit': '定金',
+    'account.colBalance': '已付尾款',
+    'account.colOutstanding': '未付尾款',
+    'account.colStatus': '货款状态',
+    'account.shareCopied': '客户总账链接已复制。',
+    'account.shareCopyFailed': '复制失败，请手动选中链接后复制。',
+    'account.shareMissing': '请先选择订单。',
     'bill.saving': '正在保存客户账单…',
     'bill.saved': '客户账单已保存，客户对账链接已可查看。',
     'bill.saveFailed': '客户账单保存失败。',
@@ -331,6 +346,12 @@
     fxBillPayStatus: $('cb-pay-status'),
     fxBillList: $('cb-list'),
     fxBillOverview: $('cb-overview'),
+    cbAccountLink: $('cb-account-link'),
+    cbCopyAccount: $('cb-copy-account'),
+    cbOpenAccount: $('cb-open-account'),
+    cbAccountStatus: $('cb-account-status'),
+    cbAccountSummary: $('cb-account-summary'),
+    cbAccountTable: $('cb-account-table'),
     progressForm: $('progress-form'),
     progressOrder: $('progress-order'),
     progressFactory: $('progress-factory'),
@@ -1299,6 +1320,7 @@
     renderBillSummary();
     renderBillPayments();
     renderBillOverview();
+    renderCustomerAccount();
     renderBillShare();
   }
 
@@ -1367,6 +1389,105 @@
       try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
     }
     showStatus(els.cbShareStatus, copied ? 'success' : 'error', t(copied ? 'bill.shareCopied' : 'bill.shareCopyFailed'));
+  }
+
+  function currentBillCustomer() {
+    const order = currentBillOrder();
+    if (!order) return null;
+    return state.customers.find((customer) => customer.id === order.customer_id) || null;
+  }
+
+  // 客户总账：该客户名下全部订单的对客金额、定金与尾款汇总。
+  function customerAccountTotals(customerId) {
+    const rows = state.orders
+      .filter((order) => order.customer_id === customerId)
+      .map((order) => {
+        const bills = state.factoryBills.filter((bill) => bill.order_id === order.id);
+        const amount = bills.reduce((sum, bill) => sum + (Number(bill.amount) || 0), 0);
+        const deposit = bills.reduce((sum, bill) => sum + (Number(bill.customer_deposit) || 0), 0);
+        const balancePaid = bills.reduce((sum, bill) => sum + billPaymentsFor(bill.id)
+          .reduce((inner, payment) => inner + (Number(payment.amount) || 0), 0), 0);
+        return {
+          order: order,
+          amount: amount,
+          deposit: deposit,
+          balancePaid: balancePaid,
+          outstanding: amount - deposit - balancePaid
+        };
+      });
+    const totals = rows.reduce((sum, row) => ({
+      amount: sum.amount + row.amount,
+      deposit: sum.deposit + row.deposit,
+      balancePaid: sum.balancePaid + row.balancePaid,
+      outstanding: sum.outstanding + row.outstanding
+    }), { amount: 0, deposit: 0, balancePaid: 0, outstanding: 0 });
+    return { rows: rows, totals: totals };
+  }
+
+  function renderCustomerAccount() {
+    if (!els.cbAccountSummary) return;
+    const customer = currentBillCustomer();
+    const shareUrl = customer && customer.bill_token
+      ? new URL('account.html?t=' + encodeURIComponent(customer.bill_token), window.location.href).href
+      : '';
+    els.cbAccountLink.value = shareUrl;
+    els.cbCopyAccount.disabled = !shareUrl;
+    els.cbOpenAccount.hidden = !shareUrl;
+    els.cbOpenAccount.href = shareUrl || '#';
+    els.cbAccountSummary.replaceChildren();
+    els.cbAccountTable.replaceChildren();
+    els.cbAccountTable.hidden = true;
+    hideStatus(els.cbAccountStatus);
+    if (!customer) return;
+
+    const data = customerAccountTotals(customer.id);
+    const currency = (els.fxBillCurrency.value || 'CNY').toUpperCase();
+    els.cbAccountSummary.append(factItem(t('account.orders'), String(data.rows.length)));
+    els.cbAccountSummary.append(factItem(t('account.total'), formatMoney(data.totals.amount, currency)));
+    els.cbAccountSummary.append(factItem(t('account.deposit'), formatMoney(data.totals.deposit, currency)));
+    els.cbAccountSummary.append(factItem(t('account.balancePaid'), formatMoney(data.totals.balancePaid, currency)));
+    els.cbAccountSummary.append(factItem(t('account.outstanding'), formatMoney(data.totals.outstanding, currency)));
+
+    if (!data.rows.length) return;
+    const table = makeNode('table', 'order-table');
+    const thead = makeNode('thead');
+    const head = makeNode('tr');
+    ['account.colOrder', 'account.colTotal', 'account.colDeposit', 'account.colBalance', 'account.colOutstanding', 'account.colStatus']
+      .forEach((key) => head.append(makeNode('th', '', t(key))));
+    thead.append(head);
+    table.append(thead);
+    const body = makeNode('tbody');
+    data.rows.forEach((row) => {
+      const tr = makeNode('tr');
+      tr.append(makeNode('td', 'admin-ltr', row.order.order_number));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(row.amount, currency)));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(row.deposit, currency)));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(row.balancePaid, currency)));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(row.outstanding, currency)));
+      tr.append(makeNode('td', '', row.outstanding <= 0 ? t('bill.settled') : t('bill.open')));
+      body.append(tr);
+    });
+    table.append(body);
+    els.cbAccountTable.append(makeNode('p', 'order-eyebrow', t('account.title')), table);
+    els.cbAccountTable.hidden = false;
+  }
+
+  async function handleAccountShareCopy() {
+    if (!els.cbAccountLink.value) {
+      showStatus(els.cbAccountStatus, 'error', t('account.shareMissing'));
+      return;
+    }
+    let copied = false;
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(els.cbAccountLink.value);
+      copied = true;
+    } catch (_) {
+      els.cbAccountLink.focus();
+      els.cbAccountLink.select();
+      try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
+    }
+    showStatus(els.cbAccountStatus, copied ? 'success' : 'error', t(copied ? 'account.shareCopied' : 'account.shareCopyFailed'));
   }
 
   function currentFactoryBill() {
@@ -2615,6 +2736,7 @@
     els.fxPayments.addEventListener('click', handleFactoryPaymentAction);
     els.fxCopyShare.addEventListener('click', handleFactoryShareCopy);
     if (els.cbCopyShare) els.cbCopyShare.addEventListener('click', handleBillShareCopy);
+    if (els.cbCopyAccount) els.cbCopyAccount.addEventListener('click', handleAccountShareCopy);
     if (els.fxBillSave) els.fxBillSave.addEventListener('click', handleBillSave);
     if (els.fxBillAddPayment) els.fxBillAddPayment.addEventListener('click', handleBillPayment);
     if (els.fxBillList) els.fxBillList.addEventListener('click', handleBillPaymentAction);

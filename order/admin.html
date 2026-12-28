@@ -14,11 +14,11 @@
   <meta name="theme-color" content="#16382d">
   <link rel="stylesheet" href="../assets/css/style.css?v=202612271300">
   <link rel="stylesheet" href="assets/order.css">
-  <link rel="stylesheet" href="assets/admin.css?v=202612281200">
+  <link rel="stylesheet" href="assets/admin.css?v=202612281600">
   <script src="assets/config.js" defer></script>
   <script src="assets/vendor/supabase-js.js" defer></script>
   <script src="assets/vendor/xlsx.full.min.js" defer></script>
-  <script src="assets/admin.js?v=202612281200" defer></script>
+  <script src="assets/admin.js?v=202612281600" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Roboto:wght@400;500;700&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
@@ -718,6 +718,16 @@
             <p class="order-help">客户打开后只看到各工厂对客金额、定金、尾款记录与时间、剩余尾款、订单状态与货款状态，不含工厂成本与提点。</p>
             <p id="cb-share-status" class="order-alert" role="status" aria-live="polite" hidden></p>
           </div>
+          <div class="order-field order-field--full admin-share">
+            <label for="cb-account-link">客户总账链接（该客户全部订单）</label>
+            <div class="order-actions">
+              <input id="cb-account-link" class="order-input admin-ltr" type="text" readonly placeholder="选择订单后自动生成">
+              <button id="cb-copy-account" class="order-button order-button--secondary" type="button">复制总账链接</button>
+              <a id="cb-open-account" class="order-button order-button--secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>打开总账页</a>
+            </div>
+            <p class="order-help">客户打开后看到其名下全部订单：每单总款、定金、尾款记录时间线与未付合计，适合对总账。</p>
+            <p id="cb-account-status" class="order-alert" role="status" aria-live="polite" hidden></p>
+          </div>
         </div>
 
         <div class="order-form admin-subform">
@@ -737,6 +747,8 @@
         </div>
         <div id="cb-list" class="order-table-wrap" hidden></div>
         <div id="cb-overview" class="order-table-wrap" hidden></div>
+        <dl id="cb-account-summary" class="detail-facts"></dl>
+        <div id="cb-account-table" class="order-table-wrap" hidden></div>
       </section>
 
       <section id="storage" class="order-card admin-section" aria-labelledby="storage-title">

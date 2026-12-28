@@ -12,6 +12,8 @@
       lastRefreshed: 'Last refreshed {date}',
       loadFailedStatus: 'The latest statement could not be loaded.',
       refreshFailed: 'We could not refresh the statement. The last loaded information is still shown; please try again.',
+      imageBusy: 'Generating the image…',
+      imageFailed: 'The image could not be generated. Please use “Download PDF” instead.',
       notAvailable: 'Not available',
       orderNumber: 'Order number',
       orderTotal: 'Total amount',
@@ -41,6 +43,8 @@
       lastRefreshed: 'آخر تحديث {date}',
       loadFailedStatus: 'تعذر تحميل أحدث كشف.',
       refreshFailed: 'تعذر تحديث الكشف. لا تزال آخر معلومات تم تحميلها بنجاح ظاهرة؛ يرجى المحاولة مرة أخرى.',
+      imageBusy: 'جارٍ إنشاء الصورة…',
+      imageFailed: 'تعذر إنشاء الصورة. يرجى استخدام «تنزيل PDF» بدلاً من ذلك.',
       notAvailable: 'غير متاح',
       orderNumber: 'رقم الطلب',
       orderTotal: 'إجمالي المبلغ',
@@ -70,6 +74,8 @@
       lastRefreshed: 'Последнее обновление: {date}',
       loadFailedStatus: 'Не удалось загрузить актуальную квитанцию.',
       refreshFailed: 'Не удалось обновить квитанцию. Показаны последние загруженные данные; повторите попытку.',
+      imageBusy: 'Создаём изображение…',
+      imageFailed: 'Не удалось создать изображение. Используйте «Скачать PDF».',
       notAvailable: 'Недоступно',
       orderNumber: 'Номер заказа',
       orderTotal: 'Общая сумма',
@@ -105,6 +111,7 @@
     notice: document.getElementById('billNotice'),
     refreshStatus: document.getElementById('refreshStatus'),
     print: document.getElementById('printButton'),
+    image: document.getElementById('imageButton'),
     refresh: document.getElementById('refreshButton'),
     retry: document.getElementById('retryButton')
   };
@@ -115,6 +122,7 @@
     data: null,
     view: 'loading',
     loading: false,
+    exporting: false,
     notice: null,
     lastRefreshed: null
   };
@@ -377,6 +385,7 @@
       ui.refreshStatus.textContent = '';
     }
     ui.print.disabled = !state.data || state.view !== 'ready';
+    ui.image.disabled = !state.data || state.view !== 'ready' || state.exporting;
   }
 
   function showView() {
@@ -432,8 +441,90 @@
     }
   }
 
+  function safeFileName(value) {
+    const cleaned = String(value || '')
+      .replace(/[\\/:*?"<>|\s]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return cleaned || 'statement';
+  }
+
+  function saveCanvas(canvas, fileName) {
+    return new Promise((resolve, reject) => {
+      const trigger = (url) => {
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', fileName);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        resolve();
+      };
+      try {
+        if (typeof canvas.toBlob === 'function') {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              try {
+                trigger(canvas.toDataURL('image/png'));
+              } catch (error) {
+                reject(error);
+              }
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            try {
+              trigger(url);
+            } finally {
+              window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+            }
+          }, 'image/png');
+        } else {
+          trigger(canvas.toDataURL('image/png'));
+        }
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
+  async function downloadImage() {
+    if (state.exporting || !state.data) return;
+    const root = ui.content;
+    if (typeof window.html2canvas !== 'function') {
+      state.notice = { type: 'error', key: 'imageFailed' };
+      renderNotice();
+      return;
+    }
+
+    state.exporting = true;
+    state.notice = { key: 'imageBusy' };
+    updateControls();
+    renderNotice();
+
+    try {
+      const canvas = await window.html2canvas(root, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        logging: false,
+        windowWidth: Math.ceil(root.scrollWidth || root.offsetWidth || document.documentElement.clientWidth),
+        onclone: (doc) => {
+          doc.querySelectorAll('.no-export').forEach((element) => { element.style.display = 'none'; });
+        }
+      });
+      await saveCanvas(canvas, 'bill-' + safeFileName(state.data.order_number) + '.png');
+      state.notice = null;
+    } catch (_) {
+      state.notice = { type: 'error', key: 'imageFailed' };
+    } finally {
+      state.exporting = false;
+      updateControls();
+      renderNotice();
+    }
+  }
+
   function bindEvents() {
     ui.print.addEventListener('click', () => window.print());
+    ui.image.addEventListener('click', downloadImage);
     ui.refresh.addEventListener('click', load);
     ui.retry.addEventListener('click', () => {
       if (state.client) load();

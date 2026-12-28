@@ -9,7 +9,8 @@
     client: null,
     token: '',
     bill: null,
-    loading: false
+    loading: false,
+    exporting: false
   };
 
   const ui = {
@@ -23,9 +24,11 @@
     empty: document.getElementById('bill-empty'),
     sub: document.getElementById('bill-sub'),
     updatedAt: document.getElementById('updated-at'),
+    status: document.getElementById('action-status'),
     retry: document.getElementById('retry-button'),
     refresh: document.getElementById('refresh-button'),
-    print: document.getElementById('print-button')
+    print: document.getElementById('print-button'),
+    image: document.getElementById('image-button')
   };
 
   function makeNode(tag, className, text) {
@@ -177,6 +180,90 @@
     }
   }
 
+  function setStatus(text, isError) {
+    if (!ui.status) return;
+    ui.status.textContent = text || '';
+    ui.status.classList.toggle('is-error', Boolean(isError));
+    ui.status.hidden = !text;
+  }
+
+  function safeFileName(value) {
+    const cleaned = String(value || '')
+      .replace(/[\\/:*?"<>|\s]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return cleaned || 'factory';
+  }
+
+  function saveCanvas(canvas, fileName) {
+    return new Promise((resolve, reject) => {
+      const trigger = (url) => {
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', fileName);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        resolve();
+      };
+      try {
+        if (typeof canvas.toBlob === 'function') {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              try {
+                trigger(canvas.toDataURL('image/png'));
+              } catch (error) {
+                reject(error);
+              }
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            try {
+              trigger(url);
+            } finally {
+              window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+            }
+          }, 'image/png');
+        } else {
+          trigger(canvas.toDataURL('image/png'));
+        }
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
+  async function downloadImage() {
+    if (state.exporting || !state.bill || !ui.bill) return;
+    if (typeof window.html2canvas !== 'function') {
+      setStatus('无法在当前浏览器生成图片，请改用“下载 PDF”。', true);
+      return;
+    }
+
+    state.exporting = true;
+    if (ui.image) ui.image.disabled = true;
+    setStatus('正在生成图片…');
+
+    try {
+      const canvas = await window.html2canvas(ui.bill, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        logging: false,
+        windowWidth: Math.ceil(ui.bill.scrollWidth || ui.bill.offsetWidth || document.documentElement.clientWidth),
+        onclone: (doc) => {
+          doc.querySelectorAll('.no-export').forEach((element) => { element.style.display = 'none'; });
+        }
+      });
+      await saveCanvas(canvas, 'factory-' + safeFileName(state.bill.factory_code) + '.png');
+      setStatus('');
+    } catch (_) {
+      setStatus('图片生成失败，请改用“下载 PDF”。', true);
+    } finally {
+      state.exporting = false;
+      if (ui.image) ui.image.disabled = false;
+    }
+  }
+
   function initialise() {
     const params = new URLSearchParams(window.location.search);
     state.token = (params.get('t') || params.get('token') || '').trim();
@@ -210,6 +297,7 @@
     });
     ui.refresh.addEventListener('click', load);
     ui.print.addEventListener('click', () => window.print());
+    if (ui.image) ui.image.addEventListener('click', downloadImage);
 
     load();
     window.setInterval(load, REFRESH_INTERVAL);

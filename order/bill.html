@@ -9,11 +9,11 @@
   <meta name="description" content="Shared Aofandisi order statement: customer amount, deposit and recorded balance payments per factory order.">
   <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
-  <link rel="stylesheet" href="../assets/css/style.css?v=202612281200">
-  <link rel="stylesheet" href="assets/order.css?v=202612281200">
-  <link rel="stylesheet" href="assets/customer.css?v=202612281200">
-  <link rel="stylesheet" href="assets/track.css?v=202612281200">
-  <link rel="stylesheet" href="assets/bill.css?v=202612281200">
+  <link rel="stylesheet" href="../assets/css/style.css?v=202612281600">
+  <link rel="stylesheet" href="assets/order.css?v=202612281600">
+  <link rel="stylesheet" href="assets/customer.css?v=202612281600">
+  <link rel="stylesheet" href="assets/track.css?v=202612281600">
+  <link rel="stylesheet" href="assets/bill.css?v=202612281600">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
@@ -65,13 +65,14 @@
         </section>
       </noscript>
 
-      <div id="billToolbar" class="track-toolbar">
+      <div id="billToolbar" class="track-toolbar no-export">
         <div class="track-toolbar__status" role="status" aria-live="polite">
           <span class="track-live-dot" aria-hidden="true"></span>
           <span id="refreshStatus">Loading the latest statement…</span>
         </div>
-        <div class="track-toolbar__actions" role="group" aria-label="Statement and refresh tools" data-aria-en="Statement and refresh tools" data-aria-ar="أدوات الكشف والتحديث" data-aria-ru="Инструменты квитанции и обновления">
-          <button id="printButton" class="btn btn--ghost btn--sm" type="button" data-en="Print / Save PDF" data-ar="طباعة / حفظ PDF" data-ru="Печать / сохранить PDF" disabled>Print / Save PDF</button>
+        <div class="track-toolbar__actions" role="group" aria-label="Statement and download tools" data-aria-en="Statement and download tools" data-aria-ar="أدوات الكشف والتنزيل" data-aria-ru="Инструменты квитанции и загрузки">
+          <button id="printButton" class="btn btn--ghost btn--sm" type="button" data-en="Download PDF" data-ar="تنزيل PDF" data-ru="Скачать PDF" disabled>Download PDF</button>
+          <button id="imageButton" class="btn btn--ghost btn--sm" type="button" data-en="Download image" data-ar="تنزيل صورة" data-ru="Скачать изображение" disabled>Download image</button>
           <button id="refreshButton" class="btn btn--dark btn--sm" type="button" data-en="Refresh" data-ar="تحديث" data-ru="Обновить" disabled>Refresh</button>
         </div>
       </div>
@@ -118,7 +119,8 @@
 
   <script src="assets/config.js" defer></script>
   <script src="assets/vendor/supabase-js.js" defer></script>
-  <script src="assets/i18n.js?v=202612281200" defer></script>
-  <script src="assets/bill.js?v=202612281200" defer></script>
+  <script src="assets/vendor/html2canvas.min.js?v=202612281600" defer></script>
+  <script src="assets/i18n.js?v=202612281600" defer></script>
+  <script src="assets/bill.js?v=202612281600" defer></script>
 </body>
 </html>

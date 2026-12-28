@@ -998,6 +998,7 @@
       setView('admin');
       renderAll();
       await loadDashboard();
+      await syncCloudDraft();
     } catch (error) {
       if (version !== state.authVersion) return;
       // 上传大文件或网络抖动时，临时校验失败不应把已登录的管理员踢回登录页。
@@ -4230,6 +4231,46 @@
       return (orderId && map[orderId]) || '';
     } catch (_) { return ''; }
   }
+
+  // 云端草稿：手机清理缓存或换浏览器也不会丢上次填写的订单、批次与金额。
+  let cloudDraftTimer = null;
+
+  async function loadCloudDraft() {
+    if (!state.client || !state.user) return null;
+    const result = await state.client.from('admin_drafts').select('payload').eq('user_id', state.user.id).maybeSingle();
+    if (result.error || !result.data) return null;
+    return result.data.payload || null;
+  }
+
+  function queueCloudDraft(draft) {
+    if (!state.client || !state.user || !state.isAdmin) return;
+    if (cloudDraftTimer) window.clearTimeout(cloudDraftTimer);
+    cloudDraftTimer = window.setTimeout(() => {
+      state.client.from('admin_drafts').upsert({
+        user_id: state.user.id,
+        payload: draft,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' }).then(() => {}, () => {});
+    }, 1000);
+  }
+
+  async function syncCloudDraft() {
+    try {
+      const cloud = await loadCloudDraft();
+      if (!cloud) return;
+      let local = null;
+      try { local = JSON.parse(window.localStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) { local = null; }
+      const merged = Object.assign({}, cloud, local || {});
+      Object.keys(cloud).forEach((key) => {
+        const value = cloud[key];
+        const empty = merged[key] === undefined || merged[key] === null || merged[key] === '';
+        if (value !== undefined && value !== null && value !== '' && empty) merged[key] = value;
+      });
+      if (!merged.lgOrder) return;
+      try { window.localStorage.setItem(DRAFT_KEY, JSON.stringify(merged)); } catch (_) { /* 忽略 */ }
+      restoreBillDraft(true);
+    } catch (_) { /* 云端不可用时按本地草稿处理 */ }
+  }
   const DRAFT_FIELDS = [
     'fxOrder', 'fxBatch', 'fxContract', 'fxDeposit', 'fxRate', 'fxCommission',
     'fxAmount', 'fxPaidOn', 'fxMethod',
@@ -4255,6 +4296,7 @@
       }
       if (draft.lgOrder && draft.lgBatch) rememberLastBatch(draft.lgOrder, draft.lgBatch);
       window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      queueCloudDraft(draft);
       // 同步内存草稿，避免之后重绘表单时用旧值覆盖刚输入的内容。
       if (state.ledgerDraft) {
         state.ledgerDraft.order = els.lgOrder ? els.lgOrder.value : '';

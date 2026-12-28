@@ -1307,6 +1307,8 @@
   }
 
   function rememberScrollPosition() {
+    // 页面刚加载、位置还没恢复时不要记录，避免把“顶部 0”存成上次位置。
+    if (!state.scrollRestored) return;
     if (scrollSaveTimer) return;
     scrollSaveTimer = window.setTimeout(() => {
       scrollSaveTimer = null;
@@ -1317,6 +1319,8 @@
   function restoreScrollPosition() {
     if (state.scrollRestored) return;
     state.scrollRestored = true;
+    // 已经按草稿把账目表单填回来时，直接去账目区，比恢复像素位置更准。
+    if (state.ledgerRestored) return;
     let offset = 0;
     try { offset = Number(window.localStorage.getItem(SCROLL_KEY) || 0); } catch (_) { offset = 0; }
     if (!offset) return;
@@ -4268,7 +4272,7 @@
       });
       if (!merged.lgOrder) return;
       try { window.localStorage.setItem(DRAFT_KEY, JSON.stringify(merged)); } catch (_) { /* 忽略 */ }
-      restoreBillDraft(true);
+      restoreBillDraft(false);
     } catch (_) { /* 云端不可用时按本地草稿处理 */ }
   }
   const DRAFT_FIELDS = [
@@ -4357,9 +4361,10 @@
         amount: draft.lgAmount || '',
         date: draft.lgDate || ''
       };
+      state.ledgerRestored = true;
       if (!silent) showStatus(els.lgSaveStatus, 'neutral', '已恢复上次填写的账目内容，可直接继续。');
       // 视图展开有先后，多次尝试把账目区带到眼前（仅首次恢复时滚动）。
-      if (!silent) [300, 900, 1800].forEach((delay) => {
+      if (!silent) [300, 900, 1800, 3000].forEach((delay) => {
         window.setTimeout(() => {
           try {
             const section = document.getElementById('ledger');

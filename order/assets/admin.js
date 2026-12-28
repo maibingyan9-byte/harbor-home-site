@@ -1094,6 +1094,10 @@
     renderCustomerBillChoices();
     renderStorage();
     renderActivity();
+    if (!state.draftRestored) {
+      state.draftRestored = true;
+      restoreBillDraft();
+    }
   }
 
   function formatMoney(value, currency) {
@@ -2888,6 +2892,11 @@
         label.textContent = input.files && input.files[0] ? input.files[0].name : '未上传水单';
       });
     });
+    DRAFT_FIELDS.forEach((name) => {
+      if (!els[name]) return;
+      els[name].addEventListener('input', saveBillDraft);
+      els[name].addEventListener('change', saveBillDraft);
+    });
     els.progressForm.addEventListener('submit', handleProgress);
     els.shipmentForm.addEventListener('submit', handleShipment);
 
@@ -2965,6 +2974,78 @@
     }
   }
 
+  // 部分手机浏览器在选择图片时会回收页面并清空 localStorage，
+  // 因此把 Supabase 会话同时镜像到 Cookie，页面重载后仍能恢复登录。
+  const AUTH_COOKIE = 'aof_admin_auth';
+
+  function readAuthCookie() {
+    const match = document.cookie.match(new RegExp('(?:^|; )' + AUTH_COOKIE + '=([^;]*)'));
+    return match ? decodeURIComponent(match[1]) : null;
+  }
+
+  const authStorage = {
+    getItem(key) {
+      const local = window.localStorage.getItem(key);
+      if (local !== null) return local;
+      return key.indexOf('auth-token') !== -1 ? readAuthCookie() : null;
+    },
+    setItem(key, value) {
+      window.localStorage.setItem(key, value);
+      if (key.indexOf('auth-token') !== -1) {
+        const secure = window.location.protocol === 'https:' ? '; secure' : '';
+        document.cookie = AUTH_COOKIE + '=' + encodeURIComponent(value)
+          + '; path=/order; max-age=2592000; samesite=lax' + secure;
+      }
+    },
+    removeItem(key) {
+      window.localStorage.removeItem(key);
+      if (key.indexOf('auth-token') !== -1) {
+        document.cookie = AUTH_COOKIE + '=; path=/order; max-age=0; samesite=lax';
+      }
+    }
+  };
+
+  // 账目表单草稿：选择图片导致页面重载后自动填回，避免重复录入。
+  const DRAFT_KEY = 'aof_admin_bill_draft_v1';
+  const DRAFT_FIELDS = [
+    'fxOrder', 'fxBatch', 'fxContract', 'fxDeposit', 'fxRate', 'fxCommission',
+    'fxAmount', 'fxPaidOn', 'fxMethod',
+    'cbOrder', 'cbBatch', 'fxBillAmount', 'fxBillDeposit', 'fxBillOrderStatus',
+    'fxBillPayAmount', 'fxBillPaidOn'
+  ];
+
+  function saveBillDraft() {
+    try {
+      const draft = {};
+      DRAFT_FIELDS.forEach((name) => {
+        if (els[name]) draft[name] = els[name].value;
+      });
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch (_) { /* 存储不可用时忽略 */ }
+  }
+
+  function restoreBillDraft() {
+    let draft = null;
+    try { draft = JSON.parse(window.localStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) { draft = null; }
+    if (!draft) return;
+    if (draft.fxOrder && state.orders.some((order) => order.id === draft.fxOrder)) {
+      els.fxOrder.value = draft.fxOrder;
+      renderFactoryBatches(draft.fxBatch || '');
+      ['fxContract', 'fxDeposit', 'fxRate', 'fxCommission', 'fxAmount', 'fxPaidOn', 'fxMethod'].forEach((name) => {
+        if (draft[name] !== undefined && els[name]) els[name].value = draft[name];
+      });
+      renderFactorySummary();
+    }
+    if (draft.cbOrder && state.orders.some((order) => order.id === draft.cbOrder)) {
+      els.cbOrder.value = draft.cbOrder;
+      renderCustomerBillBatches(draft.cbBatch || '');
+      ['fxBillAmount', 'fxBillDeposit', 'fxBillOrderStatus', 'fxBillPayAmount', 'fxBillPaidOn'].forEach((name) => {
+        if (draft[name] !== undefined && els[name]) els[name].value = draft[name];
+      });
+      renderBillSummary();
+    }
+  }
+
   function init() {
     setupInstall();
     bindEvents();
@@ -2984,7 +3065,12 @@
 
     try {
       state.client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          storage: authStorage
+        }
       });
     } catch (error) {
       setView('config');

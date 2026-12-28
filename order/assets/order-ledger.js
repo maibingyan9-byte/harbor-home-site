@@ -11,7 +11,7 @@
   };
   const FACTORY_COLUMNS = [
     '工厂名称', '工厂订单编号', '原始总额', '提点', '应付工厂',
-    '定金', '让利抵扣', '尾款', '已付工厂合计', '工厂剩余尾款', '本单毛利', '对账'
+    '定金', '让利抵扣', '尾款', '已付工厂合计', '工厂剩余尾款', '对账'
   ];
 
   const state = {
@@ -195,7 +195,7 @@
     table.append(thead);
 
     const body = makeNode('tbody');
-    const sum = { contract: 0, commission: 0, payable: 0, deposit: 0, discount: 0, balance: 0, paid: 0, outstanding: 0, gross: 0 };
+    const sum = { contract: 0, commission: 0, payable: 0, deposit: 0, discount: 0, balance: 0, paid: 0, outstanding: 0 };
 
     settlements.forEach((settlement) => {
       const batch = batchOf(settlement);
@@ -205,8 +205,6 @@
       const payable = contract === null ? null : contract - commission;
       const parts = paymentsOf(settlement.id);
       const outstanding = payable === null ? null : payable - parts.paid;
-      const customerAmount = numberOrNull(settlement.customer_amount);
-      const gross = customerAmount === null || payable === null ? null : customerAmount - payable;
 
       sum.contract += contract || 0;
       sum.commission += commission || 0;
@@ -216,7 +214,6 @@
       sum.balance += parts.balanceTotal;
       sum.paid += parts.paid;
       sum.outstanding += outstanding || 0;
-      sum.gross += gross || 0;
 
       const tr = makeNode('tr');
       tr.append(cellNode(settlement.factory_name || (batch ? batch.factory_code : '—'), 'ledger-name'));
@@ -235,7 +232,6 @@
         outstandingCell.append(makeNode('span', 'ledger-tag', '多付'));
       }
       tr.append(outstandingCell);
-      tr.append(cellNode(money(gross, currency), 'ledger-num'));
       tr.append(linkNode(settlement));
       body.append(tr);
     });
@@ -244,7 +240,7 @@
     const labelCell = makeNode('td', '', '合计');
     labelCell.colSpan = 2;
     totalRow.append(labelCell);
-    [sum.contract, sum.commission, sum.payable, sum.deposit, sum.discount, sum.balance, sum.paid, sum.outstanding, sum.gross]
+    [sum.contract, sum.commission, sum.payable, sum.deposit, sum.discount, sum.balance, sum.paid, sum.outstanding]
       .forEach((value) => totalRow.append(cellNode(money(value, totalCurrency), 'ledger-num')));
     totalRow.append(cellNode('', 'ledger-col-link'));
     body.append(totalRow);
@@ -255,7 +251,9 @@
 
   function renderCustomer() {
     const currency = orderCurrency();
-    const total = state.settlements.reduce((sum, settlement) => sum + (Number(settlement.customer_amount) || 0), 0);
+    const total = state.order && state.order.total_amount !== null && state.order.total_amount !== undefined
+      ? Number(state.order.total_amount) || 0
+      : state.settlements.reduce((sum, settlement) => sum + (Number(settlement.customer_amount) || 0), 0);
     const paid = state.billPayments.reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
     const outstanding = total - paid;
     const overpaid = outstanding < 0;
@@ -266,7 +264,7 @@
       : '—';
 
     ui.customerFacts.replaceChildren();
-    ui.customerFacts.append(factNode('对客总额', money(total, currency), 'total'));
+    ui.customerFacts.append(factNode('订单总额', money(total, currency), 'total'));
     ui.customerFacts.append(factNode('已到账', money(paid, currency)));
     ui.customerFacts.append(factNode(
       overpaid ? '剩余尾款（多付）' : '剩余尾款',

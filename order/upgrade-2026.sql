@@ -568,11 +568,7 @@ as $$
             select jsonb_agg(jsonb_build_object(
                 'order_number', o.order_number,
                 'currency', o.currency,
-                'customer_amount', coalesce((
-                    select sum(s.customer_amount)
-                    from public.factory_settlements as s
-                    where s.order_id = o.id
-                ), 0),
+                'customer_amount', coalesce(o.total_amount, 0),
                 'order_status', (
                     select s.order_status
                     from public.factory_settlements as s

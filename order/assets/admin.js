@@ -360,6 +360,7 @@
     cbAccountSummary: $('cb-account-summary'),
     cbAccountTable: $('cb-account-table'),
     lgOrder: $('lg-order'),
+    lgOrderTotal: $('lg-order-total'),
     lgFactoryName: $('lg-factory-name'),
     lgBatch: $('lg-batch'),
     lgContract: $('lg-contract'),
@@ -2965,7 +2966,10 @@
 
   function lgCustomerTotals(orderId) {
     const settlements = lgSettlements();
-    const total = settlements.reduce((sum, settlement) => sum + (Number(settlement.customer_amount) || 0), 0);
+    const order = lgOrder();
+    const total = order && order.total_amount !== null && order.total_amount !== undefined
+      ? Number(order.total_amount) || 0
+      : settlements.reduce((sum, settlement) => sum + (Number(settlement.customer_amount) || 0), 0);
     const payments = lgCustomerPayments(orderId);
     const paid = payments.reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
     const statusSettlement = settlements.find((settlement) => settlement.order_status) || null;
@@ -3029,6 +3033,12 @@
 
   function fillLedgerForm() {
     if (!els.lgBatch) return;
+    const order = lgOrder();
+    if (els.lgOrderTotal) {
+      els.lgOrderTotal.value = order && order.total_amount !== null && order.total_amount !== undefined
+        ? formatMoney(order.total_amount, (order.currency || 'CNY'))
+        : '';
+    }
     const batch = lgCurrentBatch();
     const settlement = lgCurrentSettlement();
     els.lgFactoryName.value = settlement && settlement.factory_name
@@ -3424,9 +3434,7 @@
       els.lgContract.focus();
       return;
     }
-    const customerAmount = contract;
-    const commissionInput = numberOrNull(els.lgRate.value);
-    const commissionValue = commissionInput === null ? 0 : commissionInput;
+    const commissionInput = numberOrNull(els.lgRate.value);    const commissionValue = commissionInput === null ? 0 : commissionInput;
     if (commissionValue < 0) {
       showStatus(els.lgSaveStatus, 'error', '提点值不能为负数。');
       els.lgRate.focus();
@@ -3444,7 +3452,6 @@
       factory_batch_id: batchId,
       factory_name: nullable(els.lgFactoryName.value),
       contract_amount: contract,
-      customer_amount: customerAmount,
       order_status: els.lgStatus.value || null,
       commission_mode: mode,
       commission_rate: mode === 'fixed' ? 0 : commissionValue,

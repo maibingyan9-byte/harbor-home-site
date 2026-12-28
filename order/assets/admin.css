@@ -102,6 +102,31 @@
 }
 
 .admin-ltr { direction: ltr; unicode-bidi: isolate; }
+.admin-field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.admin-slip-trigger {
+  color: var(--order-green);
+  font-size: .72rem;
+  font-weight: 650;
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.admin-slip-trigger:hover { color: var(--order-gold); }
+.admin-slip-view {
+  margin-top: 8px;
+  font-size: .8rem;
+}
+.admin-slip-view a { color: var(--order-green); font-weight: 650; }
+.admin-total-row td {
+  font-weight: 750;
+  border-top: 2px solid var(--order-line);
+  background: #fbf8f1;
+}
 .admin-subtitle {
   margin: 0 0 12px;
   color: var(--order-green);

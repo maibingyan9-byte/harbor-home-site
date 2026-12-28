@@ -31,6 +31,8 @@
       balancePaid: 'Balance paid',
       noFactories: 'No factory amounts have been recorded for this order yet.',
       noPayments: 'No balance payments recorded yet.',
+      viewSlip: 'View slip',
+      slipAlt: 'Payment slip',
       status_production_pending: 'Production pending',
       status_production_done: 'Production completed',
       status_shipped_all: 'Fully shipped',
@@ -62,6 +64,8 @@
       balancePaid: 'الرصيد المدفوع',
       noFactories: 'لم يتم تسجيل مبالغ مصانع لهذا الطلب بعد.',
       noPayments: 'لا توجد مدفوعات رصيد مسجلة بعد.',
+      viewSlip: 'عرض الإيصال',
+      slipAlt: 'إيصال الدفع',
       status_production_pending: 'الإنتاج لم يكتمل',
       status_production_done: 'اكتمل الإنتاج',
       status_shipped_all: 'تم شحن الكمية بالكامل',
@@ -93,6 +97,8 @@
       balancePaid: 'Оплаченный остаток',
       noFactories: 'По этому заказу суммы фабрик пока не записаны.',
       noPayments: 'Платежи остатка пока не записаны.',
+      viewSlip: 'Открыть квитанцию',
+      slipAlt: 'Квитанция об оплате',
       status_production_pending: 'Производство не завершено',
       status_production_done: 'Производство завершено',
       status_shipped_all: 'Отгружено полностью',
@@ -205,6 +211,41 @@
     return Number.isFinite(number) ? number : null;
   }
 
+  function slipUrl(path) {
+    if (!path || !state.client) return null;
+    try {
+      const result = state.client.storage.from('order-files').getPublicUrl(path);
+      return result && result.data ? result.data.publicUrl : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // 水单：图片给缩略图（点击看大图），其它类型给“查看水单”按钮；无路径时返回 null。
+  function slipNode(path, name, mime) {
+    const url = slipUrl(path);
+    if (!url) return null;
+    if (String(mime || '').indexOf('image/') === 0) {
+      const link = node('a', 'bill-slip-image');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.title = t('viewSlip');
+      const img = node('img');
+      img.src = url;
+      img.alt = name || t('slipAlt');
+      img.loading = 'lazy';
+      link.appendChild(img);
+      return link;
+    }
+    const link = node('a', 'bill-slip-link', t('viewSlip'));
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    if (name) link.title = name;
+    return link;
+  }
+
   function normalise(value) {
     return String(value || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
   }
@@ -302,9 +343,23 @@
         node('span', 'bill-payment__date', payment.paid_on ? formatDate(payment.paid_on) : t('notAvailable')),
         node('span', 'bill-payment__amount', formatAmount(payment.amount, currency))
       );
+      const slip = slipNode(payment.slip_path, payment.slip_name, payment.slip_mime);
+      if (slip) {
+        slip.classList.add('bill-payment__slip');
+        row.appendChild(slip);
+      }
       list.appendChild(row);
     });
     return list;
+  }
+
+  function depositValue(bill, deposit, currency) {
+    const amountText = formatAmount(deposit, currency);
+    const slip = slipNode(bill.deposit_slip_path, bill.deposit_slip_name, bill.deposit_slip_mime);
+    if (!slip) return amountText;
+    const wrapper = node('div', 'bill-fact-slip');
+    append(wrapper, node('span', 'bill-fact-slip__amount', amountText), slip);
+    return wrapper;
   }
 
   function renderFactory(bill) {
@@ -323,7 +378,7 @@
     const facts = node('dl', 'detail-facts bill-factory__facts');
     append(facts,
       fact(t('factoryAmount'), amount === null ? t('notAvailable') : formatAmount(amount, currency)),
-      fact(t('factoryDeposit'), formatAmount(deposit, currency)),
+      fact(t('factoryDeposit'), depositValue(bill, deposit, currency)),
       fact(t('factoryRemaining'), remaining === null ? t('notAvailable') : formatAmount(remaining, currency)),
       fact(t('factoryStatus'), pill(translatedOrderStatus(bill.order_status), 'stage')),
       fact(t('paymentStatus'), settled === null

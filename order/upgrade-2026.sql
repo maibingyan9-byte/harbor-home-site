@@ -312,6 +312,10 @@ alter table public.factory_bills
 alter table public.factory_bills
     add column if not exists order_status text;
 alter table public.factory_bills
+    add column if not exists deposit_slip_file_id uuid references public.order_files(id) on delete set null;
+alter table public.factory_bill_payments
+    add column if not exists slip_file_id uuid references public.order_files(id) on delete set null;
+alter table public.factory_bills
     drop constraint if exists factory_bills_status_check;
 alter table public.factory_bills
     add constraint factory_bills_status_check
@@ -339,6 +343,9 @@ as $$
                 'factory_code', b.factory_code,
                 'amount', fb.amount,
                 'deposit', coalesce(fb.customer_deposit, 0),
+                'deposit_slip_path', df.storage_path,
+                'deposit_slip_name', df.original_name,
+                'deposit_slip_mime', df.mime_type,
                 'currency', fb.currency,
                 'order_status', fb.order_status,
                 'balance_paid', coalesce((
@@ -349,14 +356,19 @@ as $$
                 'payments', coalesce((
                     select jsonb_agg(jsonb_build_object(
                         'amount', bp.amount,
-                        'paid_on', bp.paid_on
+                        'paid_on', bp.paid_on,
+                        'slip_path', pf.storage_path,
+                        'slip_name', pf.original_name,
+                        'slip_mime', pf.mime_type
                     ) order by bp.paid_on nulls last, bp.created_at)
                     from public.factory_bill_payments as bp
+                    left join public.order_files as pf on pf.id = bp.slip_file_id
                     where bp.bill_id = fb.id
                 ), '[]'::jsonb)
             ) order by b.factory_code)
             from public.factory_bills as fb
             join public.factory_batches as b on b.id = fb.factory_batch_id
+            left join public.order_files as df on df.id = fb.deposit_slip_file_id
             where fb.order_id = o.id
         ), '[]'::jsonb)
     )
@@ -395,6 +407,9 @@ as $$
                         'factory_code', b.factory_code,
                         'amount', fb.amount,
                         'deposit', coalesce(fb.customer_deposit, 0),
+                        'deposit_slip_path', df.storage_path,
+                        'deposit_slip_name', df.original_name,
+                        'deposit_slip_mime', df.mime_type,
                         'currency', fb.currency,
                         'order_status', fb.order_status,
                         'balance_paid', coalesce((
@@ -405,14 +420,19 @@ as $$
                         'payments', coalesce((
                             select jsonb_agg(jsonb_build_object(
                                 'amount', bp.amount,
-                                'paid_on', bp.paid_on
+                                'paid_on', bp.paid_on,
+                                'slip_path', pf.storage_path,
+                                'slip_name', pf.original_name,
+                                'slip_mime', pf.mime_type
                             ) order by bp.paid_on nulls last, bp.created_at)
                             from public.factory_bill_payments as bp
+                            left join public.order_files as pf on pf.id = bp.slip_file_id
                             where bp.bill_id = fb.id
                         ), '[]'::jsonb)
                     ) order by b.factory_code)
                     from public.factory_bills as fb
                     join public.factory_batches as b on b.id = fb.factory_batch_id
+                    left join public.order_files as df on df.id = fb.deposit_slip_file_id
                     where fb.order_id = o.id
                 ), '[]'::jsonb)
             ) order by o.order_number)
@@ -767,6 +787,8 @@ alter table public.factory_payments
 alter table public.factory_settlements
     add column if not exists deposit_amount numeric
         constraint factory_settlements_deposit_check check (deposit_amount is null or deposit_amount >= 0);
+alter table public.factory_settlements
+    add column if not exists deposit_slip_file_id uuid references public.order_files(id) on delete set null;
 
 -- 免登录工厂对账：返回工厂名称、总款、定金、提点、尾款记录与剩余尾款。
 -- 不返回内部备注、客户订单号或客户金额；令牌不对则返回空。
@@ -784,9 +806,13 @@ as $$
                s.deposit_amount,
                s.currency,
                b.factory_code,
+               df.storage_path as deposit_slip_path,
+               df.original_name as deposit_slip_name,
+               df.mime_type as deposit_slip_mime,
                coalesce(s.commission_amount, s.contract_amount * s.commission_rate / 100) as commission
         from public.factory_settlements as s
         join public.factory_batches as b on b.id = s.factory_batch_id
+        left join public.order_files as df on df.id = s.deposit_slip_file_id
         where s.share_token = p_token
     ),
     pays as (
@@ -800,6 +826,9 @@ as $$
         'currency', base.currency,
         'contract', base.contract_amount,
         'deposit', coalesce(base.deposit_amount, 0),
+        'deposit_slip_path', base.deposit_slip_path,
+        'deposit_slip_name', base.deposit_slip_name,
+        'deposit_slip_mime', base.deposit_slip_mime,
         'commission', base.commission,
         'payable', case
             when base.contract_amount is null then null

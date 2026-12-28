@@ -37,6 +37,8 @@
       colStatus: 'Order status',
       paymentsTitle: 'Balance payments',
       noPayments: 'No balance payments recorded yet.',
+      viewSlip: 'View slip',
+      slipAlt: 'Payment slip',
       status_production_pending: 'Production pending',
       status_production_done: 'Production completed',
       status_shipped_all: 'Fully shipped',
@@ -74,6 +76,8 @@
       colStatus: 'حالة الطلب',
       paymentsTitle: 'مدفوعات الرصيد',
       noPayments: 'لا توجد مدفوعات رصيد مسجلة بعد.',
+      viewSlip: 'عرض الإيصال',
+      slipAlt: 'إيصال الدفع',
       status_production_pending: 'الإنتاج لم يكتمل',
       status_production_done: 'اكتمل الإنتاج',
       status_shipped_all: 'تم شحن الكمية بالكامل',
@@ -111,6 +115,8 @@
       colStatus: 'Статус заказа',
       paymentsTitle: 'Платежи остатка',
       noPayments: 'Платежи остатка пока не записаны.',
+      viewSlip: 'Открыть квитанцию',
+      slipAlt: 'Квитанция об оплате',
       status_production_pending: 'Производство не завершено',
       status_production_done: 'Производство завершено',
       status_shipped_all: 'Отгружено полностью',
@@ -221,6 +227,49 @@
     if (value === null || value === undefined || value === '') return null;
     const number = Number(value);
     return Number.isFinite(number) ? number : null;
+  }
+
+  function slipUrl(path) {
+    if (!path || !state.client) return null;
+    try {
+      const result = state.client.storage.from('order-files').getPublicUrl(path);
+      return result && result.data ? result.data.publicUrl : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // 水单：图片给缩略图（点击看大图），其它类型给“查看水单”按钮；无路径时返回 null。
+  function slipNode(path, name, mime) {
+    const url = slipUrl(path);
+    if (!url) return null;
+    if (String(mime || '').indexOf('image/') === 0) {
+      const link = node('a', 'acct-slip-image');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.title = t('viewSlip');
+      const img = node('img');
+      img.src = url;
+      img.alt = name || t('slipAlt');
+      img.loading = 'lazy';
+      link.appendChild(img);
+      return link;
+    }
+    const link = node('a', 'acct-slip-link', t('viewSlip'));
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    if (name) link.title = name;
+    return link;
+  }
+
+  function moneyWithSlip(value, currency, slip) {
+    const amount = node('span', 'acct-cell-slip__amount', formatAmount(value, currency));
+    if (!slip) return amount;
+    const wrapper = node('div', 'acct-cell-slip');
+    append(wrapper, amount, slip);
+    return wrapper;
   }
 
   function normalise(value) {
@@ -335,7 +384,8 @@
           paid_on: payment.paid_on,
           amount: payment.amount,
           currency: billCurrency(bill, order),
-          factory: bill.factory_code || ''
+          factory: bill.factory_code || '',
+          slip: slipNode(payment.slip_path, payment.slip_name, payment.slip_mime)
         });
       });
     });
@@ -358,6 +408,10 @@
         node('span', 'acct-payment__factory', row.factory || t('notAvailable')),
         node('span', 'acct-payment__amount', formatAmount(row.amount, row.currency))
       );
+      if (row.slip) {
+        row.slip.classList.add('acct-payment__slip');
+        item.appendChild(row.slip);
+      }
       list.appendChild(item);
     });
     wrapper.appendChild(list);
@@ -383,7 +437,9 @@
       const row = node('tr');
       row.appendChild(node('td', 'item-model', bill.factory_code || t('notAvailable')));
       row.appendChild(node('td', '', amount === null ? t('notAvailable') : formatAmount(amount, currency)));
-      row.appendChild(node('td', '', formatAmount(deposit, currency)));
+      const depositCell = node('td');
+      depositCell.appendChild(moneyWithSlip(deposit, currency, slipNode(bill.deposit_slip_path, bill.deposit_slip_name, bill.deposit_slip_mime)));
+      row.appendChild(depositCell);
       row.appendChild(node('td', '', formatAmount(paid, currency)));
       row.appendChild(node('td', '', remaining === null ? t('notAvailable') : formatAmount(remaining, currency)));
       const statusCell = node('td');

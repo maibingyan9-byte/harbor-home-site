@@ -307,9 +307,11 @@
     paymentStatus: $('payment-status'),
     fxOrder: $('fx-order'),
     fxBatch: $('fx-batch'),
-    fxCurrency: $('fx-currency'),
     fxContract: $('fx-contract'),
     fxDeposit: $('fx-deposit'),
+    fxDepositSlip: $('fx-deposit-slip'),
+    fxDepositSlipName: $('fx-deposit-slip-name'),
+    fxDepositSlipView: $('fx-deposit-slip-view'),
     fxRate: $('fx-rate'),
     fxCommission: $('fx-commission'),
     fxSave: $('fx-save'),
@@ -319,6 +321,7 @@
     fxPaidOn: $('fx-paid-on'),
     fxMethod: $('fx-method'),
     fxSlip: $('fx-slip'),
+    fxSlipName: $('fx-slip-name'),
     fxAddPayment: $('fx-add-payment'),
     fxPayStatus: $('fx-pay-status'),
     fxPayments: $('fx-payments'),
@@ -329,9 +332,11 @@
     fxShareStatus: $('fx-share-status'),
     cbOrder: $('cb-order'),
     cbBatch: $('cb-batch'),
-    fxBillCurrency: $('cb-currency'),
     fxBillAmount: $('cb-amount'),
     fxBillDeposit: $('cb-deposit'),
+    fxBillDepositSlip: $('cb-deposit-slip'),
+    fxBillDepositSlipName: $('cb-deposit-slip-name'),
+    fxBillDepositSlipView: $('cb-deposit-slip-view'),
     fxBillOrderStatus: $('cb-order-status'),
     fxBillSave: $('cb-save'),
     fxBillStatus: $('cb-status'),
@@ -342,6 +347,8 @@
     cbShareStatus: $('cb-share-status'),
     fxBillPayAmount: $('cb-pay-amount'),
     fxBillPaidOn: $('cb-paid-on'),
+    fxBillSlip: $('cb-slip'),
+    fxBillSlipName: $('cb-slip-name'),
     fxBillAddPayment: $('cb-add-payment'),
     fxBillPayStatus: $('cb-pay-status'),
     fxBillList: $('cb-list'),
@@ -541,6 +548,29 @@
       const value = char === 'x' ? random : (random & 0x3 | 0x8);
       return value.toString(16);
     });
+  }
+
+  // 内部水单统一入口：压缩图片后上传，并写入 order_files（visibility=internal）。
+  async function uploadInternalFile(orderId, file) {
+    const uploadFile = await compressImage(file);
+    const path = orderId + '/' + uuid() + '-' + safeFileName(uploadFile.name);
+    const uploaded = await state.client.storage.from(BUCKET).upload(path, uploadFile, {
+      contentType: uploadFile.type || undefined,
+      upsert: false
+    });
+    if (uploaded.error) throw uploaded.error;
+    const record = await state.client.from('order_files').insert({
+      order_id: orderId,
+      progress_update_id: null,
+      kind: 'other',
+      storage_path: path,
+      original_name: file.name,
+      mime_type: uploadFile.type || null,
+      size_bytes: uploadFile.size,
+      visibility: 'internal'
+    }).select('id').single();
+    if (record.error) throw record.error;
+    return record.data.id;
   }
 
   function safeFileName(name) {
@@ -1086,6 +1116,22 @@
     return item;
   }
 
+  // 已保存的定金水单：显示为可点击链接。
+  function renderSlipView(container, fileId) {
+    if (!container) return;
+    container.replaceChildren();
+    container.hidden = true;
+    if (!fileId) return;
+    const file = state.files.find((entry) => entry.id === fileId);
+    if (!file || !file.storage_path) return;
+    const link = makeNode('a', '', '查看已上传水单');
+    link.href = state.client.storage.from(BUCKET).getPublicUrl(file.storage_path).data.publicUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    container.append(link);
+    container.hidden = false;
+  }
+
   function factorySettlementFor(batchId) {
     if (!batchId) return null;
     return state.factorySettlements.find((entry) => String(entry.factory_batch_id) === String(batchId)) || null;
@@ -1147,7 +1193,7 @@
       : 0;
     const paid = deposit + balancePaid;
     return {
-      currency: (els.fxCurrency.value || 'CNY').toUpperCase(),
+      currency: (currentFactorySettlement() && currentFactorySettlement().currency) || 'CNY',
       rate: rateValue,
       contract: contract,
       deposit: deposit,
@@ -1225,7 +1271,7 @@
       body.append(tr);
     });
     table.append(body);
-    els.fxPayments.append(makeNode('p', 'order-eyebrow', '付款记录'), table);
+    els.fxPayments.append(makeNode('p', 'order-eyebrow', '尾款记录'), table);
   }
 
   // 当前订单下每个工厂批次一行：工厂、总款、提点、应付、已付、未付。
@@ -1246,9 +1292,19 @@
     table.append(thead);
 
     const body = makeNode('tbody');
+    const sum = { contract: 0, deposit: 0, commission: 0, payable: 0, paid: 0, outstanding: 0 };
+    let currency = 'CNY';
     batches.forEach((batch) => {
       const totals = factoryTotals(factorySettlementFor(batch.id));
-      const currency = totals ? totals.currency : 'CNY';
+      if (totals) {
+        currency = totals.currency || currency;
+        sum.contract += Number(totals.contract) || 0;
+        sum.deposit += Number(totals.deposit) || 0;
+        sum.commission += Number(totals.commission) || 0;
+        sum.payable += Number(totals.payable) || 0;
+        sum.paid += Number(totals.paid) || 0;
+        sum.outstanding += Number(totals.outstanding) || 0;
+      }
       const tr = makeNode('tr');
       tr.append(makeNode('td', 'admin-ltr', batch.factory_code));
       tr.append(makeNode('td', 'admin-ltr', totals ? formatMoney(totals.contract, currency) : '—'));
@@ -1259,8 +1315,17 @@
       tr.append(makeNode('td', 'admin-ltr', totals ? formatMoney(totals.outstanding, currency) : '—'));
       body.append(tr);
     });
+    const totalRow = makeNode('tr', 'admin-total-row');
+    totalRow.append(makeNode('td', '', '合计'));
+    totalRow.append(makeNode('td', 'admin-ltr', formatMoney(sum.contract, currency)));
+    totalRow.append(makeNode('td', 'admin-ltr', formatMoney(sum.deposit, currency)));
+    totalRow.append(makeNode('td', 'admin-ltr', formatMoney(sum.commission, currency)));
+    totalRow.append(makeNode('td', 'admin-ltr', formatMoney(sum.payable, currency)));
+    totalRow.append(makeNode('td', 'admin-ltr', formatMoney(sum.paid, currency)));
+    totalRow.append(makeNode('td', 'admin-ltr', formatMoney(sum.outstanding, currency)));
+    body.append(totalRow);
     table.append(body);
-    els.fxOverview.append(makeNode('p', 'order-eyebrow', '本订单各工厂概览'), table);
+    els.fxOverview.append(makeNode('p', 'order-eyebrow', '此订单各工厂账目预览'), table);
   }
 
   function fillFactoryForm() {
@@ -1273,11 +1338,14 @@
     els.fxDeposit.value = hasDeposit ? String(settlement.deposit_amount) : '';
     els.fxRate.value = settlement ? String(Number(settlement.commission_rate) || 0) : '0';
     els.fxCommission.value = hasCommission ? String(settlement.commission_amount) : '';
-    els.fxCurrency.value = settlement && settlement.currency ? settlement.currency : 'CNY';
     els.fxAmount.value = '';
     els.fxPaidOn.value = today();
     els.fxMethod.value = '';
     els.fxSlip.value = '';
+    els.fxDepositSlip.value = '';
+    if (els.fxSlipName) els.fxSlipName.textContent = '未上传水单';
+    if (els.fxDepositSlipName) els.fxDepositSlipName.textContent = '未上传水单';
+    renderSlipView(els.fxDepositSlipView, settlement ? settlement.deposit_slip_file_id : null);
     hideStatus(els.fxStatus);
     hideStatus(els.fxPayStatus);
     hideStatus(els.fxShareStatus);
@@ -1310,10 +1378,14 @@
     els.fxBillDeposit.value = bill && bill.customer_deposit !== null && bill.customer_deposit !== undefined
       ? String(bill.customer_deposit)
       : '';
-    els.fxBillCurrency.value = bill && bill.currency ? bill.currency : 'CNY';
     els.fxBillOrderStatus.value = bill && bill.order_status ? bill.order_status : '';
     els.fxBillPayAmount.value = '';
     els.fxBillPaidOn.value = today();
+    els.fxBillDepositSlip.value = '';
+    els.fxBillSlip.value = '';
+    if (els.fxBillDepositSlipName) els.fxBillDepositSlipName.textContent = '未上传水单';
+    if (els.fxBillSlipName) els.fxBillSlipName.textContent = '未上传水单';
+    renderSlipView(els.fxBillDepositSlipView, bill ? bill.deposit_slip_file_id : null);
     hideStatus(els.fxBillStatus);
     hideStatus(els.fxBillPayStatus);
     hideStatus(els.cbShareStatus);
@@ -1441,7 +1513,8 @@
     if (!customer) return;
 
     const data = customerAccountTotals(customer.id);
-    const currency = (els.fxBillCurrency.value || 'CNY').toUpperCase();
+    const currentBill = currentFactoryBill();
+    const currency = (currentBill && currentBill.currency) || 'CNY';
     els.cbAccountSummary.append(factItem(t('account.orders'), String(data.rows.length)));
     els.cbAccountSummary.append(factItem(t('account.total'), formatMoney(data.totals.amount, currency)));
     els.cbAccountSummary.append(factItem(t('account.deposit'), formatMoney(data.totals.deposit, currency)));
@@ -1535,7 +1608,7 @@
       return;
     }
     const bill = currentFactoryBill();
-    const currency = (els.fxBillCurrency.value || 'CNY').toUpperCase();
+    const currency = (bill && bill.currency) || 'CNY';
     const amount = numberOrNull(els.fxBillAmount.value);
     const deposit = numberOrNull(els.fxBillDeposit.value) || 0;
     const balancePaid = bill
@@ -1564,7 +1637,7 @@
     const table = makeNode('table', 'order-table');
     const thead = makeNode('thead');
     const head = makeNode('tr');
-    [t('payment.colDate'), t('payment.colAmount'), t('storage.actions')]
+    [t('payment.colDate'), t('payment.colAmount'), t('payment.colSlip'), t('storage.actions')]
       .forEach((label) => head.append(makeNode('th', '', label)));
     thead.append(head);
     table.append(thead);
@@ -1574,6 +1647,18 @@
       const tr = makeNode('tr');
       tr.append(makeNode('td', 'admin-ltr', payment.paid_on || '—'));
       tr.append(makeNode('td', 'admin-ltr', formatMoney(payment.amount, currency)));
+      const slipCell = makeNode('td');
+      const slip = state.files.find((file) => file.id === payment.slip_file_id);
+      if (slip && slip.storage_path) {
+        const link = makeNode('a', 'order-button order-button--secondary order-button--small', t('payment.openSlip'));
+        link.href = state.client.storage.from(BUCKET).getPublicUrl(slip.storage_path).data.publicUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        slipCell.append(link);
+      } else {
+        slipCell.append(makeNode('span', '', '—'));
+      }
+      tr.append(slipCell);
       const actions = makeNode('td');
       const remove = makeNode('button', 'order-button order-button--danger order-button--small', t('payment.delete'));
       remove.type = 'button';
@@ -1607,8 +1692,15 @@
     table.append(thead);
 
     const body = makeNode('tbody');
+    const sum = { amount: 0, deposit: 0, balancePaid: 0, outstanding: 0 };
+    let currency = 'CNY';
     rows.forEach(({ batch, bill }) => {
       const totals = billTotals(bill);
+      currency = totals.currency || currency;
+      sum.amount += Number(totals.amount) || 0;
+      sum.deposit += Number(totals.deposit) || 0;
+      sum.balancePaid += Number(totals.balancePaid) || 0;
+      sum.outstanding += Number(totals.outstanding) || 0;
       const tr = makeNode('tr');
       tr.append(makeNode('td', 'admin-ltr', batch.factory_code));
       tr.append(makeNode('td', 'admin-ltr', formatMoney(totals.amount, totals.currency)));
@@ -1619,6 +1711,15 @@
       tr.append(makeNode('td', '', totals.outstanding !== null && totals.outstanding <= 0 ? t('bill.settled') : t('bill.open')));
       body.append(tr);
     });
+    const totalRow = makeNode('tr', 'admin-total-row');
+    totalRow.append(makeNode('td', '', '合计'));
+    totalRow.append(makeNode('td', 'admin-ltr', formatMoney(sum.amount, currency)));
+    totalRow.append(makeNode('td', 'admin-ltr', formatMoney(sum.deposit, currency)));
+    totalRow.append(makeNode('td', 'admin-ltr', formatMoney(sum.balancePaid, currency)));
+    totalRow.append(makeNode('td', 'admin-ltr', formatMoney(sum.outstanding, currency)));
+    totalRow.append(makeNode('td', '', ''));
+    totalRow.append(makeNode('td', '', sum.outstanding <= 0 ? t('bill.settled') : t('bill.open')));
+    body.append(totalRow);
     table.append(body);
     els.fxBillOverview.append(makeNode('p', 'order-eyebrow', t('bill.overviewTitle')), table);
   }
@@ -1649,12 +1750,21 @@
       amount,
       customer_deposit: deposit,
       order_status: els.fxBillOrderStatus.value || null,
-      currency: (els.fxBillCurrency.value.trim() || 'CNY').toUpperCase()
+      currency: (currentFactoryBill() && currentFactoryBill().currency) || 'CNY'
     };
+    const depositSlip = els.fxBillDepositSlip.files[0];
+    if (depositSlip && !isPdf(depositSlip) && !isImage(depositSlip)) {
+      showStatus(els.fxBillStatus, 'error', t('fx.slipInvalid'));
+      return;
+    }
 
     els.fxBillSave.disabled = true;
     showStatus(els.fxBillStatus, 'loading', t('bill.saving'));
     try {
+      const bill = currentFactoryBill();
+      payload.deposit_slip_file_id = depositSlip
+        ? await uploadInternalFile(orderId, depositSlip)
+        : (bill ? bill.deposit_slip_file_id : null);
       const saved = await state.client.from('factory_bills')
         .upsert(payload, { onConflict: 'factory_batch_id' });
       if (saved.error) throw saved.error;
@@ -1684,15 +1794,23 @@
       return;
     }
 
+    const slipFile = els.fxBillSlip.files[0];
+    if (slipFile && !isPdf(slipFile) && !isImage(slipFile)) {
+      showStatus(els.fxBillPayStatus, 'error', t('fx.slipInvalid'));
+      return;
+    }
+
     els.fxBillAddPayment.disabled = true;
     showStatus(els.fxBillPayStatus, 'loading', t('bill.paymentSaving'));
     try {
+      const slipFileId = slipFile ? await uploadInternalFile(orderId, slipFile) : null;
       const inserted = await state.client.from('factory_bill_payments').insert({
         bill_id: bill.id,
         order_id: orderId,
         amount,
         paid_on: els.fxBillPaidOn.value || null,
-        kind: 'balance'
+        kind: 'balance',
+        slip_file_id: slipFileId
       });
       if (inserted.error) throw inserted.error;
 
@@ -2596,12 +2714,21 @@
       deposit_amount: deposit,
       commission_rate: rateValue,
       commission_amount: commission,
-      currency: (els.fxCurrency.value.trim() || 'CNY').toUpperCase()
+      currency: (currentFactorySettlement() && currentFactorySettlement().currency) || 'CNY'
     };
+    const depositSlip = els.fxDepositSlip.files[0];
+    if (depositSlip && !isPdf(depositSlip) && !isImage(depositSlip)) {
+      showStatus(els.fxStatus, 'error', t('fx.slipInvalid'));
+      return;
+    }
 
     els.fxSave.disabled = true;
     showStatus(els.fxStatus, 'loading', t('fx.saving'));
     try {
+      const settlement = currentFactorySettlement();
+      payload.deposit_slip_file_id = depositSlip
+        ? await uploadInternalFile(orderId, depositSlip)
+        : (settlement ? settlement.deposit_slip_file_id : null);
       const saved = await state.client.from('factory_settlements')
         .upsert(payload, { onConflict: 'factory_batch_id' });
       if (saved.error) throw saved.error;
@@ -2744,11 +2871,22 @@
     els.fxBatch.addEventListener('change', fillFactoryForm);
     if (els.cbOrder) els.cbOrder.addEventListener('change', () => renderCustomerBillBatches(''));
     if (els.cbBatch) els.cbBatch.addEventListener('change', fillCustomerBillForm);
-    [els.fxContract, els.fxDeposit, els.fxRate, els.fxCommission, els.fxCurrency].forEach((field) => {
+    [els.fxContract, els.fxDeposit, els.fxRate, els.fxCommission].forEach((field) => {
       field.addEventListener('input', renderFactorySummary);
     });
-    [els.fxBillAmount, els.fxBillDeposit, els.fxBillCurrency].forEach((field) => {
+    [els.fxBillAmount, els.fxBillDeposit].forEach((field) => {
       if (field) field.addEventListener('input', renderBillSummary);
+    });
+    [
+      [els.fxDepositSlip, els.fxDepositSlipName],
+      [els.fxSlip, els.fxSlipName],
+      [els.fxBillDepositSlip, els.fxBillDepositSlipName],
+      [els.fxBillSlip, els.fxBillSlipName]
+    ].forEach(([input, label]) => {
+      if (!input || !label) return;
+      input.addEventListener('change', () => {
+        label.textContent = input.files && input.files[0] ? input.files[0].name : '未上传水单';
+      });
     });
     els.progressForm.addEventListener('submit', handleProgress);
     els.shipmentForm.addEventListener('submit', handleShipment);

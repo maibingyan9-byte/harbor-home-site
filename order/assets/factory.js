@@ -93,9 +93,20 @@
     ));
   }
 
-  function slipNode(payment) {
-    const url = state.client.storage.from('order-files').getPublicUrl(payment.slip_path).data.publicUrl;
-    if (String(payment.slip_mime || '').indexOf('image/') === 0) {
+  function slipUrl(path) {
+    if (!path || !state.client) return null;
+    try {
+      const result = state.client.storage.from('order-files').getPublicUrl(path);
+      return result && result.data ? result.data.publicUrl : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function slipNode(path, name, mime) {
+    const url = slipUrl(path);
+    if (!url) return null;
+    if (String(mime || '').indexOf('image/') === 0) {
       const link = makeNode('a', 'factory-entry__slip-image');
       link.href = url;
       link.target = '_blank';
@@ -103,7 +114,7 @@
       link.title = '点击查看大图';
       const img = makeNode('img');
       img.src = url;
-      img.alt = payment.slip_name || '付款水单';
+      img.alt = name || '付款水单';
       img.loading = 'lazy';
       link.append(img);
       return link;
@@ -112,8 +123,27 @@
     slip.href = url;
     slip.target = '_blank';
     slip.rel = 'noopener noreferrer';
-    if (payment.slip_name) slip.title = payment.slip_name;
+    if (name) slip.title = name;
     return slip;
+  }
+
+  // 定金水单：定金为 0 时只要有水单也照常展示。
+  function renderDepositSlip(bill) {
+    const existing = document.getElementById('deposit-slip');
+    if (existing) existing.remove();
+    const slip = slipNode(bill.deposit_slip_path, bill.deposit_slip_name, bill.deposit_slip_mime);
+    if (!slip || !ui.totals.parentNode) return;
+
+    const wrapper = makeNode('div', 'factory-slip');
+    wrapper.id = 'deposit-slip';
+    const body = makeNode('div', 'factory-slip__body');
+    const label = makeNode('p', 'factory-slip__label', '定金水单');
+    if (bill.deposit_slip_name && String(bill.deposit_slip_mime || '').indexOf('image/') !== 0) {
+      label.textContent = '定金水单 · ' + bill.deposit_slip_name;
+    }
+    body.append(label, slip);
+    wrapper.append(body);
+    ui.totals.parentNode.insertBefore(wrapper, ui.totals.nextSibling);
   }
 
   function renderTimeline(payments, currency) {
@@ -136,7 +166,10 @@
 
       const meta = [payment.method, payment.reference].filter(Boolean).join(' · ');
       body.append(makeNode('p', 'factory-entry__meta', meta || '未填写付款方式与参考号'));
-      if (payment.slip_path) body.append(slipNode(payment));
+      if (payment.slip_path) {
+        const slip = slipNode(payment.slip_path, payment.slip_name, payment.slip_mime);
+        if (slip) body.append(slip);
+      }
       item.append(body);
       ui.timeline.append(item);
     });
@@ -147,6 +180,7 @@
     const currency = bill.currency || 'CNY';
     ui.factoryName.textContent = bill.factory_code || '工厂';
     renderTotals(bill);
+    renderDepositSlip(bill);
     renderTimeline(payments, currency);
     ui.sub.textContent = payments.length
       ? '共 ' + payments.length + ' 笔付款，按时间顺序排列。'

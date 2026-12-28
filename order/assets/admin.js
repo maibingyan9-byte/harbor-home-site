@@ -471,6 +471,16 @@
     element.textContent = '';
   }
 
+  // 手机屏幕小，提示容易被忽略：不在可视区时滚到中间，确保能看到保存结果。
+  function revealStatus(element) {
+    if (!element || element.hidden) return;
+    try {
+      const rect = element.getBoundingClientRect();
+      if (rect.top >= 0 && rect.bottom <= window.innerHeight) return;
+      element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    } catch (_) { /* 忽略 */ }
+  }
+
   function errorWith(prefix, error) {
     const detail = error && error.message ? ' ' + error.message : '';
     return prefix + detail;
@@ -989,6 +999,7 @@
       showStatus(source, 'error', errorWith(t('auth.signoutFailed'), result.error));
       return;
     }
+    clearAuthCookie();
     ++state.authVersion;
     state.isAdmin = false;
     state.user = null;
@@ -1246,13 +1257,15 @@
     renderClaimChoices();
     renderFactoryChoices();
     renderCustomerBillChoices();
+    renderLedgerAll();
     renderStorage();
     renderActivity();
     if (!state.draftRestored) {
       state.draftRestored = true;
       restoreBillDraft();
     }
-    renderLedgerAll();
+    // 从手机上传页返回时，把已上传的水单接回当前表单。
+    handleSlipSlotReturn();
   }
 
   function formatMoney(value, currency) {
@@ -3204,9 +3217,12 @@
   function renderLedgerSlipState() {
     if (!els.lgSlipName) return;
     if (state.ledgerSlipId) {
-      els.lgSlipName.textContent = state.ledgerSlipName ? ('已上传：' + state.ledgerSlipName) : '已上传水单，待登记';
+      els.lgSlipName.textContent = '已上传：' + (state.ledgerSlipName || '水单')
+        + '。填写金额后点【登记流水】才会写入记录。';
+      if (els.lgAdd) els.lgAdd.textContent = '登记流水（含水单）';
     } else {
       els.lgSlipName.textContent = '未上传水单';
+      if (els.lgAdd) els.lgAdd.textContent = '登记流水';
     }
   }
 
@@ -3239,6 +3255,10 @@
     state.ledgerSlipId = id;
     state.ledgerSlipName = payload.name ? String(payload.name) : '';
     renderLedgerSlipState();
+    // 回到后台后把「登记流水」按钮带到眼前，避免上传完以为已经保存。
+    if (els.lgAdd) {
+      try { els.lgAdd.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) { /* 忽略 */ }
+    }
   }
 
   // 收客户时禁用「让利抵扣」。
@@ -3598,45 +3618,83 @@
       els.lgOrder.value = orderId;
       renderLedgerBatches(batchId);
       showStatus(els.lgSaveStatus, 'success', '账目已保存。');
+      revealStatus(els.lgSaveStatus);
     } catch (error) {
       showStatus(els.lgSaveStatus, 'error', errorWith('保存失败。', error));
+      revealStatus(els.lgSaveStatus);
     } finally {
       els.lgSave.disabled = false;
     }
   }
 
+  // 登记流水时若该批次还没保存结算单，用当前表单里的「原始总额 / 提点」自动补建，
+  // 避免「先保存记录、再登记流水」两步走时漏掉一步，导致预览里查不到任何记录。
+  async function ensureLedgerSettlement() {
+    const orderId = els.lgOrder.value;
+    const batchId = els.lgBatch.value;
+    if (!orderId || !batchId) return null;
+    const existing = lgCurrentSettlement();
+    if (existing) return existing;
+    const contract = numberOrNull(els.lgContract.value);
+    if (contract === null) return null;
+    const mode = els.lgMode.value === 'fixed' ? 'fixed' : 'rate';
+    const value = numberOrNull(els.lgRate.value);
+    const commissionValue = value === null ? 0 : value;
+    const saved = await state.client.from('factory_settlements').upsert({
+      order_id: orderId,
+      factory_batch_id: batchId,
+      factory_name: nullable(els.lgFactoryName.value),
+      contract_amount: contract,
+      order_status: els.lgStatus.value || null,
+      commission_mode: mode,
+      commission_rate: mode === 'fixed' ? 0 : commissionValue,
+      commission_amount: mode === 'fixed' ? commissionValue : null,
+      currency: (lgOrder() && lgOrder().currency) || 'CNY'
+    }, { onConflict: 'factory_batch_id' }).select('id').single();
+    if (saved.error) throw saved.error;
+    await loadDashboard();
+    els.lgOrder.value = orderId;
+    renderLedgerBatches(batchId);
+    return lgCurrentSettlement();
+  }
+
   async function handleLedgerEntry() {
     if (!requireAdmin()) return;
     const orderId = els.lgOrder.value;
-    const settlement = lgCurrentSettlement();
-    if (!orderId || !settlement) {
-      showStatus(els.lgEntryStatus, 'error', '请先保存该批次的结算单，再登记流水。');
+    if (!orderId || !els.lgBatch.value) {
+      showStatus(els.lgEntryStatus, 'error', '请先选择订单与工厂批次。');
+      revealStatus(els.lgEntryStatus);
       return;
     }
     const direction = els.lgDirection.value === 'factory' ? 'factory' : 'customer';
     const kind = els.lgType.value || 'balance';
     if (direction === 'customer' && kind === 'discount') {
       showStatus(els.lgEntryStatus, 'error', '让利抵扣只能用于付工厂流水。');
+      revealStatus(els.lgEntryStatus);
       return;
     }
     const amount = numberOrNull(els.lgAmount.value);
     if (amount === null || amount <= 0) {
       showStatus(els.lgEntryStatus, 'error', '金额必须大于 0。');
       els.lgAmount.focus();
+      revealStatus(els.lgEntryStatus);
       return;
     }
     const slipFile = els.lgSlip.files[0];
     if (slipFile && !isPdf(slipFile) && !isImage(slipFile)) {
       showStatus(els.lgEntryStatus, 'error', '水单只支持图片或 PDF 文件。');
+      revealStatus(els.lgEntryStatus);
       return;
     }
+    const paidOn = els.lgDate.value || null;
 
     els.lgAdd.disabled = true;
     showStatus(els.lgEntryStatus, 'loading', '正在登记流水…');
     try {
+      const settlement = lgCurrentSettlement() || await ensureLedgerSettlement();
+      if (!settlement) throw new Error('请先填写「原始总额」并点【保存记录】，再登记流水。');
       // 本地文件优先（桌面兜底），否则使用手机上传页回填的文件。
       const slipFileId = slipFile ? await uploadInternalFile(orderId, slipFile) : (state.ledgerSlipId || null);
-      const paidOn = els.lgDate.value || null;
       const result = direction === 'factory'
         ? await state.client.from('factory_payments').insert({
           settlement_id: settlement.id,
@@ -3663,9 +3721,11 @@
       els.lgOrder.value = orderId;
       renderLedgerBatches(batchId);
       renderLedgerSlipState();
-      showStatus(els.lgEntryStatus, 'success', '流水已登记。');
+      showStatus(els.lgEntryStatus, 'success', '流水已登记，可在下方流水中查看。');
+      revealStatus(els.lgEntryStatus);
     } catch (error) {
       showStatus(els.lgEntryStatus, 'error', errorWith('登记流水失败。', error));
+      revealStatus(els.lgEntryStatus);
     } finally {
       els.lgAdd.disabled = false;
     }
@@ -3715,7 +3775,12 @@
     });
     if (els.lgSlipOpen) {
       els.lgSlipOpen.addEventListener('click', (event) => {
-        if (els.lgSlipOpen.getAttribute('aria-disabled') === 'true') event.preventDefault();
+        if (els.lgSlipOpen.getAttribute('aria-disabled') === 'true') {
+          event.preventDefault();
+          return;
+        }
+        // 同标签跳转到上传页，后台会重新加载：先存草稿，回来再自动填回。
+        saveBillDraft();
       });
     }
     if (els.lgSlip) {
@@ -3870,14 +3935,28 @@
   // 完整会话写 Cookie 会超长被丢弃，这里只保存体积很小的 refresh_token，
   // 页面被重启后用它换回新会话，不需要重新登录。
   const AUTH_COOKIE = 'aof_admin_rt';
+  const AUTH_BACKUP_KEY = 'aof_admin_rt_backup';
 
   function readAuthCookie() {
     const match = document.cookie.match(new RegExp('(?:^|; )' + AUTH_COOKIE + '=([^;]*)'));
     return match ? decodeURIComponent(match[1]) : null;
   }
 
+  // Cookie 可能被浏览器清理，localStorage 里再留一份同样很小的令牌作为兜底。
+  function readAuthBackup() {
+    try {
+      const raw = window.localStorage.getItem(AUTH_BACKUP_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.refresh_token ? String(parsed.refresh_token) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function clearAuthCookie() {
     document.cookie = AUTH_COOKIE + '=; path=/order; max-age=0; samesite=lax';
+    try { window.localStorage.removeItem(AUTH_BACKUP_KEY); } catch (_) { /* 忽略 */ }
   }
 
   function saveRefreshCookie(value) {
@@ -3888,6 +3967,7 @@
       const secure = window.location.protocol === 'https:' ? '; secure' : '';
       document.cookie = AUTH_COOKIE + '=' + encodeURIComponent(token)
         + '; path=/order; max-age=2592000; samesite=lax' + secure;
+      window.localStorage.setItem(AUTH_BACKUP_KEY, JSON.stringify({ refresh_token: token }));
     } catch (_) { /* 忽略解析失败 */ }
   }
 
@@ -3901,20 +3981,25 @@
     },
     removeItem(key) {
       window.localStorage.removeItem(key);
-      if (key.indexOf('auth-token') !== -1) clearAuthCookie();
+      // 刷新令牌失败时 Supabase 也会清本地会话，这里故意保留 Cookie 与备份，
+      // 让下次打开页面还能静默恢复；只有用户主动退出登录才会真正清掉。
     }
   };
 
   async function restoreSessionFromCookie() {
-    const token = readAuthCookie();
+    const token = readAuthCookie() || readAuthBackup();
     if (!token) return;
     const current = await state.client.auth.getSession();
     if (current && current.data && current.data.session) return;
     try {
       const result = await state.client.auth.refreshSession({ refresh_token: token });
-      if (result.error) clearAuthCookie();
+      if (result.error) {
+        // 只有令牌确实失效才丢弃；网络抖动等临时错误保留，下次打开还能恢复。
+        const message = String(result.error.message || result.error.error_description || '');
+        if (/invalid|not\s*found|revoked|expired/i.test(message)) clearAuthCookie();
+      }
     } catch (_) {
-      clearAuthCookie();
+      /* 网络异常：保留令牌 */
     }
   }
 
@@ -3924,7 +4009,9 @@
     'fxOrder', 'fxBatch', 'fxContract', 'fxDeposit', 'fxRate', 'fxCommission',
     'fxAmount', 'fxPaidOn', 'fxMethod',
     'cbOrder', 'cbBatch', 'fxBillAmount', 'fxBillDeposit', 'fxBillOrderStatus',
-    'fxBillPayAmount', 'fxBillPaidOn'
+    'fxBillPayAmount', 'fxBillPaidOn',
+    'lgOrder', 'lgBatch', 'lgFactoryName', 'lgContract', 'lgMode', 'lgRate', 'lgStatus',
+    'lgDirection', 'lgType', 'lgAmount', 'lgDate'
   ];
 
   function saveBillDraft() {
@@ -3956,6 +4043,15 @@
         if (draft[name] !== undefined && els[name]) els[name].value = draft[name];
       });
       renderBillSummary();
+    }
+    if (draft.lgOrder && els.lgOrder && state.orders.some((order) => order.id === draft.lgOrder)) {
+      els.lgOrder.value = draft.lgOrder;
+      renderLedgerBatches(draft.lgBatch || '');
+      ['lgFactoryName', 'lgContract', 'lgMode', 'lgRate', 'lgStatus', 'lgDirection', 'lgType', 'lgAmount', 'lgDate']
+        .forEach((name) => {
+          if (draft[name] !== undefined && els[name]) els[name].value = draft[name];
+        });
+      applyLedgerDirectionState();
     }
   }
 
@@ -3997,7 +4093,7 @@
       setTimeout(() => {
         if (event === 'SIGNED_OUT') {
           // 若 Cookie 里还有 refresh_token，先尝试静默恢复，避免手机端被杀进程后要求重登。
-          if (readAuthCookie()) {
+          if (readAuthCookie() || readAuthBackup()) {
             restoreSessionFromCookie().then(() => refreshAccess());
             return;
           }

@@ -108,6 +108,21 @@
     return match ? decodeURIComponent(match[1]) : null;
   }
 
+  // 后台用 Cookie + localStorage 备份保管 refresh_token；本页刷新过令牌时同步写回，
+  // 避免后台拿着旧令牌恢复会话失败而跳回登录页。
+  function syncRefreshCookie(session) {
+    const token = session && session.refresh_token;
+    if (!token) return;
+    try {
+      const secure = window.location.protocol === 'https:' ? '; secure' : '';
+      document.cookie = AUTH_COOKIE + '=' + encodeURIComponent(token)
+        + '; path=/order; max-age=2592000; samesite=lax' + secure;
+      window.localStorage.setItem('aof_admin_rt_backup', JSON.stringify({ refresh_token: token }));
+    } catch (error) {
+      /* 隐私模式等场景忽略 */
+    }
+  }
+
   // localStorage 里的会话丢失时（手机杀进程后常见），用后台写入的 refresh_token Cookie 换回会话。
   async function restoreFromCookie() {
     const token = readAuthCookie();
@@ -123,8 +138,13 @@
 
   async function currentSession() {
     const result = await client.auth.getSession();
-    if (result.data && result.data.session) return result.data.session;
-    return restoreFromCookie();
+    if (result.data && result.data.session) {
+      syncRefreshCookie(result.data.session);
+      return result.data.session;
+    }
+    const restored = await restoreFromCookie();
+    syncRefreshCookie(restored);
+    return restored;
   }
 
   function showLoginRequired() {
@@ -196,16 +216,24 @@
 
       const saved = remember({ id: record.data.id, name: file.name, path: path });
       ui.close.hidden = false;
-      setStatus(saved
-        ? '上传成功，可关闭此页'
-        : '上传成功，可关闭此页（浏览器禁止写入本地存储，请回到后台重新选择该文件）。', 'ok');
-      if (saved) {
+      if (window.opener) {
+        // 旧链接可能仍在新标签打开：上传完关闭本页即可。
+        setStatus(saved
+          ? '上传成功，正在返回后台…'
+          : '上传成功（浏览器禁止写入本地存储，请回到后台重新选择该文件）。', 'ok');
         try {
+          window.opener.focus();
           window.close();
         } catch (error) {
           /* 非脚本打开的页面无法关闭，保留“关闭页面”按钮 */
         }
+        return;
       }
+      // 同标签进入：上传完直接回后台，后台会按草稿恢复表单并带上这张水单。
+      setStatus(saved ? '上传成功，正在返回后台…' : '上传成功，可返回后台继续。', 'ok');
+      window.setTimeout(() => {
+        window.location.replace('admin.html#ledger');
+      }, 600);
     } catch (error) {
       setStatus('上传失败：' + describe(error) + '\n请检查网络后点击「上传」重试。', 'error');
     } finally {
@@ -254,6 +282,10 @@
       setStatus('Supabase 初始化失败：' + describe(error), 'error');
       return;
     }
+
+    client.auth.onAuthStateChange((event, session) => {
+      if (session) syncRefreshCookie(session);
+    });
 
     setStatus('正在检查登录状态…');
     try {

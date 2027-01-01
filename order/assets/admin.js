@@ -4155,6 +4155,31 @@
     window.addEventListener('focus', handleSlipSlotReturn);
   }
 
+  async function handleClaim(event) {
+    event.preventDefault();
+    if (!requireAdmin()) return;
+    const claimId = trimmed(els.claimForm, 'claim_id');
+    if (!claimId) return;
+    const note = nullable(trimmed(els.claimForm, 'note_en'));
+    const payload = {
+      status: trimmed(els.claimForm, 'status'),
+      note_en: note,
+      note_ar: note,
+      note_ru: note
+    };
+    setBusy(els.claimForm, true);
+    showStatus(els.claimStatus, 'loading', t('claims.saving'));
+    const result = await state.client.from('after_sales_claims').update(payload).eq('id', claimId);
+    if (result.error) {
+      showStatus(els.claimStatus, 'error', errorWith(t('claims.failed'), result.error));
+      setBusy(els.claimForm, false);
+      return;
+    }
+    await loadDashboard();
+    setBusy(els.claimForm, false);
+    showStatus(els.claimStatus, 'success', t('claims.success'));
+  }
+
   function bindEvents() {
     els.authForm.addEventListener('submit', handleLogin);
     els.headerSignout.addEventListener('click', signOut);

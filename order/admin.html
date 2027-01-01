@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="assets/admin.css?v=202612300300">
   <script src="assets/config.js" defer></script>
   <script src="assets/vendor/supabase-js.js" defer></script>
-  <script src="assets/admin.js?v=202612303300" defer></script>
+  <script src="assets/admin.js?v=202612310600" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=PT+Sans:wght@400;700&amp;family=Roboto:wght@400;500;700&amp;family=Tajawal:wght@400;500;700&amp;display=swap" rel="stylesheet">
@@ -91,8 +91,6 @@
       <nav class="admin-nav" aria-label="管理分区">
         <a href="#customers">客户</a>
         <a href="#new-order">新建订单</a>
-        <a href="#import-models">导入型号</a>
-        <a href="#manage-orders">管理订单</a>
         <a href="#publish-progress">发布进展</a>
         <a href="#shipments">物流</a>
         <a href="#after-sales-admin">售后</a>
@@ -103,7 +101,7 @@
 
       <p id="dashboard-status" class="order-alert order-alert--neutral" role="status" aria-live="polite" hidden></p>
 
-      <div class="order-grid order-grid--two admin-card-grid">
+      <div class="order-grid admin-card-grid">
         <section id="customers" class="order-card admin-section" aria-labelledby="customers-title">
           <div class="order-card__head">
             <div>
@@ -159,40 +157,14 @@
             <p id="logo-status" class="order-alert" role="status" aria-live="polite" hidden></p>
           </form>
         </section>
-
-        <section id="import-models" class="order-card admin-section" aria-labelledby="import-title">
-          <div class="order-card__head">
-            <div>
-              <p class="order-eyebrow">03 · 批量型号</p>
-              <h2 id="import-title" class="order-card__title">从 Excel 或 CSV 导入型号</h2>
-              <p class="order-card__desc">数据行按工厂订单号（factory_order_no）分组。缺少的批次会自动创建，随后插入全部型号。</p>
-            </div>
-          </div>
-          <form id="import-form" class="order-form">
-            <div class="order-field">
-              <label for="import-order">订单</label>
-              <select id="import-order" class="order-select" name="order_id" required></select>
-            </div>
-            <div class="order-field">
-              <label for="import-file">XLSX、XLS 或 CSV 文件</label>
-              <input id="import-file" class="order-input admin-file" name="file" type="file" accept=".xlsx,.xls,.csv" required>
-              <p class="order-help admin-ltr">factory_order_no, model, description_en, description_ar, color, wattage, size, quantity, completed_quantity, unit, status</p>
-            </div>
-            <div class="order-actions">
-              <button class="order-button" type="submit">导入型号</button>
-              <button id="template-download" class="order-button order-button--secondary" type="button">下载 CSV 模板</button>
-            </div>
-            <p id="import-status" class="order-alert" role="status" aria-live="polite" hidden></p>
-          </form>
-        </section>
       </div>
 
       <section id="new-order" class="order-card admin-section" aria-labelledby="new-order-title">
         <div class="order-card__head">
           <div>
             <p class="order-eyebrow">02 · 订单与最终 PI</p>
-            <h2 id="new-order-title" class="order-card__title">创建订单并上传最终 PI</h2>
-            <p class="order-card__desc">PI 必须为 PDF 文件。它将与订单一起私密保存，并记录为 kind=pi。</p>
+            <h2 id="new-order-title" class="order-card__title">上传总 PI，自动建单</h2>
+            <p class="order-card__desc">订单编号写在 PI 里，上传 PDF 后自动识别。编号共 19 位：第 1–6 位客户代码、第 7–11 位工厂编号、第 12–13 位批次号、最后 6 位下单日期。例如 AFZA04SZ00601261231 = 客户 AFZA04 · 工厂 SZ006 · 第 01 批 · 2026/12/31。总金额取 PI 表格最后一行 TOTAL 的数字。</p>
           </div>
         </div>
         <form id="order-form" class="order-form">
@@ -202,208 +174,60 @@
               <select id="order-customer" class="order-select" name="customer_id" required></select>
             </div>
             <div class="order-field">
-              <label for="order-number">内部订单号</label>
-              <input id="order-number" class="order-input admin-ltr" name="order_number" type="text" required maxlength="100">
-            </div>
-            <div class="order-field">
-              <label for="client-order-number">客户订单号</label>
-              <input id="client-order-number" class="order-input admin-ltr" name="client_order_number" type="text" maxlength="100">
-            </div>
-            <div class="order-field">
-              <label for="pi-number">PI 编号</label>
-              <input id="pi-number" class="order-input admin-ltr" name="pi_number" type="text" maxlength="100">
-            </div>
-            <div class="order-field">
-              <label for="order-status">订单状态</label>
-              <select id="order-status" class="order-select" name="status">
-                <option value="production" selected>生产中</option>
-                <option value="inspection_pending">待验货</option>
-                <option value="inspected">已验货</option>
-                <option value="loaded">已装柜</option>
-                <option value="shipping">运输中</option>
-                <option value="completed">已完成</option>
-              </select>
-            </div>
-            <div class="order-field">
-              <label for="confirmed-on">确认日期</label>
-              <input id="confirmed-on" class="order-input" name="confirmed_on" type="date">
+              <label for="pi-file">总 PI（PDF）</label>
+              <input id="pi-file" class="order-input admin-file" name="pi_file" type="file" accept="application/pdf,.pdf" required>
+              <p class="order-help">手机若只弹出相机 / 照片，请点右下角「更多」再选「文件」。</p>
             </div>
             <div class="order-field">
               <label for="order-currency">币种</label>
               <input id="order-currency" class="order-input admin-ltr" name="currency" type="text" value="CNY" maxlength="10" required>
             </div>
             <div class="order-field">
-              <label for="order-deposit">定金比例（%）</label>
-              <input id="order-deposit" class="order-input admin-ltr" name="deposit_percent" type="number" min="0" max="100" step="1" value="30">
+              <label for="order-parent">加单：挂到原订单（可选）</label>
+              <select id="order-parent" class="order-select"></select>
+              <p class="order-help">加单就是一张新订单，只是多记一条归属，方便在原订单下翻查。</p>
             </div>
-            <div class="order-field">
-              <label for="order-total">总金额</label>
-              <input id="order-total" class="order-input" name="total_amount" type="number" min="0" step="0.01">
-            </div>
-            <div class="order-field">
-              <label for="inspection-on">计划验货（确认日 + 35 天）</label>
-              <input id="inspection-on" class="order-input" name="planned_inspection_on" type="date">
-            </div>
-            <div class="order-field">
-              <label for="loading-on">计划装柜（验货日 + 4 天）</label>
-              <input id="loading-on" class="order-input" name="planned_loading_on" type="date">
-            </div>
-            <div class="order-field">
-              <label for="pi-file">最终 PI（PDF）</label>
-              <input id="pi-file" class="order-input admin-file" name="pi_file" type="file" required>
-              <p class="order-help">手机若只弹出相机 / 照片，请点右下角「更多」再选「文件」，即可选择 PDF。</p>
-            </div>
-            <div class="order-field">
+            <div class="order-field order-field--full">
               <label for="order-notes-en">订单备注</label>
               <textarea id="order-notes-en" class="order-textarea" name="notes_en" dir="auto"></textarea>
               <p class="order-help">客户页面按此处内容原样显示，无需填写其他语言。</p>
             </div>
           </div>
+          <div id="pi-order-table" class="order-table-wrap" hidden></div>
+          <p id="pi-parse-status" class="order-alert order-alert--neutral" role="status" aria-live="polite" hidden></p>
           <div class="order-actions">
+            <button id="pi-parse" class="order-button order-button--secondary" type="button">重新识别编号</button>
+            <button id="pi-add-row" class="order-button order-button--secondary" type="button">手动添加一行</button>
             <button class="order-button order-button--gold" type="submit">创建订单并上传 PI</button>
           </div>
           <p id="order-status-message" class="order-alert" role="status" aria-live="polite" hidden></p>
         </form>
-      </section>
 
-      <section id="manage-orders" class="order-card admin-section" aria-labelledby="manage-title">
-        <div class="order-card__head">
-          <div>
-            <p class="order-eyebrow">04 · 生产管控</p>
-            <h2 id="manage-title" class="order-card__title">选择并管理订单</h2>
-            <p class="order-card__desc">更新订单状态，以及每个型号的完成数量和状态。</p>
+        <div class="order-form admin-subform">
+          <p class="order-eyebrow">补传 / 更换最终 PI</p>
+          <p class="order-help">创建订单时 PI 上传失败，或客户后来换了 PI，用这里给已存在的订单补传。最新上传的 PI 就是客户看到的版本。</p>
+          <div class="order-form-grid admin-form-grid--three">
+            <div class="order-field">
+              <label for="pi-replace-order">订单</label>
+              <select id="pi-replace-order" class="order-select"></select>
+            </div>
+            <div class="order-field">
+              <label for="pi-replace-file">PI（PDF）</label>
+              <input id="pi-replace-file" class="order-input admin-file" type="file" accept="application/pdf,.pdf">
+            </div>
+            <div class="order-field admin-new-shipment">
+              <span class="order-label" aria-hidden="true">&nbsp;</span>
+              <button id="pi-replace-button" class="order-button order-button--secondary" type="button">上传 PI</button>
+            </div>
           </div>
-        </div>
-        <div class="admin-order-layout">
-          <aside class="admin-order-sidebar" aria-label="订单列表">
-            <h3 class="admin-subtitle">订单列表</h3>
-            <div id="order-list" class="admin-order-list"></div>
-          </aside>
-          <div class="admin-order-editor">
-            <p id="manage-empty" class="order-empty">请从左侧列表选择一个订单进行管理。</p>
-            <form id="manage-form" class="order-form" hidden>
-              <div class="admin-editor-head">
-                <div>
-                  <h3 id="manage-order-title" class="admin-editor-title admin-ltr"></h3>
-                  <p id="manage-order-customer" class="order-help"></p>
-                </div>
-                <div class="order-field admin-status-field">
-                  <label for="manage-order-status">订单状态</label>
-                  <select id="manage-order-status" class="order-select" name="status">
-                    <option value="production">生产中</option>
-                    <option value="inspection_pending">待验货</option>
-                    <option value="inspected">已验货</option>
-                    <option value="loaded">已装柜</option>
-                    <option value="shipping">运输中</option>
-                    <option value="completed">已完成</option>
-                  </select>
-                </div>
-              </div>
-              <div class="order-field order-field--full">
-                <label for="share-link">客户进度链接 · 无需登录</label>
-                <div class="order-actions">
-                  <input id="share-link" class="order-input admin-ltr" type="text" readonly>
-                  <button id="copy-share-link" class="order-button order-button--gold" type="button">复制进度链接</button>
-                  <a id="open-share-link" class="order-button order-button--secondary" href="#" target="_blank" rel="noopener">打开</a>
-                </div>
-                <p class="order-help">可通过 WhatsApp 或邮件发送此链接。链接始终仅展示本订单最新发布的进展与客户文档。</p>
-                <p id="share-status" class="order-alert" role="status" aria-live="polite" hidden></p>
-              </div>
-              <div class="order-field order-field--full">
-                <label for="manage-pi-file">上传或替换客户可见的最终 PI（PDF）</label>
-                <div class="order-actions">
-                  <input id="manage-pi-file" class="order-input admin-file" type="file">
-                  <button id="manage-pi-button" class="order-button order-button--secondary" type="button">上传最终 PI</button>
-                </div>
-                <p class="order-help">最新上传的文件将成为客户看到的 PI。请勿包含内部工厂成本。手机若只弹出相机 / 照片，请点「更多」→「文件」。</p>
-                <p id="manage-pi-status" class="order-alert" role="status" aria-live="polite" hidden></p>
-              </div>
-              <div class="order-field order-field--full">
-                <label for="document-files">PL、B/L、QC 与验货文档</label>
-                <div class="order-form-grid">
-                  <div class="order-field">
-                    <select id="document-kind" class="order-select" aria-label="文档类型">
-                      <option value="packing_list">装箱单（PL）</option>
-                      <option value="bl">提单（B/L）</option>
-                      <option value="qc">QC 报告</option>
-                      <option value="inspection">验货报告</option>
-                      <option value="other">其他客户文档</option>
-                    </select>
-                  </div>
-                  <div class="order-field">
-                    <input id="document-files" class="order-input admin-file" type="file" accept="application/pdf,.pdf,image/*" multiple>
-                  </div>
-                </div>
-                <p class="order-help">支持 PDF 或图片文件。上传的文档会显示在客户订单页与共享进度页中。</p>
-                <button id="document-upload" class="order-button order-button--secondary" type="button">上传文档</button>
-                <p id="document-status" class="order-alert" role="status" aria-live="polite" hidden></p>
-              </div>
-              <div class="order-field order-field--full">
-                <label>客户付款记录（定金 / 尾款水单）</label>
-                <div class="order-form-grid admin-form-grid--three">
-                  <div class="order-field">
-                    <select id="payment-kind" class="order-select" aria-label="付款类型">
-                      <option value="deposit">定金</option>
-                      <option value="balance">尾款</option>
-                      <option value="other">其他付款</option>
-                    </select>
-                  </div>
-                  <div class="order-field">
-                    <input id="payment-amount" class="order-input admin-ltr" type="number" min="0.01" step="0.01" placeholder="金额">
-                  </div>
-                  <div class="order-field">
-                    <input id="payment-currency" class="order-input admin-ltr" type="text" maxlength="10" placeholder="USD">
-                  </div>
-                  <div class="order-field">
-                    <input id="payment-date" class="order-input" type="date" aria-label="付款日期">
-                  </div>
-                  <div class="order-field">
-                    <input id="payment-method" class="order-input" type="text" maxlength="80" placeholder="电汇、阿里巴巴…">
-                  </div>
-                  <div class="order-field">
-                    <input id="payment-reference" class="order-input admin-ltr" type="text" maxlength="120" placeholder="银行水单号">
-                  </div>
-                  <div class="order-field">
-                    <label for="payment-slip">水单照片或 PDF · 选填</label>
-                    <input id="payment-slip" class="order-input admin-file" type="file" accept="application/pdf,.pdf,image/*">
-                  </div>
-                  <div class="order-field order-field--full">
-                    <input id="payment-note" class="order-input" type="text" maxlength="300" placeholder="客户可见的简短备注 · 选填">
-                  </div>
-                </div>
-                <button id="payment-add" class="order-button order-button--secondary" type="button">添加付款记录</button>
-                <p id="payment-status" class="order-alert" role="status" aria-live="polite" hidden></p>
-                <div id="payment-list" class="order-table-wrap" hidden></div>
-              </div>
-              <div id="manage-table-wrap" class="order-table-wrap">
-                <table class="order-table admin-model-table">
-                  <thead>
-                    <tr>
-                      <th>型号</th>
-                      <th>工厂</th>
-                      <th>数量</th>
-                      <th>完成数量</th>
-                      <th>型号状态</th>
-                    </tr>
-                  </thead>
-                  <tbody id="manage-items"></tbody>
-                </table>
-              </div>
-              <p id="manage-no-items" class="order-empty" hidden>该订单尚未导入任何型号。</p>
-              <div class="order-actions">
-                <button class="order-button admin-save-button" type="submit">保存订单与型号更新</button>
-                <button id="manage-archive" class="order-button order-button--secondary" type="button">归档到历史订单</button>
-              </div>
-              <p id="manage-status" class="order-alert" role="status" aria-live="polite" hidden></p>
-            </form>
-          </div>
+          <p id="pi-replace-status" class="order-alert" role="status" aria-live="polite" hidden></p>
         </div>
       </section>
 
       <section id="publish-progress" class="order-card admin-section" aria-labelledby="progress-title">
         <div class="order-card__head">
           <div>
-            <p class="order-eyebrow">05 · 核实更新</p>
+            <p class="order-eyebrow">03 · 核实更新</p>
             <h2 id="progress-title" class="order-card__title">发布订单进展</h2>
             <p class="order-card__desc">发布后立即生效。工厂与型号关联为选填；照片使用随机路径，仅在已发布的更新中显示。</p>
           </div>
@@ -459,7 +283,7 @@
       <section id="shipments" class="order-card admin-section" aria-labelledby="shipments-title">
         <div class="order-card__head">
           <div>
-            <p class="order-eyebrow">06 · 海运跟踪</p>
+            <p class="order-eyebrow">04 · 海运跟踪</p>
             <h2 id="shipments-title" class="order-card__title">新增或编辑物流信息</h2>
             <p class="order-card__desc">留空的选填字段不会显示在客户页面。每次保存都会自动刷新“最后更新时间”。</p>
           </div>
@@ -531,7 +355,7 @@
       <section id="after-sales-admin" class="order-card admin-section" aria-labelledby="claims-title">
         <div class="order-card__head">
           <div>
-            <p class="order-eyebrow">售后流程</p>
+            <p class="order-eyebrow">05 · 售后流程</p>
             <h2 id="claims-title" class="order-card__title">更新客户售后申请</h2>
             <p class="order-card__desc">客户与负责工厂对接的同事将在原售后链接上看到新的状态和备注。</p>
           </div>
@@ -565,7 +389,7 @@
       <section id="ledger" class="order-card admin-section" aria-labelledby="ledger-title">
         <div class="order-card__head">
           <div>
-            <p class="order-eyebrow">统一账目</p>
+            <p class="order-eyebrow">06 · 统一账目</p>
             <h2 id="ledger-title" class="order-card__title">账目</h2>
             <p class="order-card__desc">同一张结算单同时记录工厂成本与对客总额（对客总额 = 原始总额）。流水按款项方向登记，预览与分享链接见下方。</p>
           </div>
@@ -665,6 +489,7 @@
               <button id="lg-add" class="order-button order-button--secondary" type="button">登记流水</button>
             </div>
           </div>
+          <p class="order-help">登记前系统会自动核对：付工厂超过应付（含同一工厂编号下全部批次合计）、收客户超过订单总额、同一笔重复登记，都会先弹提醒让你确认。</p>
           <p id="lg-entry-status" class="order-alert" role="status" aria-live="polite" hidden></p>
           <div id="lg-entries" class="order-table-wrap" hidden></div>
         </div>
@@ -720,6 +545,30 @@
             <p class="order-help">工厂打开只看到应付与付款流水，不含对客金额。</p>
           </div>
           <p id="lg-link-status" class="order-alert" role="status" aria-live="polite" hidden></p>
+        </div>
+
+        <div class="order-form admin-subform">
+          <p class="order-eyebrow">年终客户结算</p>
+          <p class="order-help">只算账不算货：每个客户名下全部工厂订单（含加单与已归档订单）的对客下单总额、客户已打款总额、结余。此表不含任何工厂成本与提点，可直接发给客户对总账。</p>
+          <div class="order-form-grid admin-form-grid--three">
+            <div class="order-field">
+              <label for="ye-year">结算年份</label>
+              <select id="ye-year" class="order-select"></select>
+            </div>
+            <div class="order-field">
+              <label for="ye-scope">结算范围</label>
+              <select id="ye-scope" class="order-select">
+                <option value="year" selected>按下单年份</option>
+                <option value="all">全部年份</option>
+              </select>
+            </div>
+            <div class="order-field admin-new-shipment">
+              <span class="order-label" aria-hidden="true">&nbsp;</span>
+              <button id="ye-export" class="order-button order-button--secondary" type="button">导出结算 CSV</button>
+            </div>
+          </div>
+          <div id="ye-table" class="order-table-wrap" hidden></div>
+          <p id="ye-status" class="order-alert" role="status" aria-live="polite" hidden></p>
         </div>
       </section>
 
@@ -941,9 +790,9 @@
       <section id="archived-orders" class="order-card admin-section" aria-labelledby="archived-title">
         <div class="order-card__head">
           <div>
-            <p class="order-eyebrow">09 · 历史订单</p>
-            <h2 id="archived-title" class="order-card__title">已完成的归档订单</h2>
-            <p class="order-card__desc">订单完成后归档到这里，PI、水单、账目与售后记录全部保留，可随时查阅；日常下拉不再显示，后台不会被历史订单拖慢。</p>
+            <p class="order-eyebrow">07 · 历史订单</p>
+            <h2 id="archived-title" class="order-card__title">已归档的订单</h2>
+            <p class="order-card__desc">某张订单在「账目」里与工厂结清（应付工厂的款已付完）后，按下单时间自动归档到这里；客户是否付清不影响归档。PI、水单与账目全部保留，可随时查阅或恢复。</p>
           </div>
         </div>
         <div class="order-field">
@@ -957,7 +806,7 @@
       <section id="activity" class="order-card admin-section" aria-labelledby="activity-title">
         <div class="order-card__head">
           <div>
-            <p class="order-eyebrow">07 · 客户访问</p>
+            <p class="order-eyebrow">08 · 客户访问</p>
             <h2 id="activity-title" class="order-card__title">客户查看订单情况</h2>
             <p class="order-card__desc">客户门户的登录、订单查看与文件打开记录。可用于判断客户是否已真正看到更新，再决定是否跟进。</p>
           </div>

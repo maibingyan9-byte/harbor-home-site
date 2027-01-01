@@ -2,7 +2,6 @@
   'use strict';
 
   const BUCKET = 'order-files';
-  const ITEM_STATUSES = ['pending', 'materials_ready', 'assembly', 'testing', 'packing', 'ready', 'delayed'];
   const STAGE_FILE_KIND = {
     pi_confirmed: 'production',
     day15: 'production',
@@ -61,7 +60,7 @@
     'order.uploading': '订单已创建，正在上传最终 PI…',
     'order.success': '订单已创建，最终 PI 上传成功。',
     'order.failed': '订单创建失败。',
-    'order.piFailed': '订单已创建，但 PI 上传失败。请在“管理订单”中选择该订单，并使用“上传最终 PI”重试。',
+    'order.piFailed': '订单已创建，但 PI 上传失败。请在本页「补传 / 更换最终 PI」里重试。',
     'managePi.uploading': '正在上传最终 PI…',
     'managePi.success': '最终 PI 已上传，客户现在可看到最新版本。',
     'managePi.failed': 'PI 上传失败。',
@@ -271,45 +270,19 @@
     orderForm: $('order-form'),
     orderCustomer: $('order-customer'),
     orderStatusMessage: $('order-status-message'),
-    importForm: $('import-form'),
-    importOrder: $('import-order'),
-    importStatus: $('import-status'),
-    templateDownload: $('template-download'),
-    orderList: $('order-list'),
-    manageEmpty: $('manage-empty'),
-    manageForm: $('manage-form'),
-    manageTitle: $('manage-order-title'),
-    manageCustomer: $('manage-order-customer'),
-    manageStatusSelect: $('manage-order-status'),
-    manageItems: $('manage-items'),
-    manageTableWrap: $('manage-table-wrap'),
-    manageNoItems: $('manage-no-items'),
-    manageStatus: $('manage-status'),
-    managePiFile: $('manage-pi-file'),
-    managePiButton: $('manage-pi-button'),
-    managePiStatus: $('manage-pi-status'),
-    shareLink: $('share-link'),
-    copyShareLink: $('copy-share-link'),
-    openShareLink: $('open-share-link'),
-    shareStatus: $('share-status'),
-    documentKind: $('document-kind'),
-    documentFiles: $('document-files'),
-    documentUpload: $('document-upload'),
-    documentStatus: $('document-status'),
+    orderParent: $('order-parent'),
+    piFile: $('pi-file'),
+    piParse: $('pi-parse'),
+    piAddRow: $('pi-add-row'),
+    piParseStatus: $('pi-parse-status'),
+    piOrderTable: $('pi-order-table'),
+    piReplaceOrder: $('pi-replace-order'),
+    piReplaceFile: $('pi-replace-file'),
+    piReplaceButton: $('pi-replace-button'),
+    piReplaceStatus: $('pi-replace-status'),
     claimForm: $('claim-form'),
     claimId: $('claim-id'),
     claimStatus: $('claim-status-message'),
-    paymentKind: $('payment-kind'),
-    paymentAmount: $('payment-amount'),
-    paymentCurrency: $('payment-currency'),
-    paymentDate: $('payment-date'),
-    paymentMethod: $('payment-method'),
-    paymentReference: $('payment-reference'),
-    paymentNote: $('payment-note'),
-    paymentSlip: $('payment-slip'),
-    paymentAdd: $('payment-add'),
-    paymentList: $('payment-list'),
-    paymentStatus: $('payment-status'),
     fxOrder: $('fx-order'),
     fxBatch: $('fx-batch'),
     fxContract: $('fx-contract'),
@@ -402,6 +375,11 @@
     lgCopyFactoryLink: $('lg-copy-factory'),
     lgOpenFactoryLink: $('lg-open-factory'),
     lgLinkStatus: $('lg-link-status'),
+    yeYear: $('ye-year'),
+    yeScope: $('ye-scope'),
+    yeExport: $('ye-export'),
+    yeTable: $('ye-table'),
+    yeStatus: $('ye-status'),
     progressForm: $('progress-form'),
     progressOrder: $('progress-order'),
     progressFactory: $('progress-factory'),
@@ -446,6 +424,8 @@
     storageUsage: [],
     activity: [],
     selectedOrderId: null,
+    autoArchiving: false,
+    archiveSkips: new Set(),
     ledgerSlipId: null,
     ledgerSlipName: '',
     ledgerDraft: null,
@@ -611,10 +591,6 @@
       });
     }
     return scriptPromises[src];
-  }
-
-  function ensureXlsx() {
-    return loadScriptOnce('assets/vendor/xlsx.full.min.js', 'XLSX');
   }
 
   function ensurePdfLib() {
@@ -818,14 +794,6 @@
     return canvas.toDataURL('image/png');
   }
 
-  function addDays(dateString, days) {
-    if (!dateString) return '';
-    const date = new Date(dateString + 'T00:00:00');
-    if (Number.isNaN(date.getTime())) return '';
-    date.setDate(date.getDate() + days);
-    return date.toISOString().slice(0, 10);
-  }
-
   function today() {
     const date = new Date();
     const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
@@ -847,13 +815,13 @@
     state.files = [];
     state.storageUsage = [];
     state.selectedOrderId = null;
-    els.orderList.replaceChildren();
-    els.manageItems.replaceChildren();
-    els.manageForm.hidden = true;
-    els.manageEmpty.hidden = false;
-    [els.orderCustomer, els.logoCustomer, els.importOrder, els.progressOrder, els.shipmentOrder, els.progressFactory, els.progressItems, els.shipmentRecord, els.fxOrder, els.fxBatch, els.cbOrder, els.cbBatch].forEach((select) => {
+    [els.orderCustomer, els.logoCustomer, els.orderParent, els.progressOrder, els.shipmentOrder, els.progressFactory, els.progressItems, els.shipmentRecord, els.fxOrder, els.fxBatch, els.cbOrder, els.cbBatch].forEach((select) => {
       if (select) select.replaceChildren();
     });
+    if (els.piOrderTable) {
+      els.piOrderTable.replaceChildren();
+      els.piOrderTable.hidden = true;
+    }
     els.fxSummary.replaceChildren();
     els.fxPayments.replaceChildren();
     els.fxPayments.hidden = true;
@@ -933,6 +901,8 @@
       }
       renderAll();
       hideStatus(els.dashboardStatus);
+      // 与工厂结清的订单在这里自动归档（内部会再拉一次数据）。
+      autoArchiveSettledOrders();
       return true;
     } catch (error) {
       if (version === state.authVersion && state.isAdmin) {
@@ -1054,29 +1024,12 @@
     replaceOptions(els.logoCustomer, customerOptions, t('common.selectCustomer'));
 
     const orderOptions = state.orders.map((order) => ({ value: order.id, label: orderLabel(order) }));
-    [els.importOrder, els.progressOrder, els.shipmentOrder].forEach((select) => {
-      replaceOptions(select, orderOptions, t('common.selectOrder'));
+    [els.progressOrder, els.shipmentOrder].forEach((select) => {
+      if (select) replaceOptions(select, orderOptions, t('common.selectOrder'));
     });
+    if (els.piReplaceOrder) replaceOptions(els.piReplaceOrder, orderOptions, t('common.selectOrder'));
     renderProgressFilters(true);
     renderShipmentRecords();
-  }
-
-  function renderOrderList() {
-    els.orderList.replaceChildren();
-    if (!state.orders.length) {
-      els.orderList.append(makeNode('p', 'order-empty', t('common.noOrders')));
-      return;
-    }
-    state.orders.forEach((order) => {
-      const button = makeNode('button', 'admin-order-button' + (order.id === state.selectedOrderId ? ' is-active' : ''));
-      button.type = 'button';
-      button.dataset.orderId = order.id;
-      button.setAttribute('aria-pressed', String(order.id === state.selectedOrderId));
-      button.append(makeNode('span', 'admin-order-button__number admin-ltr', order.order_number));
-      button.append(makeNode('span', 'admin-order-button__customer', customerLabel(order.customer_id)));
-      button.append(makeNode('span', 'order-badge order-badge--gold', statusLabel('orderStatus', order.status)));
-      els.orderList.append(button);
-    });
   }
 
   function renderArchivedOrders() {
@@ -1123,98 +1076,14 @@
       }
       return;
     }
+    // 手动恢复到工作区的订单本次不再自动归档，方便先把工厂账改对。
+    if (archived) state.archiveSkips.delete(String(orderId));
+    else state.archiveSkips.add(String(orderId));
     await loadDashboard();
     if (status) {
       showStatus(status, 'success', archived ? '订单已归档到历史订单。' : '订单已恢复到工作区。');
       revealStatus(status);
     }
-  }
-
-  function populateItemStatus(select, current) {
-    select.replaceChildren();
-    ITEM_STATUSES.forEach((status) => select.append(new Option(statusLabel('itemStatus', status), status)));
-    setSelectValue(select, current, 'itemStatus');
-  }
-
-  function renderManageOrder() {
-    const order = state.orders.find((entry) => entry.id === state.selectedOrderId);
-    els.manageForm.hidden = !order;
-    els.manageEmpty.hidden = Boolean(order);
-    els.manageItems.replaceChildren();
-    if (!order) return;
-
-    els.manageTitle.textContent = order.order_number;
-    els.manageCustomer.textContent = customerLabel(order.customer_id);
-    const shareUrl = order.share_token
-      ? new URL('track.html?token=' + encodeURIComponent(order.share_token), window.location.href).href
-      : '';
-    els.shareLink.value = shareUrl;
-    els.copyShareLink.disabled = !shareUrl;
-    els.openShareLink.hidden = !shareUrl;
-    els.openShareLink.href = shareUrl || '#';
-    setSelectValue(els.manageStatusSelect, order.status, 'orderStatus');
-    const items = state.items.filter((item) => item.order_id === order.id).sort((a, b) => {
-      const factoryA = (state.batches.find((batch) => batch.id === a.factory_batch_id) || {}).factory_code || '';
-      const factoryB = (state.batches.find((batch) => batch.id === b.factory_batch_id) || {}).factory_code || '';
-      return factoryA.localeCompare(factoryB) || String(a.model).localeCompare(String(b.model));
-    });
-
-    items.forEach((item) => {
-      const row = document.createElement('tr');
-      row.dataset.itemId = item.id;
-      row.dataset.quantity = String(item.quantity);
-      row.dataset.model = item.model;
-      const batch = state.batches.find((entry) => entry.id === item.factory_batch_id);
-      row.append(makeNode('td', 'admin-model-name admin-ltr', item.model));
-      row.append(makeNode('td', 'admin-ltr', batch ? batch.factory_code : ''));
-      const quantityCell = makeNode('td', 'admin-model-qty', String(item.quantity) + (item.unit ? ' ' + item.unit : ''));
-      row.append(quantityCell);
-
-      const completedCell = document.createElement('td');
-      const input = document.createElement('input');
-      input.className = 'order-input admin-completed-input';
-      input.type = 'number';
-      input.min = '0';
-      input.max = String(item.quantity);
-      input.step = '1';
-      input.required = true;
-      input.value = item.completed_quantity == null ? '0' : String(item.completed_quantity);
-      input.dataset.itemId = item.id;
-      input.setAttribute('aria-label', item.model + ' completed quantity');
-      completedCell.append(input);
-      row.append(completedCell);
-
-      const statusCell = document.createElement('td');
-      const select = document.createElement('select');
-      select.className = 'order-select admin-item-status';
-      select.dataset.itemId = item.id;
-      select.setAttribute('aria-label', item.model + ' status');
-      populateItemStatus(select, item.status || 'pending');
-      statusCell.append(select);
-      row.append(statusCell);
-      els.manageItems.append(row);
-    });
-
-    els.manageTableWrap.hidden = items.length === 0;
-    els.manageNoItems.hidden = items.length !== 0;
-    els.managePiFile.value = '';
-    els.documentFiles.value = '';
-    if (els.paymentAmount) {
-      els.paymentAmount.value = '';
-      els.paymentCurrency.value = order.currency || 'USD';
-      els.paymentDate.value = today();
-      els.paymentMethod.value = '';
-      els.paymentReference.value = '';
-      els.paymentNote.value = '';
-      els.paymentSlip.value = '';
-      hideStatus(els.paymentStatus);
-      renderPayments(order.id);
-    }
-    hideStatus(els.manageStatus);
-    hideStatus(els.managePiStatus);
-    hideStatus(els.documentStatus);
-    if (shareUrl) hideStatus(els.shareStatus);
-    else showStatus(els.shareStatus, 'error', t('share.missing'));
   }
 
   function renderProgressFilters(preserve) {
@@ -1282,66 +1151,14 @@
     return label === key ? (kind || '') : label;
   }
 
-  function renderPayments(orderId) {
-    if (!els.paymentList) return;
-    els.paymentList.replaceChildren();
-    const rows = state.payments.filter((payment) => payment.order_id === orderId);
-    els.paymentList.hidden = rows.length === 0;
-    if (!rows.length) return;
-
-    const table = makeNode('table', 'order-table');
-    const thead = makeNode('thead');
-    const head = makeNode('tr');
-    ['payment.colDate', 'payment.colType', 'payment.colAmount', 'payment.colReference', 'payment.colSlip', 'storage.actions']
-      .forEach((key) => head.append(makeNode('th', '', t(key))));
-    thead.append(head);
-    table.append(thead);
-
-    const body = makeNode('tbody');
-    rows.forEach((payment) => {
-      const tr = makeNode('tr');
-      tr.append(makeNode('td', 'admin-ltr', payment.paid_on || '—'));
-      tr.append(makeNode('td', '', paymentLabel(payment.kind)));
-      let amount = '—';
-      if (payment.amount !== null && payment.amount !== undefined) {
-        amount = Number(payment.amount).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' ' + (payment.currency || '');
-      }
-      tr.append(makeNode('td', 'admin-ltr', amount.trim()));
-      tr.append(makeNode('td', '', [payment.method, payment.reference].filter(Boolean).join(' · ') || '—'));
-
-      const slipCell = makeNode('td');
-      const slip = state.files.find((file) => file.id === payment.slip_file_id);
-      if (slip && slip.storage_path) {
-        const link = makeNode('a', 'order-button order-button--secondary order-button--small', t('payment.openSlip'));
-        link.href = state.client.storage.from(BUCKET).getPublicUrl(slip.storage_path).data.publicUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        slipCell.append(link);
-      } else {
-        slipCell.append(makeNode('span', '', '—'));
-      }
-      tr.append(slipCell);
-
-      const actions = makeNode('td');
-      const remove = makeNode('button', 'order-button order-button--danger order-button--small', t('payment.delete'));
-      remove.type = 'button';
-      remove.dataset.paymentDelete = payment.id;
-      actions.append(remove);
-      tr.append(actions);
-      body.append(tr);
-    });
-    table.append(body);
-    els.paymentList.append(table);
-  }
-
   function renderAll() {
     renderOrderChoices();
-    renderOrderList();
-    renderManageOrder();
+    renderOrderParentChoices();
     renderClaimChoices();
     renderFactoryChoices();
     renderCustomerBillChoices();
     renderLedgerAll();
+    renderYearSettlement();
     renderStorage();
     renderActivity();
     renderArchivedOrders();
@@ -2449,264 +2266,634 @@
     setBusy(els.logoForm, false);
   }
 
+  // ============================================================
+  // 订单编号规则（19 位）：
+  //   1–6   客户代码，例如 AFZA04
+  //   7–11  工厂编号，例如 SZ006
+  //   12–13 批次号，例如 01（该工厂的第 1 批）
+  //   14–19 下单日期，YYMMDD，例如 261231 = 2026/12/31
+  // 例：AFZA04SZ00601261231
+  // ============================================================
+  const ORDER_CODE_LENGTH = 19;
+
+  function parseOrderCode(raw) {
+    const code = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (code.length !== ORDER_CODE_LENGTH) return null;
+    const batchNo = code.slice(11, 13);
+    const stamp = code.slice(13, 19);
+    if (!/^[0-9]{8}$/.test(batchNo + stamp)) return null;
+    const month = Number(stamp.slice(2, 4));
+    const day = Number(stamp.slice(4, 6));
+    const year = 2000 + Number(stamp.slice(0, 2));
+    const check = new Date(Date.UTC(year, month - 1, day));
+    if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return null;
+    return {
+      code: code,
+      customerCode: code.slice(0, 6),
+      factoryCode: code.slice(6, 11),
+      batchNo: batchNo,
+      date: year + '-' + stamp.slice(2, 4) + '-' + stamp.slice(4, 6)
+    };
+  }
+
+  // 金额只认带小数的数字（PI 里的金额都带小数），避免把数量当成金额。
+  function moneyValues(line) {
+    const matches = String(line).match(/[0-9][0-9,]*(?:\.[0-9]{1,2})?/g) || [];
+    return matches
+      .map((raw) => raw.replace(/,/g, ''))
+      .filter((raw) => raw.indexOf('.') !== -1)
+      .map((raw) => Number(raw))
+      .filter((value) => Number.isFinite(value) && value > 0);
+  }
+
+  function piLineAmount(line) {
+    const money = moneyValues(line);
+    return money.length ? Math.max.apply(null, money) : null;
+  }
+
+  // PI 的总金额写在表格最后一行的 TOTAL 里：按 TOTAL 行取金额（排除 SUBTOTAL）。
+  function piTotalAmounts(lines) {
+    const totals = [];
+    (lines || []).forEach((line) => {
+      const text = String(line);
+      if (!/total/i.test(text) || /sub\s*-?\s*total/i.test(text)) return;
+      const money = moneyValues(text);
+      if (money.length) totals.push(money[money.length - 1]);
+    });
+    return totals;
+  }
+
+  // 从 PI 每一行里找 19 位编号；编号被空格拆开时把相邻片段拼回来。
+  function parsePiOrderRows(lines) {
+    const rows = [];
+    const seen = new Set();
+    (lines || []).forEach((line) => {
+      const tokens = String(line).toUpperCase().replace(/[-_/.#]/g, '').split(/\s+/).filter(Boolean);
+      for (let index = 0; index < tokens.length; index += 1) {
+        let buffer = '';
+        for (let cursor = index; cursor < tokens.length && buffer.length < ORDER_CODE_LENGTH; cursor += 1) {
+          buffer += tokens[cursor].replace(/[^0-9A-Z]/g, '');
+          if (buffer.length < ORDER_CODE_LENGTH) continue;
+          // 片段里可能粘着前后文字，按 19 位窗口逐个校验。
+          for (let offset = 0; offset + ORDER_CODE_LENGTH <= buffer.length; offset += 1) {
+            const parsed = parseOrderCode(buffer.slice(offset, offset + ORDER_CODE_LENGTH));
+            if (!parsed || seen.has(parsed.code)) continue;
+            seen.add(parsed.code);
+            parsed.amount = piLineAmount(line);
+            rows.push(parsed);
+          }
+          break;
+        }
+      }
+    });
+    return rows;
+  }
+
+  async function localPdfLines(file) {
+    const lib = await ensurePdfLib();
+    if (!lib) return [];
+    lib.GlobalWorkerOptions.workerSrc = 'assets/vendor/pdf.worker.min.js';
+    const data = await file.arrayBuffer();
+    const doc = await lib.getDocument({ data: data, isEvalSupported: false }).promise;
+    const lines = [];
+    const pageCount = Math.min(doc.numPages, 20);
+    for (let index = 1; index <= pageCount; index += 1) {
+      const page = await doc.getPage(index);
+      const content = await page.getTextContent();
+      const rows = new Map();
+      (content.items || []).forEach((item) => {
+        if (!item.str || !item.str.trim()) return;
+        const y = Math.round(item.transform[5] / 3) * 3;
+        if (!rows.has(y)) rows.set(y, []);
+        rows.get(y).push({ x: item.transform[4], str: item.str });
+      });
+      Array.from(rows.keys()).sort((a, b) => b - a).forEach((key) => {
+        const cells = rows.get(key).sort((a, b) => a.x - b.x);
+        lines.push(cells.map((cell) => cell.str).join(' '));
+      });
+    }
+    return lines;
+  }
+
+  function piRowNode(row, index) {
+    const tr = makeNode('tr');
+    tr.dataset.piIndex = String(index);
+
+    const codeCell = document.createElement('td');
+    const codeInput = document.createElement('input');
+    codeInput.className = 'order-input admin-ltr admin-pi-code';
+    codeInput.type = 'text';
+    codeInput.maxLength = ORDER_CODE_LENGTH;
+    codeInput.placeholder = 'AFZA04SZ00601261231';
+    codeInput.value = row.code || '';
+    codeCell.append(codeInput);
+    tr.append(codeCell);
+
+    const factoryCell = document.createElement('td');
+    const factoryInput = document.createElement('input');
+    factoryInput.className = 'order-input admin-ltr admin-pi-factory';
+    factoryInput.type = 'text';
+    factoryInput.maxLength = 20;
+    factoryInput.value = row.factoryCode || '';
+    factoryCell.append(factoryInput);
+    tr.append(factoryCell);
+
+    tr.append(makeNode('td', 'admin-ltr admin-pi-batch', row.batchNo || ''));
+
+    const dateCell = document.createElement('td');
+    const dateInput = document.createElement('input');
+    dateInput.className = 'order-input admin-pi-date';
+    dateInput.type = 'date';
+    dateInput.value = row.date || '';
+    dateCell.append(dateInput);
+    tr.append(dateCell);
+
+    const amountCell = document.createElement('td');
+    const amountInput = document.createElement('input');
+    amountInput.className = 'order-input admin-ltr admin-pi-amount';
+    amountInput.type = 'number';
+    amountInput.min = '0';
+    amountInput.step = '0.01';
+    amountInput.placeholder = '0.00';
+    amountInput.value = row.amount === null || row.amount === undefined ? '' : String(row.amount);
+    amountCell.append(amountInput);
+    tr.append(amountCell);
+
+    const actionCell = makeNode('td');
+    const remove = makeNode('button', 'order-button order-button--secondary order-button--small', '删除');
+    remove.type = 'button';
+    remove.dataset.piRemove = String(index);
+    actionCell.append(remove);
+    tr.append(actionCell);
+    return tr;
+  }
+
+  function renderPiOrderTable(rows) {
+    const wrap = els.piOrderTable;
+    if (!wrap) return;
+    wrap.replaceChildren();
+    wrap.hidden = !rows.length;
+    if (!rows.length) return;
+    const table = makeNode('table', 'order-table admin-model-table');
+    const thead = makeNode('thead');
+    const head = makeNode('tr');
+    ['订单编号', '工厂编号', '批次', '下单日期', '总金额', '操作'].forEach((label) => head.append(makeNode('th', '', label)));
+    thead.append(head);
+    table.append(thead);
+    const body = makeNode('tbody');
+    rows.forEach((row, index) => body.append(piRowNode(row, index)));
+    table.append(body);
+    wrap.append(table);
+  }
+
+  // 改编号后立即把工厂编号、批次、下单日期跟着改过来。
+  function handlePiRowEdit(event) {
+    const input = event.target.closest('.admin-pi-code');
+    if (!input) return;
+    const tr = input.closest('tr');
+    if (!tr) return;
+    const parsed = parseOrderCode(input.value);
+    if (!parsed) return;
+    const factory = tr.querySelector('.admin-pi-factory');
+    const batch = tr.querySelector('.admin-pi-batch');
+    const date = tr.querySelector('.admin-pi-date');
+    if (factory) factory.value = parsed.factoryCode;
+    if (batch) batch.textContent = parsed.batchNo;
+    if (date) date.value = parsed.date;
+  }
+
+  function handlePiRowAction(event) {
+    const button = event.target.closest('button[data-pi-remove]');
+    if (!button) return;
+    const row = button.closest('tr');
+    if (row) row.remove();
+    if (els.piOrderTable && !els.piOrderTable.querySelector('tbody tr')) els.piOrderTable.hidden = true;
+  }
+
+  function handlePiAddRow() {
+    if (!els.piOrderTable) return;
+    let body = els.piOrderTable.querySelector('tbody');
+    if (!body) {
+      renderPiOrderTable([{ code: '', factoryCode: '', batchNo: '', date: '', amount: null }]);
+      return;
+    }
+    els.piOrderTable.hidden = false;
+    body.append(piRowNode({ code: '', factoryCode: '', batchNo: '', date: '', amount: null }, body.children.length));
+  }
+
+  // 编号前 6 位就是客户代码，能对上客户档案时自动选中，省一次手选。
+  function applyCustomerFromCode(customerCode) {
+    if (!customerCode || !els.orderCustomer) return;
+    const target = (state.customers || []).find((customer) =>
+      String(customer.code || '').trim().toUpperCase() === customerCode);
+    if (target) els.orderCustomer.value = target.id;
+  }
+
+  // 把 PI 的 TOTAL 金额回填到确认表：单张订单直接取总额；
+  // 多张订单且每张都有 TOTAL 时按顺序对应；否则只提示人工核对。
+  function applyPiTotals(rows, totals) {
+    if (!rows.length) return { message: '', warning: false };
+    if (!totals.length) {
+      return { message: '已识别 ' + rows.length + ' 个订单编号，但没找到 TOTAL 行，金额请手工填写或核对。', warning: true };
+    }
+    const grand = totals[totals.length - 1];
+    if (rows.length === 1) {
+      rows[0].amount = grand;
+      return { message: '已识别订单编号，总金额取自 PI 的 TOTAL：' + grand.toFixed(2), warning: false };
+    }
+    if (totals.length === rows.length) {
+      rows.forEach((row, index) => { row.amount = totals[index]; });
+      return { message: '已识别 ' + rows.length + ' 个订单编号，金额按各段 TOTAL 行依次填入，请核对。', warning: false };
+    }
+    const sum = rows.reduce((total, row) => total + (Number(row.amount) || 0), 0);
+    const mismatch = Math.abs(sum - grand) > MONEY_EPSILON;
+    return {
+      message: '已识别 ' + rows.length + ' 个订单编号；PI 只有一个合计 TOTAL ' + grand.toFixed(2)
+        + (mismatch ? '，与各行金额合计 ' + sum.toFixed(2) + ' 不一致' : '') + '，请逐批核对金额。',
+      warning: true
+    };
+  }
+
+  async function handlePiParse() {
+    const file = els.piFile && els.piFile.files ? els.piFile.files[0] : null;
+    if (!isPdf(file)) {
+      showStatus(els.piParseStatus, 'error', '请先选择 PDF 格式的总 PI，再识别订单编号。');
+      revealStatus(els.piParseStatus);
+      return;
+    }
+    els.piParse.disabled = true;
+    showStatus(els.piParseStatus, 'loading', '正在读取 PI 里的订单编号…');
+    revealStatus(els.piParseStatus);
+    try {
+      const lines = await localPdfLines(file);
+      const rows = parsePiOrderRows(lines);
+      const totals = piTotalAmounts(lines);
+      if (!rows.length) {
+        showStatus(els.piParseStatus, 'error', '没识别到 19 位订单编号。请点「手动添加一行」，照 PI 里的编号填写。');
+      } else {
+        const applied = applyPiTotals(rows, totals);
+        showStatus(els.piParseStatus, applied.warning ? 'neutral' : 'success', applied.message);
+        applyCustomerFromCode(rows[0].customerCode);
+        renderPiOrderTable(rows);
+      }
+      revealStatus(els.piParseStatus);
+    } catch (error) {
+      showStatus(els.piParseStatus, 'error', errorWith('PI 解析失败，请手动添加订单编号。', error));
+      revealStatus(els.piParseStatus);
+    } finally {
+      els.piParse.disabled = false;
+    }
+  }
+
+  function readPiOrderRows() {
+    const wrap = els.piOrderTable;
+    if (!wrap) return [];
+    return Array.from(wrap.querySelectorAll('tbody tr')).map((tr) => {
+      const codeInput = tr.querySelector('.admin-pi-code');
+      const factoryInput = tr.querySelector('.admin-pi-factory');
+      const dateInput = tr.querySelector('.admin-pi-date');
+      const amountInput = tr.querySelector('.admin-pi-amount');
+      const parsed = parseOrderCode(codeInput ? codeInput.value : '');
+      return {
+        code: parsed ? parsed.code : String(codeInput ? codeInput.value : '').trim().toUpperCase(),
+        valid: Boolean(parsed),
+        factoryCode: String(factoryInput ? factoryInput.value : '').trim().toUpperCase(),
+        date: dateInput ? dateInput.value : '',
+        amount: numberOrNull(amountInput ? amountInput.value : '')
+      };
+    }).filter((row) => row.code || row.factoryCode);
+  }
+
+  async function uploadOrderPi(orderId, file) {
+    const storagePath = orderId + '/pi/' + uuid() + '-' + safeFileName(file.name);
+    const uploaded = await state.client.storage.from(BUCKET).upload(storagePath, file, {
+      cacheControl: '3600',
+      contentType: 'application/pdf',
+      upsert: false
+    });
+    if (uploaded.error) throw uploaded.error;
+    const record = await state.client.from('order_files').insert({
+      order_id: orderId,
+      progress_update_id: null,
+      kind: 'pi',
+      storage_path: storagePath,
+      original_name: file.name,
+      mime_type: file.type || 'application/pdf',
+      size_bytes: file.size
+    });
+    if (record.error) throw record.error;
+  }
+
+  // 补传 / 更换最终 PI：建单时上传失败或客户换了 PI 时用。
+  async function handlePiReplace() {
+    if (!requireAdmin()) return;
+    const orderId = els.piReplaceOrder ? els.piReplaceOrder.value : '';
+    const file = els.piReplaceFile && els.piReplaceFile.files ? els.piReplaceFile.files[0] : null;
+    if (!orderId) {
+      showStatus(els.piReplaceStatus, 'error', '请先选择订单。');
+      revealStatus(els.piReplaceStatus);
+      return;
+    }
+    if (!isPdf(file)) {
+      showStatus(els.piReplaceStatus, 'error', t('order.pdfOnly'));
+      revealStatus(els.piReplaceStatus);
+      return;
+    }
+    els.piReplaceButton.disabled = true;
+    showStatus(els.piReplaceStatus, 'loading', '正在上传 PI…');
+    try {
+      await uploadOrderPi(orderId, file);
+      els.piReplaceFile.value = '';
+      await loadDashboard();
+      showStatus(els.piReplaceStatus, 'success', 'PI 已上传，客户现在看到的就是这一版。');
+    } catch (error) {
+      showStatus(els.piReplaceStatus, 'error', errorWith('PI 上传失败。', error));
+    } finally {
+      els.piReplaceButton.disabled = false;
+      revealStatus(els.piReplaceStatus);
+    }
+  }
+
+  // 一张 PI 可能对应多个工厂批次：每个编号建一张订单，并各带一个工厂批次。
   async function handleOrder(event) {
     event.preventDefault();
     if (!requireAdmin()) return;
-    const file = $('pi-file').files[0];
+    const customerId = els.orderCustomer ? els.orderCustomer.value : '';
+    if (!customerId) {
+      showStatus(els.orderStatusMessage, 'error', '请选择客户。');
+      revealStatus(els.orderStatusMessage);
+      return;
+    }
+    const file = els.piFile && els.piFile.files ? els.piFile.files[0] : null;
     if (!isPdf(file)) {
       showStatus(els.orderStatusMessage, 'error', t('order.pdfOnly'));
+      revealStatus(els.orderStatusMessage);
+      return;
+    }
+    const rows = readPiOrderRows();
+    if (!rows.length) {
+      showStatus(els.orderStatusMessage, 'error', '还没有订单编号：请选择 PI 自动识别，或点「手动添加一行」。');
+      revealStatus(els.orderStatusMessage);
+      return;
+    }
+    const invalid = rows.find((row) => !row.valid || row.factoryCode.length !== 5);
+    if (invalid) {
+      showStatus(els.orderStatusMessage, 'error', '订单编号必须是 19 位、工厂编号必须是 5 位：' + (invalid.code || '（空）'));
+      revealStatus(els.orderStatusMessage);
+      return;
+    }
+    const used = new Set((state.orders || []).concat(state.archivedOrders || [])
+      .map((order) => String(order.order_number || '')));
+    const duplicated = rows.filter((row) => used.has(row.code)).map((row) => row.code);
+    if (duplicated.length) {
+      showStatus(els.orderStatusMessage, 'error', '订单编号已存在：' + duplicated.join('、'));
+      revealStatus(els.orderStatusMessage);
       return;
     }
 
-    const payload = {
-      customer_id: trimmed(els.orderForm, 'customer_id'),
-      order_number: trimmed(els.orderForm, 'order_number'),
-      client_order_number: nullable(trimmed(els.orderForm, 'client_order_number')),
-      pi_number: nullable(trimmed(els.orderForm, 'pi_number')),
-      status: trimmed(els.orderForm, 'status') || 'production',
-      confirmed_on: nullable(trimmed(els.orderForm, 'confirmed_on')),
-      currency: nullable(trimmed(els.orderForm, 'currency')) || 'CNY',
-      deposit_percent: numberOrNull(trimmed(els.orderForm, 'deposit_percent')) ?? 30,
-      total_amount: numberOrNull(trimmed(els.orderForm, 'total_amount')),
-      planned_inspection_on: nullable(trimmed(els.orderForm, 'planned_inspection_on')),
-      planned_loading_on: nullable(trimmed(els.orderForm, 'planned_loading_on')),
-      notes_en: nullable(trimmed(els.orderForm, 'notes_en')),
-      notes_ar: nullable(trimmed(els.orderForm, 'notes_en'))
-    };
+    const currency = nullable(trimmed(els.orderForm, 'currency')) || 'CNY';
+    const note = nullable(trimmed(els.orderForm, 'notes_en'));
+    const parentId = els.orderParent && els.orderParent.value ? els.orderParent.value : null;
 
     setBusy(els.orderForm, true);
-    showStatus(els.orderStatusMessage, 'loading', t('order.creating'));
-    let order;
-    try {
-      const pathToken = crypto.randomUUID();
-      const filename = safeFileName(file.name);
-      const inserted = await state.client.from('orders').insert(payload).select('id').single();
-      if (inserted.error) throw inserted.error;
-      order = inserted.data;
-      showStatus(els.orderStatusMessage, 'loading', t('order.uploading'));
-      const storagePath = order.id + '/pi/' + pathToken + '-' + filename;
-      const uploaded = await state.client.storage.from(BUCKET).upload(storagePath, file, {
-        cacheControl: '3600',
-        contentType: 'application/pdf',
-        upsert: false
-      });
-      if (uploaded.error) throw uploaded.error;
-      const fileRecord = await state.client.from('order_files').insert({
-        order_id: order.id,
-        progress_update_id: null,
-        kind: 'pi',
-        storage_path: storagePath,
-        original_name: file.name,
-        mime_type: file.type || 'application/pdf',
-        size_bytes: file.size
-      });
-      if (fileRecord.error) throw fileRecord.error;
-    } catch (error) {
-      showStatus(els.orderStatusMessage, 'error', errorWith(order ? t('order.piFailed') : t('order.failed'), error));
-      if (order) {
-        els.orderForm.reset();
-        await loadDashboard();
+    const created = [];
+    const failed = [];
+    for (let index = 0; index < rows.length; index += 1) {
+      const row = rows[index];
+      showStatus(els.orderStatusMessage, 'loading', '正在创建订单 ' + (index + 1) + '/' + rows.length + '：' + row.code);
+      try {
+        const inserted = await state.client.from('orders').insert({
+          customer_id: customerId,
+          order_number: row.code,
+          client_order_number: null,
+          pi_number: null,
+          status: 'production',
+          confirmed_on: row.date || null,
+          currency: currency,
+          deposit_percent: 30,
+          total_amount: row.amount,
+          planned_inspection_on: null,
+          planned_loading_on: null,
+          notes_en: note,
+          notes_ar: note,
+          parent_order_id: parentId
+        }).select('id').single();
+        if (inserted.error) throw inserted.error;
+        const batch = await state.client.from('factory_batches').insert({
+          order_id: inserted.data.id,
+          factory_code: row.factoryCode
+        });
+        if (batch.error) throw batch.error;
+        await uploadOrderPi(inserted.data.id, file);
+        created.push(row.code);
+      } catch (error) {
+        failed.push(row.code + '（' + (error && error.message ? error.message : '创建失败') + '）');
       }
-      setBusy(els.orderForm, false);
-      return;
     }
 
     els.orderForm.reset();
+    els.piFile.value = '';
+    renderPiOrderTable([]);
+    hideStatus(els.piParseStatus);
     await loadDashboard();
-    showStatus(els.orderStatusMessage, 'success', t('order.success'));
     setBusy(els.orderForm, false);
+    if (failed.length) {
+      showStatus(els.orderStatusMessage, 'error',
+        (created.length ? '已创建：' + created.join('、') + '。' : '') + '失败：' + failed.join('；'));
+    } else {
+      showStatus(els.orderStatusMessage, 'success',
+        '已创建 ' + created.length + ' 张订单：' + created.join('、') + '，并各建好一个工厂批次。');
+    }
+    revealStatus(els.orderStatusMessage);
   }
 
-  function downloadTemplate() {
-    const header = 'factory_order_no,model,description_en,description_ar,color,wattage,size,quantity,completed_quantity,unit,status';
-    const sample = 'GL-A-001,GL-CH101,Crystal chandelier 8 heads,ثريا كريستال 8 رؤوس,Gold,60W,Ø800mm,60,0,pcs,pending';
-    const blob = new Blob(['\ufeff' + header + '\r\n' + sample + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  function renderOrderParentChoices() {
+    if (!els.orderParent) return;
+    replaceOptions(els.orderParent, state.orders.map((order) => ({ value: order.id, label: orderLabel(order) })),
+      '不挂原订单（新建订单）', els.orderParent.value);
+  }
+
+  // ============================================================
+  // 年终客户结算：只算每个客户的对客下单总额与已打款总额，不含工厂成本。
+  // ============================================================
+  function orderYear(order) {
+    const parsed = parseOrderCode(order.order_number);
+    if (parsed) return parsed.date.slice(0, 4);
+    if (order.confirmed_on) return String(order.confirmed_on).slice(0, 4);
+    if (order.created_at) return String(order.created_at).slice(0, 4);
+    return '';
+  }
+
+  function allOrdersWithArchived() {
+    return (state.orders || []).concat(state.archivedOrders || []);
+  }
+
+  function yearSettlementRows() {
+    const scope = els.yeScope && els.yeScope.value === 'all' ? 'all' : 'year';
+    const year = els.yeYear ? els.yeYear.value : '';
+    const rows = new Map();
+    allOrdersWithArchived().forEach((order) => {
+      if (scope === 'year' && year && orderYear(order) !== year) return;
+      const key = String(order.customer_id || '');
+      if (!rows.has(key)) {
+        const customer = customerById(order.customer_id);
+        rows.set(key, {
+          name: customer ? customer.company_name : t('common.unknownCustomer'),
+          code: customer && customer.code ? customer.code : '',
+          orders: 0,
+          total: 0,
+          paid: 0
+        });
+      }
+      const row = rows.get(key);
+      row.orders += 1;
+      row.total += Number(order.total_amount) || 0;
+      row.paid += (state.factoryBillPayments || [])
+        .filter((payment) => String(payment.order_id) === String(order.id))
+        .reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+    });
+    return Array.from(rows.values()).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  }
+
+  function renderYearSettlement() {
+    if (!els.yeTable) return;
+    const years = [];
+    allOrdersWithArchived().forEach((order) => {
+      const year = orderYear(order);
+      if (year && years.indexOf(year) === -1) years.push(year);
+    });
+    years.sort().reverse();
+    if (els.yeYear) {
+      const previous = els.yeYear.value;
+      els.yeYear.replaceChildren();
+      if (!years.length) els.yeYear.append(new Option('暂无订单', ''));
+      years.forEach((year) => els.yeYear.append(new Option(year + ' 年', year)));
+      if (years.indexOf(previous) !== -1) els.yeYear.value = previous;
+    }
+
+    const rows = yearSettlementRows();
+    els.yeTable.replaceChildren();
+    els.yeTable.hidden = rows.length === 0;
+    if (!rows.length) return;
+
+    const table = makeNode('table', 'order-table');
+    const thead = makeNode('thead');
+    const head = makeNode('tr');
+    ['客户', '订单数', '对客下单总额', '客户已打款', '结余'].forEach((label) => head.append(makeNode('th', '', label)));
+    thead.append(head);
+    table.append(thead);
+
+    const body = makeNode('tbody');
+    let total = 0;
+    let paid = 0;
+    let count = 0;
+    rows.forEach((row) => {
+      total += row.total;
+      paid += row.paid;
+      count += row.orders;
+      const tr = makeNode('tr');
+      tr.append(makeNode('td', '', row.name + (row.code ? ' · ' + row.code : '')));
+      tr.append(makeNode('td', 'admin-ltr', String(row.orders)));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(row.total, 'CNY')));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(row.paid, 'CNY')));
+      tr.append(makeNode('td', 'admin-ltr', formatMoney(row.total - row.paid, 'CNY')));
+      body.append(tr);
+    });
+    const totalRow = makeNode('tr', 'admin-total-row');
+    totalRow.append(makeNode('td', '', '合计（' + rows.length + ' 个客户）'));
+    totalRow.append(makeNode('td', 'admin-ltr', String(count)));
+    totalRow.append(makeNode('td', 'admin-ltr', formatMoney(total, 'CNY')));
+    totalRow.append(makeNode('td', 'admin-ltr', formatMoney(paid, 'CNY')));
+    totalRow.append(makeNode('td', 'admin-ltr', formatMoney(total - paid, 'CNY')));
+    body.append(totalRow);
+    table.append(body);
+    els.yeTable.append(table);
+  }
+
+  function csvCell(value) {
+    const text = value === null || value === undefined ? '' : String(value);
+    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+
+  function exportYearSettlement() {
+    const rows = yearSettlementRows();
+    if (!rows.length) {
+      showStatus(els.yeStatus, 'error', '当前范围没有可导出的订单。');
+      revealStatus(els.yeStatus);
+      return;
+    }
+    const scope = els.yeScope && els.yeScope.value === 'all' ? 'all' : 'year';
+    const label = scope === 'all' ? '全部年份' : ((els.yeYear && els.yeYear.value) || '全部年份');
+    const lines = [['客户', '客户代码', '订单数', '对客下单总额', '客户已打款', '结余'].join(',')];
+    rows.forEach((row) => {
+      lines.push([
+        csvCell(row.name),
+        csvCell(row.code),
+        row.orders,
+        row.total.toFixed(2),
+        row.paid.toFixed(2),
+        (row.total - row.paid).toFixed(2)
+      ].join(','));
+    });
+    const total = rows.reduce((sum, row) => sum + row.total, 0);
+    const paid = rows.reduce((sum, row) => sum + row.paid, 0);
+    const count = rows.reduce((sum, row) => sum + row.orders, 0);
+    lines.push(['合计', '', count, total.toFixed(2), paid.toFixed(2), (total - paid).toFixed(2)].join(','));
+    const blob = new Blob(['\ufeff' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'aofandisi-order-items-template.csv';
+    link.download = 'aofandisi-客户结算-' + label + '.csv';
     document.body.append(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 0);
+    showStatus(els.yeStatus, 'success', '已导出 ' + label + ' 的客户结算表（' + rows.length + ' 个客户）。');
+    revealStatus(els.yeStatus);
   }
 
-  async function readImportRows(file) {
-    if (!/\.(xlsx|xls|csv)$/i.test(file.name)) throw new Error(t('import.fileType'));
-    const XLSX = await ensureXlsx();
-    if (!XLSX) throw new Error(t('import.libraryMissing'));
-    const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-    if (!workbook.SheetNames.length) throw new Error(t('import.noSheet'));
-    const sheet = workbook.Sheets[workbook.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
-    const normalized = rows.map((row, index) => {
-      const clean = { __row: index + 2 };
-      Object.keys(row).forEach((key) => {
-        clean[String(key).trim().toLowerCase()] = String(row[key] == null ? '' : row[key]).trim();
-      });
-      return clean;
-    }).filter((row) => Object.keys(row).some((key) => key !== '__row' && row[key] !== ''));
-    if (!normalized.length) throw new Error(t('import.empty'));
+  // ============================================================
+  // 自动归档：只看与工厂是否结清，客户是否付清不参与。
+  // 订单下每个工厂批次的应付（总额 − 提点）都已付满，就按下单时间归档。
+  // ============================================================
+  const MONEY_EPSILON = 0.01;
 
-    return normalized.map((row) => {
-      // factory_order_no 是工厂专属订单编号；兼容旧模板里的 factory_code 列名。
-      const factoryOrderNo = row.factory_order_no || row.factory_code || '';
-      if (!factoryOrderNo) throw new Error(t('import.factoryRequired', { row: row.__row }));
-      if (!row.model) throw new Error(t('import.modelRequired', { row: row.__row }));
-      const quantity = Number(row.quantity);
-      if (row.quantity === '' || !Number.isInteger(quantity) || quantity <= 0) {
-        throw new Error(t('import.quantityInvalid', { row: row.__row }));
-      }
-      const completed = row.completed_quantity === '' ? 0 : Number(row.completed_quantity);
-      if (!Number.isInteger(completed) || completed < 0 || completed > quantity) {
-        throw new Error(t('import.completedInvalid', { row: row.__row }));
-      }
-      return {
-        factory_code: factoryOrderNo,
-        model: row.model,
-        description_en: nullable(row.description_en),
-        description_ar: nullable(row.description_ar),
-        color: nullable(row.color),
-        wattage: nullable(row.wattage),
-        size_info: nullable(row.size),
-        quantity: quantity,
-        completed_quantity: completed,
-        unit: row.unit || 'pcs',
-        status: row.status || 'pending'
-      };
+  function orderFactorySettled(order) {
+    const batches = (state.batches || []).filter((batch) => String(batch.order_id) === String(order.id));
+    if (!batches.length) return false;
+    return batches.every((batch) => {
+      const settlement = (state.factorySettlements || [])
+        .find((entry) => String(entry.factory_batch_id) === String(batch.id));
+      if (!settlement) return false;
+      const totals = factoryTotals(settlement);
+      if (!totals || totals.payable === null || totals.payable <= 0) return false;
+      return totals.paid + MONEY_EPSILON >= totals.payable;
     });
   }
 
-  async function handleManagePi() {
-    if (!requireAdmin()) return;
-    const orderId = state.selectedOrderId;
-    const file = els.managePiFile.files[0];
-    if (!orderId) return;
-    if (!isPdf(file)) {
-      showStatus(els.managePiStatus, 'error', t('order.pdfOnly'));
+  async function autoArchiveSettledOrders() {
+    if (state.autoArchiving || !state.isAdmin || !state.client) return;
+    const pending = (state.orders || [])
+      .filter((order) => !order.archived_at && !state.archiveSkips.has(String(order.id)) && orderFactorySettled(order))
+      .sort((a, b) => String(a.confirmed_on || a.order_number).localeCompare(String(b.confirmed_on || b.order_number)));
+    if (!pending.length) return;
+    state.autoArchiving = true;
+    try {
+      for (const order of pending) {
+        const result = await state.client.from('orders')
+          .update({ archived_at: new Date().toISOString() })
+          .eq('id', order.id);
+        if (result.error) throw result.error;
+      }
+    } catch (error) {
+      state.autoArchiving = false;
+      showStatus(els.dashboardStatus, 'error', errorWith('自动归档失败。', error));
       return;
     }
-
-    els.managePiButton.disabled = true;
-    showStatus(els.managePiStatus, 'loading', t('managePi.uploading'));
-    try {
-      const storagePath = orderId + '/pi/' + crypto.randomUUID() + '-' + safeFileName(file.name);
-      const uploaded = await state.client.storage.from(BUCKET).upload(storagePath, file, {
-        cacheControl: '3600',
-        contentType: 'application/pdf',
-        upsert: false
-      });
-      if (uploaded.error) throw uploaded.error;
-      const fileRecord = await state.client.from('order_files').insert({
-        order_id: orderId,
-        progress_update_id: null,
-        kind: 'pi',
-        storage_path: storagePath,
-        original_name: file.name,
-        mime_type: 'application/pdf',
-        size_bytes: file.size
-      });
-      if (fileRecord.error) throw fileRecord.error;
-      els.managePiFile.value = '';
-      showStatus(els.managePiStatus, 'success', t('managePi.success'));
-    } catch (error) {
-      showStatus(els.managePiStatus, 'error', errorWith(t('managePi.failed'), error));
-    } finally {
-      els.managePiButton.disabled = false;
-    }
-  }
-
-  async function handleImport(event) {
-    event.preventDefault();
-    if (!requireAdmin()) return;
-    const orderId = els.importOrder.value;
-    const file = $('import-file').files[0];
-    if (!file) return;
-    setBusy(els.importForm, true);
-    showStatus(els.importStatus, 'loading', t('import.reading'));
-
-    try {
-      const rows = await readImportRows(file);
-      showStatus(els.importStatus, 'loading', t('import.writing'));
-      const factoryCodes = Array.from(new Set(rows.map((row) => row.factory_code)));
-      const batchMap = new Map();
-      state.batches.filter((batch) => batch.order_id === orderId).forEach((batch) => {
-        batchMap.set(batch.factory_code, batch.id);
-      });
-      const missing = factoryCodes.filter((code) => !batchMap.has(code)).map((factory_code) => ({
-        order_id: orderId,
-        factory_code: factory_code
-      }));
-      if (missing.length) {
-        const inserted = await state.client.from('factory_batches').insert(missing).select('id,factory_code');
-        if (inserted.error) throw inserted.error;
-        (inserted.data || []).forEach((batch) => batchMap.set(batch.factory_code, batch.id));
-      }
-      const items = rows.map((row) => ({
-        order_id: orderId,
-        factory_batch_id: batchMap.get(row.factory_code),
-        model: row.model,
-        description_en: row.description_en,
-        description_ar: row.description_ar,
-        quantity: row.quantity,
-        completed_quantity: row.completed_quantity,
-        unit: row.unit,
-        status: row.status
-      }));
-      const insertedItems = await state.client.from('order_items').insert(items);
-      if (insertedItems.error) throw insertedItems.error;
-      $('import-file').value = '';
-      await loadDashboard();
-      showStatus(els.importStatus, 'success', t('import.success', { count: rows.length, batches: factoryCodes.length }));
-    } catch (error) {
-      showStatus(els.importStatus, 'error', errorWith(t('import.failed'), error));
-    } finally {
-      setBusy(els.importForm, false);
-    }
-  }
-
-  async function handleManage(event) {
-    event.preventDefault();
-    if (!requireAdmin()) return;
-    const orderId = state.selectedOrderId;
-    if (!orderId) return;
-    const rows = Array.from(els.manageItems.querySelectorAll('tr[data-item-id]'));
-    const itemUpdates = [];
-    for (const row of rows) {
-      const input = row.querySelector('.admin-completed-input');
-      const select = row.querySelector('.admin-item-status');
-      const completed = Number(input.value);
-      const quantity = Number(row.dataset.quantity);
-      if (!Number.isInteger(completed) || completed < 0 || completed > quantity) {
-        showStatus(els.manageStatus, 'error', t('manage.completedInvalid', {
-          model: row.dataset.model,
-          quantity: row.dataset.quantity
-        }));
-        input.focus();
-        return;
-      }
-      itemUpdates.push({ id: row.dataset.itemId, completed_quantity: completed, status: select.value });
-    }
-
-    setBusy(els.manageForm, true);
-    showStatus(els.manageStatus, 'loading', t('manage.saving'));
-    try {
-      const orderUpdate = await state.client.from('orders').update({ status: els.manageStatusSelect.value }).eq('id', orderId);
-      if (orderUpdate.error) throw orderUpdate.error;
-      for (const item of itemUpdates) {
-        const updated = await state.client.from('order_items').update({
-          completed_quantity: item.completed_quantity,
-          status: item.status
-        }).eq('id', item.id).eq('order_id', orderId);
-        if (updated.error) throw updated.error;
-      }
-      await loadDashboard();
-      showStatus(els.manageStatus, 'success', t('manage.success'));
-    } catch (error) {
-      showStatus(els.manageStatus, 'error', errorWith(t('manage.failed'), error));
-    } finally {
-      setBusy(els.manageForm, false);
-    }
+    state.autoArchiving = false;
+    await loadDashboard();
+    showStatus(els.dashboardStatus, 'success',
+      pending.length + ' 张订单已与工厂结清，按下单时间自动归档到历史订单：' + pending.map((order) => order.order_number).join('、'));
   }
 
   async function handleProgress(event) {
@@ -2823,167 +3010,6 @@
     fillShipmentForm(saved.id);
     showStatus(els.shipmentStatus, 'success', t('shipment.success'));
     setBusy(els.shipmentForm, false);
-  }
-
-  async function handleShareCopy() {
-    if (!els.shareLink.value) return;
-    let copied = false;
-    try {
-      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(els.shareLink.value);
-      copied = true;
-    } catch (_) {
-      els.shareLink.focus();
-      els.shareLink.select();
-      try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
-    }
-    showStatus(els.shareStatus, copied ? 'success' : 'error', t(copied ? 'share.copied' : 'share.copyFailed'));
-  }
-
-  async function handleDocumentUpload() {
-    if (!requireAdmin() || !state.selectedOrderId) return;
-    const files = Array.from(els.documentFiles.files || []);
-    if (!files.length || files.some((file) => !isPdf(file) && !isImage(file))) {
-      showStatus(els.documentStatus, 'error', t('documents.invalid'));
-      return;
-    }
-    const kind = els.documentKind.value;
-    els.documentUpload.disabled = true;
-    try {
-      for (let index = 0; index < files.length; index += 1) {
-        const file = files[index];
-        showStatus(els.documentStatus, 'loading', t('documents.uploading', {
-          current: index + 1,
-          total: files.length
-        }));
-        const filename = safeFileName(file.name);
-        const path = state.selectedOrderId + '/' + crypto.randomUUID() + '-' + filename;
-        const uploaded = await state.client.storage.from(BUCKET).upload(path, file, {
-          contentType: file.type || undefined,
-          upsert: false
-        });
-        if (uploaded.error) throw uploaded.error;
-        const record = await state.client.from('order_files').insert({
-          order_id: state.selectedOrderId,
-          progress_update_id: null,
-          kind,
-          storage_path: path,
-          original_name: file.name,
-          mime_type: file.type || null,
-          size_bytes: file.size
-        });
-        if (record.error) throw record.error;
-      }
-      els.documentFiles.value = '';
-      showStatus(els.documentStatus, 'success', t('documents.success'));
-    } catch (error) {
-      showStatus(els.documentStatus, 'error', errorWith(t('documents.failed'), error));
-    } finally {
-      els.documentUpload.disabled = false;
-    }
-  }
-
-  async function handleClaim(event) {
-    event.preventDefault();
-    if (!requireAdmin()) return;
-    const claimId = trimmed(els.claimForm, 'claim_id');
-    if (!claimId) return;
-    const note = nullable(trimmed(els.claimForm, 'note_en'));
-    const payload = {
-      status: trimmed(els.claimForm, 'status'),
-      note_en: note,
-      note_ar: note,
-      note_ru: note
-    };
-    setBusy(els.claimForm, true);
-    showStatus(els.claimStatus, 'loading', t('claims.saving'));
-    const result = await state.client.from('after_sales_claims').update(payload).eq('id', claimId);
-    if (result.error) {
-      showStatus(els.claimStatus, 'error', errorWith(t('claims.failed'), result.error));
-      setBusy(els.claimForm, false);
-      return;
-    }
-    await loadDashboard();
-    setBusy(els.claimForm, false);
-    showStatus(els.claimStatus, 'success', t('claims.success'));
-  }
-
-  async function handleAddPayment() {
-    if (!requireAdmin() || !state.selectedOrderId) return;
-    const order = state.orders.find((entry) => entry.id === state.selectedOrderId);
-    const amount = Number(els.paymentAmount.value);
-    if (!Number.isFinite(amount) || amount <= 0) {
-      showStatus(els.paymentStatus, 'error', t('payment.invalid'));
-      els.paymentAmount.focus();
-      return;
-    }
-    const slipFile = els.paymentSlip.files[0];
-    if (slipFile && !isPdf(slipFile) && !isImage(slipFile)) {
-      showStatus(els.paymentStatus, 'error', t('documents.invalid'));
-      return;
-    }
-
-    els.paymentAdd.disabled = true;
-    showStatus(els.paymentStatus, 'loading', t('payment.saving'));
-    try {
-      let slipFileId = null;
-      if (slipFile) {
-        const path = state.selectedOrderId + '/' + crypto.randomUUID() + '-' + safeFileName(slipFile.name);
-        const uploaded = await state.client.storage.from(BUCKET).upload(path, slipFile, {
-          contentType: slipFile.type || undefined,
-          upsert: false
-        });
-        if (uploaded.error) throw uploaded.error;
-        const fileRecord = await state.client.from('order_files').insert({
-          order_id: state.selectedOrderId,
-          progress_update_id: null,
-          kind: 'payment',
-          storage_path: path,
-          original_name: slipFile.name,
-          mime_type: slipFile.type || null,
-          size_bytes: slipFile.size
-        }).select('id').single();
-        if (fileRecord.error) throw fileRecord.error;
-        slipFileId = fileRecord.data.id;
-      }
-
-      const note = els.paymentNote.value.trim() || null;
-      const currency = (els.paymentCurrency.value.trim() || order.currency || 'USD').toUpperCase();
-      const inserted = await state.client.from('order_payments').insert({
-        order_id: state.selectedOrderId,
-        kind: els.paymentKind.value,
-        amount,
-        currency,
-        paid_on: els.paymentDate.value || null,
-        method: els.paymentMethod.value.trim() || null,
-        reference: els.paymentReference.value.trim() || null,
-        note_en: note,
-        slip_file_id: slipFileId
-      });
-      if (inserted.error) throw inserted.error;
-
-      showStatus(els.paymentStatus, 'success', t('payment.success'));
-      await loadDashboard();
-    } catch (error) {
-      showStatus(els.paymentStatus, 'error', errorWith(t('payment.failed'), error));
-    } finally {
-      els.paymentAdd.disabled = false;
-    }
-  }
-
-  async function handlePaymentAction(event) {
-    const button = event.target.closest('button[data-payment-delete]');
-    if (!button || !requireAdmin()) return;
-    if (!window.confirm(t('payment.confirmDelete'))) return;
-    button.disabled = true;
-    const result = await state.client.from('order_payments').delete().eq('id', button.dataset.paymentDelete);
-    if (result.error) {
-      showStatus(els.paymentStatus, 'error', errorWith(t('payment.deleteFailed'), result.error));
-      button.disabled = false;
-      return;
-    }
-    await loadDashboard();
-    showStatus(els.paymentStatus, 'success', t('payment.deleted'));
   }
 
   async function handleFactorySave() {
@@ -3333,9 +3359,16 @@
     els.lgFactoryName.value = settlement && settlement.factory_name
       ? settlement.factory_name
       : (batch ? batch.factory_code : '');
-    els.lgContract.value = settlement && settlement.contract_amount !== null && settlement.contract_amount !== undefined
-      ? String(settlement.contract_amount)
-      : '';
+    if (settlement && settlement.contract_amount !== null && settlement.contract_amount !== undefined) {
+      els.lgContract.value = String(settlement.contract_amount);
+    } else {
+      // 新流程一张订单只对应一个工厂批次：原始总额直接带出订单总额（PI 的 TOTAL 行）。
+      const orderBatches = order ? state.batches.filter((entry) => String(entry.order_id) === String(order.id)) : [];
+      els.lgContract.value = order && orderBatches.length === 1
+        && order.total_amount !== null && order.total_amount !== undefined
+        ? String(Number(order.total_amount))
+        : '';
+    }
     const mode = settlement && settlement.commission_mode === 'fixed' ? 'fixed' : 'rate';
     els.lgMode.value = mode;
     if (settlement) {
@@ -3778,6 +3811,31 @@
       els.lgRate.focus();
       return;
     }
+
+    // 保存前的防漏洞核对：金额填反、漏填总额、提点吃掉全部货款都要先确认。
+    const order = lgOrder();
+    const currentSettlement = lgCurrentSettlement();
+    const currency = (currentSettlement && currentSettlement.currency) || (order && order.currency) || 'CNY';
+    const existingPaid = currentSettlement
+      ? factoryPaymentsFor(currentSettlement.id).reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0)
+      : 0;
+    const orderTotal = order && order.total_amount !== null && order.total_amount !== undefined
+      ? Number(order.total_amount)
+      : null;
+    if ((contract === null || contract === 0) && existingPaid > 0) {
+      if (!window.confirm('该批次已经登记了 ' + formatMoney(existingPaid, currency)
+        + ' 的付款，但原始总额为空或 0，保存后会显示成超付。仍然保存吗？')) return;
+    }
+    if (orderTotal !== null && Number.isFinite(orderTotal) && contract !== null && contract > orderTotal + MONEY_EPSILON) {
+      if (!window.confirm('工厂原始总额 ' + formatMoney(contract, currency) + ' 高于该订单总金额 '
+        + formatMoney(orderTotal, currency) + '，可能填错了。仍然保存吗？')) return;
+    }
+    if (contract !== null && contract > 0
+      && ((mode === 'rate' && contract * commissionValue / 100 >= contract)
+        || (mode === 'fixed' && commissionValue >= contract))) {
+      if (!window.confirm('提点金额已达到或超过原始总额，该批次的应付会变成 0。仍然保存吗？')) return;
+    }
+
     const settlement = lgCurrentSettlement();
     const payload = {
       order_id: orderId,
@@ -3841,6 +3899,81 @@
     return lgCurrentSettlement();
   }
 
+  // 同一个工厂编号下的全部批次（可能分布在多张订单里）的应付与已付合计。
+  function factoryCodeTotals(factoryCode) {
+    const code = String(factoryCode || '').trim().toUpperCase();
+    const result = { batches: 0, payable: 0, paid: 0, complete: true };
+    if (!code) return result;
+    (state.factorySettlements || []).forEach((settlement) => {
+      const batch = (state.batches || []).find((entry) => String(entry.id) === String(settlement.factory_batch_id));
+      if (!batch || String(batch.factory_code || '').trim().toUpperCase() !== code) return;
+      const totals = factoryTotals(settlement);
+      if (!totals) return;
+      result.batches += 1;
+      if (totals.payable === null) result.complete = false;
+      else result.payable += totals.payable;
+      result.paid += totals.paid;
+    });
+    return result;
+  }
+
+  // 登记流水前的防漏洞核对：超付 / 超收 / 重复登记都要人工确认一次。
+  function confirmLedgerEntry(direction, amount, paidOn, settlement, orderId) {
+    const currency = (lgOrder() && lgOrder().currency) || 'CNY';
+    if (direction === 'factory') {
+      const batch = (state.batches || []).find((entry) => String(entry.id) === String(settlement.factory_batch_id)) || null;
+      const totals = factoryTotals(settlement);
+      const paidBefore = totals ? totals.paid : 0;
+      const payable = totals ? totals.payable : null;
+      const paidAfter = paidBefore + amount;
+      if (payable === null) {
+        if (!window.confirm('该批次还没有填写「原始总额」，无法判断是否超付。仍然登记这笔付款吗？')) return false;
+      } else if (payable <= 0) {
+        if (!window.confirm('该批次应付为 0（原始总额为空，或已被提点抵完）。仍然登记这笔付款吗？')) return false;
+      } else if (paidAfter > payable + MONEY_EPSILON) {
+        if (!window.confirm('超付提醒：本批次应付 ' + formatMoney(payable, currency)
+          + '，已付 ' + formatMoney(paidBefore, currency) + '，本次 ' + formatMoney(amount, currency)
+          + ' 登记后合计 ' + formatMoney(paidAfter, currency)
+          + '，超出 ' + formatMoney(paidAfter - payable, currency) + '。确定继续登记吗？')) return false;
+      }
+      const code = batch ? batch.factory_code : '';
+      const group = factoryCodeTotals(code);
+      const groupAfter = group.paid + amount;
+      if (group.complete && group.payable > 0 && groupAfter > group.payable + MONEY_EPSILON) {
+        if (!window.confirm('超付提醒：工厂 ' + code + ' 共 ' + group.batches + ' 个订单批次，应付合计 '
+          + formatMoney(group.payable, currency) + '，已付合计 ' + formatMoney(group.paid, currency)
+          + '，本次登记后 ' + formatMoney(groupAfter, currency)
+          + '，超出 ' + formatMoney(groupAfter - group.payable, currency) + '。确定继续登记吗？')) return false;
+      }
+    } else {
+      const order = lgOrder();
+      const total = order && order.total_amount !== null && order.total_amount !== undefined
+        ? Number(order.total_amount)
+        : null;
+      const paidBefore = lgCustomerPayments(orderId).reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
+      const paidAfter = paidBefore + amount;
+      if (total === null || !Number.isFinite(total)) {
+        if (!window.confirm('该订单还没有「总金额」，无法判断客户是否付多了。仍然登记这笔收款吗？')) return false;
+      } else if (paidAfter > total + MONEY_EPSILON) {
+        if (!window.confirm('超收提醒：订单总额 ' + formatMoney(total, currency)
+          + '，客户已付 ' + formatMoney(paidBefore, currency) + '，本次 ' + formatMoney(amount, currency)
+          + ' 登记后合计 ' + formatMoney(paidAfter, currency)
+          + '，超出 ' + formatMoney(paidAfter - total, currency) + '。确定继续登记吗？')) return false;
+      }
+    }
+
+    const duplicated = direction === 'factory'
+      ? (state.factoryPayments || []).some((payment) => String(payment.settlement_id) === String(settlement.id)
+        && Number(payment.amount) === Number(amount) && String(payment.paid_on || '') === String(paidOn || ''))
+      : (state.factoryBillPayments || []).some((payment) => String(payment.order_id) === String(orderId)
+        && Number(payment.amount) === Number(amount) && String(payment.paid_on || '') === String(paidOn || ''));
+    if (duplicated) {
+      if (!window.confirm('同一天已经登记过一笔相同金额（' + formatMoney(amount, currency)
+        + '）的流水，可能是重复登记。还要再登记一次吗？')) return false;
+    }
+    return true;
+  }
+
   async function handleLedgerEntry() {
     if (!requireAdmin()) return;
     const orderId = els.lgOrder.value;
@@ -3876,6 +4009,11 @@
     try {
       const settlement = lgCurrentSettlement() || await ensureLedgerSettlement();
       if (!settlement) throw new Error('请先填写「原始总额」并点【保存记录】，再登记流水。');
+      if (!confirmLedgerEntry(direction, amount, paidOn, settlement, orderId)) {
+        showStatus(els.lgEntryStatus, 'neutral', '已取消登记，金额与日期仍保留在表单里。');
+        revealStatus(els.lgEntryStatus);
+        return;
+      }
       // 本地文件优先（桌面兜底），否则使用手机上传页回填的文件。
       const slipFileId = slipFile
         ? await uploadInternalFile(orderId, slipFile)
@@ -4024,26 +4162,17 @@
     els.customerForm.addEventListener('submit', handleCustomer);
     els.logoForm.addEventListener('submit', handleLogo);
     els.orderForm.addEventListener('submit', handleOrder);
-    els.orderForm.elements.confirmed_on.addEventListener('change', () => {
-      const inspection = addDays(els.orderForm.elements.confirmed_on.value, 35);
-      if (inspection) els.orderForm.elements.planned_inspection_on.value = inspection;
-      const loading = addDays(inspection, 4);
-      if (loading) els.orderForm.elements.planned_loading_on.value = loading;
-    });
-    els.orderForm.elements.planned_inspection_on.addEventListener('change', () => {
-      const loading = addDays(els.orderForm.elements.planned_inspection_on.value, 4);
-      if (loading) els.orderForm.elements.planned_loading_on.value = loading;
-    });
-    els.importForm.addEventListener('submit', handleImport);
-    els.templateDownload.addEventListener('click', downloadTemplate);
-    els.manageForm.addEventListener('submit', handleManage);
-    els.managePiButton.addEventListener('click', handleManagePi);
-    els.copyShareLink.addEventListener('click', handleShareCopy);
-    els.documentUpload.addEventListener('click', handleDocumentUpload);
+    if (els.piFile) els.piFile.addEventListener('change', handlePiParse);
+    if (els.piParse) els.piParse.addEventListener('click', handlePiParse);
+    if (els.piAddRow) els.piAddRow.addEventListener('click', handlePiAddRow);
+    if (els.piOrderTable) els.piOrderTable.addEventListener('click', handlePiRowAction);
+    if (els.piOrderTable) els.piOrderTable.addEventListener('input', handlePiRowEdit);
+    if (els.piReplaceButton) els.piReplaceButton.addEventListener('click', handlePiReplace);
+    if (els.yeYear) els.yeYear.addEventListener('change', renderYearSettlement);
+    if (els.yeScope) els.yeScope.addEventListener('change', renderYearSettlement);
+    if (els.yeExport) els.yeExport.addEventListener('click', exportYearSettlement);
     els.claimForm.addEventListener('submit', handleClaim);
     els.claimId.addEventListener('change', fillClaimForm);
-    els.paymentAdd.addEventListener('click', handleAddPayment);
-    els.paymentList.addEventListener('click', handlePaymentAction);
     els.fxSave.addEventListener('click', handleFactorySave);
     els.fxAddPayment.addEventListener('click', handleFactoryPayment);
     els.fxPayments.addEventListener('click', handleFactoryPaymentAction);
@@ -4088,25 +4217,8 @@
         if (button) setOrderArchived(button.dataset.unarchiveOrder, false);
       });
     }
-    const manageArchive = document.getElementById('manage-archive');
-    if (manageArchive) {
-      manageArchive.addEventListener('click', () => {
-        const order = state.orders.find((entry) => entry.id === state.selectedOrderId);
-        if (!order) return;
-        if (!window.confirm('把订单 ' + order.order_number + ' 归档到历史订单？数据与文件都会保留，可随时恢复。')) return;
-        setOrderArchived(order.id, true);
-      });
-    }
     els.progressForm.addEventListener('submit', handleProgress);
     els.shipmentForm.addEventListener('submit', handleShipment);
-
-    els.orderList.addEventListener('click', (event) => {
-      const button = event.target.closest('button[data-order-id]');
-      if (!button || !requireAdmin()) return;
-      state.selectedOrderId = button.dataset.orderId;
-      renderOrderList();
-      renderManageOrder();
-    });
 
     els.progressOrder.addEventListener('change', () => renderProgressFilters(false));
     els.progressFactory.addEventListener('change', () => renderProgressFilters(true));
